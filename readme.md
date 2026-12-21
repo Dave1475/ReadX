@@ -1,8 +1,8 @@
-https://github.com/user-attachments/assets/c3bd278a-654e-4a98-9ba6-0e9ae0b9a6d0
-
 # ReadX – Text to Speech Reader
 
 A browser extension for Chrome and Edge, with experimental Firefox support, that reads web pages aloud. Listen to articles, blogs and selected text using Google voices, offline system voices or AI-generated voices.
+
+https://github.com/user-attachments/assets/c3bd278a-654e-4a98-9ba6-0e9ae0b9a6d0
 
 ## Features
 
