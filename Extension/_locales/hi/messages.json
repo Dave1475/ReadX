@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "वर्तमान आवाज़"
+  },
+  "speed": {
+    "message": "गति"
+  },
+  "add_voice_tooltip": {
+    "message": "सूची में आवाज़ जोड़ें"
+  },
+  "edit_voice_tooltip": {
+    "message": "चुनी हुई आवाज़ संपादित करें"
+  },
+  "remove_voice_tooltip": {
+    "message": "चुनी हुई आवाज़ हटाएं"
+  },
+  "drag_to_read": {
+    "message": "पढ़ने के लिए खींचें"
+  },
+  "rescan_page_on_read": {
+    "message": "पढ़ते समय पृष्ठ पुनः स्कैन करें"
+  },
+  "highlight_current_word": {
+    "message": "वर्तमान शब्द हाइलाइट करें"
+  },
+  "keyboard_play_pause": {
+    "message": "कीबोर्ड प्ले/पॉज़"
+  },
+  "click_to_read": {
+    "message": "पढ़ने के लिए क्लिक करें"
+  },
+  "single_click": {
+    "message": "एकल क्लिक"
+  },
+  "double_click": {
+    "message": "डबल क्लिक"
+  },
+  "hold_shift": {
+    "message": "Shift दबाए रखें"
+  },
+  "speed_label": {
+    "message": "गति:"
+  },
+  "voices_label": {
+    "message": "आवाज़ें:"
+  },
+  "drag_to_read_label": {
+    "message": "पढ़ने के लिए खींचें"
+  },
+  "rescan_page_on_read_label": {
+    "message": "पढ़ते समय पृष्ठ पुनः स्कैन करें"
+  },
+  "highlight_current_word_label": {
+    "message": "वर्तमान शब्द हाइलाइट करें"
+  },
+  "auto_scroll": {
+    "message": "स्वतः स्क्रॉल"
+  },
+  "voice_name_label": {
+    "message": "आवाज़ का नाम:"
+  },
+  "voice_name_placeholder": {
+    "message": "आवाज़ का नाम दर्ज करें"
+  },
+  "server_label": {
+    "message": "सर्वर:"
+  },
+  "server_placeholder": {
+    "message": "https://आपका-सर्वर.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "पैरामीटर:"
+  },
+  "parameters_placeholder": {
+    "message": "जैसे, &voice=nova या JSON स्ट्रिंग"
+  },
+  "auth_key_label": {
+    "message": "प्राधिकरण कुंजी:"
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "पढ़ें:"
+  },
+  "read_sentences_option": {
+    "message": "वाक्य दर वाक्य"
+  },
+  "read_paragraphs_option": {
+    "message": "पूरा अनुच्छेद"
+  },
+  "addvoicecaption": {
+    "message": "आवाज़ जोड़ें"
+  },
+  "onnx_path_label": {
+    "message": "ONNX फ़ाइल पथ:"
+  },
+  "onnx_path_placeholder": {
+    "message": "ONNX पथ दर्ज करें"
+  },
+  "json_path_label": {
+    "message": "JSON फ़ाइल पथ:"
+  },
+  "json_path_placeholder": {
+    "message": "JSON पथ दर्ज करें"
+  },
+  "chunk_size_label": {
+    "message": "चंक आकार:"
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "भाषा/संस्करण:"
+  },
+  "language_variant_placeholder": {
+    "message": "hi-in"
+  },
+  "piper_tab_btn": {
+    "message": "Piper आवाज़"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTS सर्वर"
+  },
+  "replace_placeholder": {
+    "message": "बोले गए शब्द बदलें।\n\nउदाहरण:\nजन.=>जनवरी\nडॉ.=>डॉक्टर\n\nया RegEx के साथ\nRegEx=>\\bजन\\.=>जनवरी=>gu\nRegEx=>\\bडॉ\\.=>डॉक्टर=>gu"
+  },
+  "ok": {
+    "message": "ठीक"
+  },
+  "cancel": {
+    "message": "रद्द करें"
+  },
+  "select_the": {
+    "message": "वह "
+  },
+  "select": {
+    "message": "चुनें"
+  },
+  "page_element": {
+    "message": "[पेज तत्व]"
+  },
+  "next_page": {
+    "message": "[अगला पेज]"
+  },
+  "for_spacebar_to_play": {
+    "message": " चुनें जहाँ से स्पेसबार डिफ़ॉल्ट रूप से पढ़ना शुरू करे:"
+  },
+  "for_auto_play_to_press": {
+    "message": " चुनें जिसे ऑटो प्ले छोड़ने के बाद दबाएगा:"
+  },
+  "colon": {
+    "message": ":"
+  },
+  "add": {
+    "message": "वे "
+  },
+  "web_pages": {
+    "message": "[वेब पेज]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": " जोड़ें जिन पर यह एक्सटेंशन लोड नहीं है:"
+  },
+  "yes": {
+    "message": "हाँ"
+  },
+  "no": {
+    "message": "नहीं"
+  },
+  "download_voice": {
+    "message": "वॉइस डाउनलोड करें"
+  },
+  "download_selected_voice": {
+    "message": "क्या आप चयनित वॉइस डाउनलोड करना चाहते हैं?"
+  },
+  "delete_voice": {
+    "message": "आवाज़ हटाएँ"
+  },
+  "confirm_delete_voice": {
+    "message": "क्या आप वाकई हटाना चाहते हैं "
+  },
+  "add_blacklist": {
+    "message": "ब्लैकलिस्ट में जोड़ें"
+  },
+  "main": {
+    "message": "मुख्य"
+  },
+  "auto": {
+    "message": "ऑटो"
+  },
+  "blacklist": {
+    "message": "ब्लैकलिस्ट"
+  },
+  "extra": {
+    "message": "अतिरिक्त"
+  },
+  "player": {
+    "message": "प्लेयर"
+  },
+  "description": {
+    "message": "टेक्स्ट-टू-स्पीच एक्सटेंशन"
+  }
+}

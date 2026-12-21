@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <style>
+
+    :lang(ja), :lang(ko), :lang(zh) {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    
+    /* Creates the two columns */
+    .setting-row {
+      display: flex;
+      align-items: flex-start; /* Keeps "Click to read" at the top if the right side wraps to multiple lines */
+      gap: 1rem;               /* Space between "Click to read" and the sub-options */
+      margin-bottom: 0.5rem;   /* Optional spacing from the next setting */
+    }
+
+    /* Column 1 */
+    .main-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25em;
+      white-space: nowrap;     /* Prevents "Click to read" from randomly breaking into two lines */
+      margin-top: 2px;         /* Tiny adjustment so the checkbox aligns perfectly with the radios */
+    }
+
+    /* Column 2 */
+    .sub-options {
+      display: flex;
+      flex-wrap: wrap;         /* ONLY the items inside here are allowed to wrap */
+      align-items: center;
+      gap: 0.75em;
+      margin-top: 3px;
+    }
+
+    /* The individual items inside Column 2 */
+    .option-wrapper,
+    .checkbox-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25em;
+    }
+
+    .option-wrapper label,
+    .checkbox-wrapper label {
+      cursor: pointer;
+    }
+
+    .key-box {
+      display: inline-block;
+      width: 160px;
+      text-align: center;
+      padding: 2px 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      user-select: none;  /* prevent text selection */
+      cursor: pointer;
+      background: #f9f9f9;
+    }
+    .key-box:active {
+      background: #e0e0e0;
+      border-color: #007bff;
+    }
+
+    @keyframes shimmerTwice {
+      0% {
+        background-color: #f3716d;
+      }
+      25% {
+        background-color: white;
+      }
+      50% {
+        background-color: #f3716d;
+      }
+      75% {
+        background-color: white;
+      }
+      100% {
+        background-color: #f3716d;
+      }
+    }
+
+    @keyframes blinkBlue {
+      0%, 50%, 100% { background-color: #58a0ec; }
+      25%, 75% { background-color: white; } /* blue */
+  }
+
+.progressDialog-container {
+      display: none;
+      position: fixed;
+      top: 120px;
+      left: 100px;
+      width: fit-content;
+      height: fit-content;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      padding: 4px;
+      width: 300px;
+      color: #333;
+      background-color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      animation: shimmerTwice 3s ease-in-out;
+    }
+    
+    .progressDialog-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .progressDialog-header {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .progressDialog-confirmation {
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 15px;
+    }
+    
+    .progressDialog-message {
+      margin-bottom: 15px;
+    }
+    
+    .progressDialog-button-group {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    
+    .progressDialog-button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .progressDialog-btn-yes {
+      background-color: #4285f4;
+      color: white;
+    }
+    
+    .progressDialog-btn-no {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+    
+    .progressDialog-progress {
+      display: none;
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 15px;
+    }
+    
+    .progressDialog-progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    
+    .progressDialog-bar-container {
+      width: 100%;
+      background-color: #e0e0e0;
+      border-radius: 4px;
+      height: 10px;
+      overflow: hidden;
+    }
+    
+    .progressDialog-bar {
+      height: 100%;
+      background-color: #4285f4;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .progressDialog-complete {
+      display: none;
+      color: #0f9d58;
+      font-weight: bold;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+
+    .voice-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px; /* Fixed size */
+    height: 30px; /* Fixed size */
+    padding: 0; /* No additional padding */
+    font-size: 17px; /* Icon size */
+    text-align: center;
+    line-height: 1; /* Ensures the icon is centered vertically */
+    border: 2px solid #ccc; /* Button border */
+    background-color: #f0f0f0; /* Light background */
+    border-radius: 5px; /* Rounded corners */
+    cursor: pointer; /* Pointer cursor on hover */
+    transition: background-color 0.2s ease; /* Smooth hover effect */
+}
+
+.voice-btn:hover {
+    background-color: #e0e0e0; /* Darker color on hover */
+}
+
+.voice-btn i {
+    margin: 0; /* Remove any margin around the icon */
+}
+
+       /* Common Styles */
+  .icon-plus:before { content: "+"; }
+  .icon-edit:before { content: "✎"; }
+  .icon-trash:before { content: "🗑"; }
+
+   /* Overlay and dialog styling */
+   .dialog-overlay-voice {
+        display: none;
+        position: absolute;
+        top: 10px;
+        left: 100px;
+        width: fit-content;
+        height: fit-content;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .dialog-box-voice {
+        background-color: #fff;
+        padding: 10px;
+        padding-top: 5px;
+        border-radius: 8px;
+        width: 300px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+  .voice-tabs {
+    display: flex;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .tab-btn {
+    padding: 8px 15px;
+    background-color: #f1f1f1;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 16px;
+    border-radius: 5px 5px 0 0;
+    margin-right: 2px;
+  }
+
+  .tab-btn:hover {
+    background-color: #ddd;
+  }
+
+  .tab-btn.active {
+    background-color: #007bff;
+    color: white;
+  }
+
+  .tab-content {
+    display: none;
+    padding: 0px 0;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .dialog-box-voice label {
+    display: inline-block;
+    width: 140px;
+    margin-bottom: 5px;
+  }
+
+  .dialog-box-voice input,  .dialog-box-voice select {
+    width: 250px;
+    padding: 5px;
+    margin-bottom: 10px;
+  }
+
+  .dialog-buttons {
+    text-align: right;
+    margin-top: 10px;
+  }
+
+  .dialog-buttons button {
+  padding: 8px 15px;
+  margin-left: 10px;
+  cursor: pointer;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+
+  .dialog-box-voice button:hover {
+    background-color: #0056b3;
+  }
+
+  .dialog-box-voice#cancelButton {
+    background-color: #6c757d;
+  }
+
+  .dialog-box-voice#cancelButton:hover {
+    background-color: #5a6268;
+  }
+
+  
+      .CodeMirror {
+        font-family: Arial, monospace;
+        font-size: 14px;
+        line-height: 13pt;
+        font-family: "Fira Code", monospace;
+        tab-size: 2;
+        white-space: pre-wrap;
+        overflow: auto;
+        border: solid;
+        border-color: #c0c0c0;
+      }
+
+      .CodeMirror pre.CodeMirror-placeholder {
+        color: #999;
+      }
+
+      div#father {
+        position: relative;
+      }
+
+      .container {
+    display: flex;
+    flex-wrap: wrap; /* allows wrapping on small widths */
+}
+
+.left-element {
+    flex: 0 0 520px; /* fixed width, doesn’t shrink below 520px */
+}
+
+.right-element {
+    flex: 1 1 0;     /* takes remaining space, shrinks if needed */
+    min-height: 97vh;
+    min-width: 500px; /* optional: minimum width before stacking */
+}
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        -webkit-transition: 0.4s;
+        transition: 0.4s;
+        transform: scale(0.8); /* Equal to scaleX(0.7) scaleY(0.7) */
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        -webkit-transition: 0.4s;
+        transition: 0.4s;
+      }
+
+      input:checked + .slider {
+        background-color: #2196f3;
+      }
+
+      input:focus + .slider {
+        box-shadow: 0 0 1px #2196f3;
+      }
+
+      input:checked + .slider:before {
+        -webkit-transform: translateX(26px);
+        -ms-transform: translateX(26px);
+        transform: translateX(26px);
+      }
+
+      /* Rounded sliders */
+      .slider.round {
+        border-radius: 34px;
+      }
+
+      .slider.round:before {
+        border-radius: 50%;
+      }
+
+      .save button:active {
+        background-color: #3e8e41;
+      }
+
+      .save button {
+        background-color: rgba(43, 156, 62, 0.9); /* Green */
+        border: none;
+        color: white;
+        padding: 10px 32px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 16px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+      }
+
+      .tab button {
+        background-color: inherit;
+        display: inline;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 8px 8px;
+        transition: 0.3s;
+        font-size: 14px;
+        width: auto;
+        color: black;
+      }
+
+      .container .btn2 {
+        padding: 5px 5px;
+        font-size: 14px;
+        position: relative;
+        left: 89%;
+
+        width: auto;
+      }
+
+      /* Change background color of buttons on hover */
+      .tab button:hover {
+        background-color: #ddd;
+      }
+
+      /* Create an active/current tablink class */
+      .tab button.active {
+        background-color: #ccc;
+      }
+
+      .tab {
+        overflow: hidden;
+        border: 1px solid #ccc;
+        background-color: rgba(240, 236, 233, 0.87);
+      }
+
+      #highlightContainer {
+        position: relative;
+        display: block;
+      }
+
+      .colorBoxWrapper {
+        position: relative;
+        display: inline-block;
+      }
+
+      #selectedColorBox {
+        display: inline-block;
+        width: 20px;
+        height: 15px;
+        border: 1px solid black;
+        background-color: yellow;
+        position: relative;
+        z-index: 2; /* Ensures it's above the background box */
+      }
+
+      .backgroundColorBox {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-color: gray; /* Change this to your desired background color */
+        top: 3px;
+        left: 3px;
+        z-index: 1; /* Behind the selectedColorBox */
+      }
+
+      #colorPicker {
+        position: relative;
+        top: 3px; /* Adjust this value to move it lower */
+        margin-left: 5px; /* Adjust this value as needed */
+      }
+
+      #textInput {
+        margin-left: 5px; /* Aligns the text input with the color picker */
+        top: 0px;
+        width: 70px;
+      }
+    </style>
+
+    <style id="mobile-textarea-height-fix">
+      /* Mobile: preserve existing widths, but prevent editors/textareas from
+         being clipped by content-box sizing or fixed-height wrappers. */
+      @media (pointer: coarse) {
+        /* Keep the animated background canvas tied to the viewport. Its old
+           fixed 510px dimensions drift into the content when mobile zoom changes. */
+        #c {
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          right: auto !important;
+          bottom: auto !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          max-width: 100vw !important;
+          margin: 0 !important;
+          transform: none !important;
+          pointer-events: none !important;
+          z-index: -1 !important;
+        }
+
+        textarea {
+          box-sizing: border-box;
+          min-height: 220px;
+          height: 220px;
+          max-height: none;
+          overflow-y: auto;
+        }
+
+        #replace.CodeMirror,
+        .CodeMirror {
+          box-sizing: border-box;
+          height: 200px !important;
+          min-height: 200px !important;
+          max-height: 200px !important;
+          overflow-y: auto;
+        }
+
+        div#father {
+          height: 235px !important;
+          min-height: 235px !important;
+          overflow: visible !important;
+        }
+
+        div#father > div:first-child {
+          height: 200px !important;
+          min-height: 200px !important;
+          overflow: visible !important;
+        }
+      }
+    </style>
+
+    <title>ReadX Extension Options</title>
+  </head>
+  <body id="body" style="visibility: hidden">
+    <div class="container">
+      <canvas id="c" style="width: 510px; height: 450px; position: absolute; z-index: -1"></canvas>
+      <div class="left-element" style="width: 520px">
+        <header>
+          <div style="width: 100%">
+            <span lang="en" style="font-size:18.0pt"><strong>ReadX</strong></span>
+            <span class="tab">
+              <button id="first" name="firstPage" class="tablinks active" data-i18n="main">Main</button>
+              <button id="second" name="secondPage" class="tablinks" style="display: none">Automation</button>
+            </span>
+            <label class="switch" style="float: right; margin-right: 7px">
+              <input type="checkbox" id="toggle" checked />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </header>
+
+        <div class="tabcontent" id="secondPage" style="display: none">
+          <div style="padding: 5px; background-color: rgba(240, 236, 233, 0.87)">
+            <span style="font-size: 15px">Select the <span class="page-elment" style="color: rgba(117, 76, 163, 0.87)">[Page Element]</span> for Spacebar to play by default:</span>
+            <div class="container">
+              <textarea
+                spellcheck="false"
+                name="text"
+                id="txtspacebartoplay"
+                cols="40"
+                rows="10"
+                style="resize: none; background-color: rgba(255, 255, 255, 0.87); width: 98.5%"
+              ></textarea>
+              <button class="btn2" name="spacetoplay" id="btnspacebartoplay">Select</button>
+            </div>
+          </div>
+          <div style="height: 5px"></div>
+          <div style="padding: 5px; background-color: rgba(240, 236, 233, 0.87)">
+            <span style="font-size: 15px"
+              >Select <span class="next-page-elment" style="color: rgba(117, 76, 163, 0.87)">[Next Page]</span> for Auto Play to press, after leaving
+              <span class="page-elment" style="color: rgba(117, 76, 163, 0.87)">[Page Element]</span>:</span
+            >
+            <div class="container">
+              <textarea
+                spellcheck="false"
+                name="text"
+                id="txtautoplay"
+                cols="40"
+                rows="10"
+                style="resize: none; background-color: rgba(255, 255, 255, 0.87); width: 98.5%"
+              ></textarea>
+              <button class="btn2" name="autoplay" id="btnautoplay">Select</button>
+            </div>
+          </div>
+        </div>
+        <div class="tabcontent" id="firstPage" style="display: block">
+          <div style="padding: 5px; background-color: rgba(240, 236, 233, 0.87)">
+            <span data-i18n="current_voice">Current Voice:</span>
+            <select id="voice" style="width: auto;display: inline-block;max-width: 510px;"></select>
+            <br />
+            <span data-i18n="speed_label" style="margin-right: 35px">Speed:</span>
+            <input type="range" id="speed" name="volume" step="10" min="50" max="300" />
+            <label type="span" id="mySpeedValue"></label>
+            <span style="float: right; margin-top: 5px; font-size: 16px;">
+              <span data-i18n="voices_label">Voices:</span>
+              <button class="voice-btn" id="addVoice" data-i18n-title="add_voice_tooltip" title="Add a new voice">
+                <icon class="icon-plus"></icon>
+              </button>
+              <button class="voice-btn" id="editVoice" data-i18n-title="edit_voice_tooltip" title="Edit selected voice">
+                <icon class="icon-edit"></icon>
+              </button>
+              <button class="voice-btn" id="removeVoice" data-i18n-title="remove_voice_tooltip" title="Remove selected voice">
+                <icon class="icon-trash"></icon>
+              </button>
+            </span>
+          </div>
+          <div>
+            <p></p>
+            <textarea spellcheck="false" name="text" id="replace" cols="40" rows="15" style="resize: none; background-color: rgba(255, 255, 255, 0.87); width: 98.5%"></textarea>
+          </div>
+          <div style="padding: 5px; background-color: rgba(240, 236, 233, 0.87)">
+            <div style="display: none">
+              <input type="checkbox" id="continous" />
+              <label for="continous">Continuous reading<span style="color: orange; font-weight: bold"> [Optimum]</span></label
+              ><br />
+            </div>
+
+            <input type="checkbox" id="slide" />
+            <label for="slide" data-i18n="drag_to_read">Drag to read</label><br />
+
+            <div id="dragSizesDiv">
+              <input type="range" id="dragsize" name="dragsize" step="1" min="10" max="80" />
+              <label type="span" id="dragsizeValue">30</label>&nbsp&nbsp&nbsp
+
+              <div
+                id="draggula"
+                style="
+                  position: absolute;
+                  display: inline-block;
+                  opacity: 0.5;
+                  z-index: 1;
+                  background-color: rgb(33, 150, 243);
+                  text-align: center;
+                  border: 1px solid rgb(211, 211, 211);
+                  line-height: 30px;
+                  height: 30px;
+                  width: 30px;
+                  cursor: default;
+                  border-radius: 25%;
+                "
+              ></div>
+              <br />
+            </div>
+
+            <input type="checkbox" id="rescan" />
+            <label for="rescan" data-i18n="rescan_page_on_read">Rescan page on read</label><br />
+
+            <div id="hidden">
+              <input type="checkbox" id="highlight" />
+              <label for="highlight">Highlight sentences</label><br />
+            </div>
+
+            <div id="highlightContainer" style="display: flex; align-items: flex-start; gap: 10px;">
+  
+              <!-- LEFT SIDE: This group holds the Checkbox and Label and will NEVER wrap -->
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <input type="checkbox" id="highlightonly" />
+                <label for="highlightonly" data-i18n="highlight_current_word" style="white-space: nowrap;">Highlight text only</label>
+              </div>
+              
+              <!-- RIGHT SIDE: This group holds the Color tools and Text Input. 
+                   Because it has 'flex-wrap: wrap', the text input will drop down INSIDE this block, 
+                   meaning its left edge will perfectly align under the color box! -->
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                <div class="colorBoxWrapper">
+                  <div id="backgroundColorBox" class="backgroundColorBox"></div>
+                  <span id="selectedColorBox"></span>
+                </div>
+              
+                <canvas id="colorPicker" width="200" height="15"></canvas>
+            
+                <input type="text" id="textInput" placeholder="" />
+              </div>
+            
+            </div>
+
+            <input type="checkbox" id="autoscroll" />
+            <label for="autoscroll" data-i18n="auto_scroll">Auto-scroll</label><br />
+
+            <input type="checkbox" id="spacebar" />
+            <label for="spacebar" data-i18n="keyboard_play_pause">Keyboard play/pause (Default: </label>
+            <span id="keyBinding" class="key-box">Space</span>
+            <label>)</label>
+            
+            <br>
+                        
+            <div class="setting-row">
+              <!-- Column 1: Main Toggle -->
+              <span class="main-toggle">
+                <input type="checkbox" id="click" />
+                <label for="click" data-i18n="click_to_read">Click to read</label>
+              </span>
+            
+              <!-- Column 2: Sub-options -->
+              <span id="clicktype" class="sub-options">
+                <span class="option-wrapper">
+                  <input type="radio" id="single" name="click type" value="single" checked />
+                  <label for="single" data-i18n="single_click">Single click</label>
+                </span>
+                
+                <span class="option-wrapper">
+                  <input type="radio" id="double" name="click type" value="double" />
+                  <label for="double" data-i18n="double_click">Double click</label>
+                </span>
+                
+                <span class="checkbox-wrapper">
+                  <input type="checkbox" id="shiftModifier" />
+                  <label for="shiftModifier" data-i18n="hold_shift">Hold Down Shift</label>
+                </span>
+              </span>
+            </div>
+          </div>
+
+              <!-- Custom dialog overlay -->
+              <div id="addVoiceDialogOverlay" class="dialog-overlay-voice">
+                <div class="dialog-box-voice">
+                  <h2 id="addvoicecaption" data-i18n="add_voice_caption">Add Voice</h2>
+                  
+                  <!-- Tab buttons -->
+                  <div class="voice-tabs">
+                    <button id="piperTabBtn" class="tab-btn active" data-i18n="piper_tab_btn">Piper Voice</button>
+                    <button id="openaiTabBtn" class="tab-btn" data-i18n="remote_tts_tab_btn">Remote TTS</button>
+                  </div>
+                  
+                  <!-- Piper Voice Tab Content -->
+                  <div id="piperTabContent" class="tab-content active">
+                    <label for="piperVoiceName" data-i18n="voice_name_label">Voice Name:</label>
+                    <input type="text" id="piperVoiceName" placeholder="Enter voice name" data-i18n-placeholder="voice_name_placeholder" /><br>
+
+                    <label for="onnxPath" data-i18n="onnx_path_label">ONNX File Path:</label>
+                    <input type="text" id="onnxPath" placeholder="Enter ONNX path" data-i18n-placeholder="onnx_path_placeholder" /><br>
+
+                    <label id="jsonPathLabel" for="jsonPath" data-i18n="json_path_label">JSON File Path:</label>
+                    <input type="text" id="jsonPath" placeholder="Enter JSON path" data-i18n-placeholder="json_path_placeholder" />
+
+                    <div style="display: flex; align-items: center; margin-bottom: 0px;">
+                      <div style="flex: 1;">
+                        <label id="voiceDropdownLabel" for="voiceDropdown" style="display: none;" data-i18n="voices_label">Voices:</label>
+                        <select id="voiceDropdown" style="display: none; width: 100%;">
+                        </select>
+                      </div>
+                      <div style="flex: 1; margin-left: 10px;">
+                        <label id="chunkSizeLabel" for="chunkSize" style="display: none;" data-i18n="chunk_size_label">Chunk Size:</label>
+                        <input type="number" id="chunkSize" min="1" value="1" style="display: none; width: 66%;" data-i18n-placeholder="chunk_size_placeholder" />
+                      </div>
+                    </div>
+
+                    <label for="piperRegion" data-i18n="language_variant_label">Language/variant:</label>
+                    <input type="text" id="piperRegion" placeholder="en-us" value="en-us" data-i18n-placeholder="language_variant_placeholder" /><br>
+
+                    <label for="piperModel" data-i18n="read_label">Read:</label>
+                    <select id="piperModel">
+                      <option value="readsentences" data-i18n="read_sentences_option">Sentence-by-Sentence</option>
+                      <option value="paragraphs" data-i18n="read_paragraphs_option">Full Paragraph</option>
+                    </select>
+                  </div>
+                  
+                  <!-- Custom TTS Tab Content -->
+                  <div id="openaiTabContent" class="tab-content">
+                    <label for="openaiVoiceName" data-i18n="voice_name_label">Voice Name:</label>
+                    <input type="text" id="openaiVoiceName" placeholder="Enter voice name" data-i18n-placeholder="voice_name_placeholder" /><br>
+
+                    <label for="openaiServer" data-i18n="server_label">Server:</label>
+                    <input type="text" id="openaiServer" placeholder="https://your-server.com/endpoint" data-i18n-placeholder="server_placeholder" /><br>
+
+                    <label for="openaiParams" data-i18n="parameters_label">Parameters:</label>
+                    <input type="text" id="openaiParams" placeholder='e.g., &voice=nova or JSON string' data-i18n-placeholder="parameters_placeholder" /><br>
+
+                    <label for="openaiKey" data-i18n="auth_key_label">Authorization Key:</label>
+                    <input type="text" id="openaiKey" placeholder="Bearer ..." data-i18n-placeholder="auth_key_placeholder" /><br>
+
+                    <label for="openaiModel" data-i18n="read_label">Read:</label>
+                    <select id="openaiModel">
+                      <option value="readsentences" data-i18n="read_sentences_option">Sentence-by-Sentence</option>
+                      <option value="paragraphs" data-i18n="read_paragraphs_option">Full Paragraph</option>
+                    </select>
+                  </div>
+              
+                  <div class="dialog-buttons">
+                    <button id="okButton" data-i18n="ok">OK</button>
+                    <button id="cancelButton" data-i18n="cancel">Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="progressDialog-container">
+                <div class="progressDialog-inner">
+                  <div class="progressDialog-confirmation" id="progressDialog-confirmation">
+                    <div class="progressDialog-header" id="progressDialog-header-title"  data-i18n="download_voice" >Download Voice</div>
+                    <div class="progressDialog-message" data-i18n="download_selected_voice" >Do you want to download selected voice?</div>
+                    <div class="progressDialog-button-group">
+                      <button class="progressDialog-button progressDialog-btn-yes" id="progressDialog-btnYes" data-i18n="yes">Yes</button>
+                      <button class="progressDialog-button progressDialog-btn-no" id="progressDialog-btnNo" data-i18n="no">No</button>
+                      
+                    </div>
+                  </div>
+                  
+                  <div class="progressDialog-progress" id="progressDialog-progress">
+                    <div class="progressDialog-header" id="progressDialog-header" >Downloading...</div>
+                    <div class="progressDialog-progress-info">
+                      <span id="progressDialog-text">0%</span>
+                      <span id="progressDialog-size">0 MB/ 0 MB</span>
+                    </div>
+                    <div class="progressDialog-bar-container">
+                      <div class="progressDialog-bar" id="progressDialog-bar"></div>
+                    </div>
+                    <div class="progressDialog-complete" id="progressDialog-complete">
+                      Download Complete!
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+        </div>
+
+        <div class="save">
+          <button id="save" style="margin-top: 7px">Save</button>
+        </div>
+        <div id="status"></div>
+      </div>
+
+      <div class="right-element">
+        <iframe src="readme.html" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+    </div>
+    <script src="lib/codemirror.js"></script>
+    <link rel="stylesheet" href="lib/fold/foldgutter.css" />
+    <link rel="stylesheet" href="lib/codemirror.css" />
+    <link rel="stylesheet" href="hint/show-hint.css" />
+    <script src="lib/javascript.js"></script>
+
+    <script src="lib/fold/foldcode.js"></script>
+    <script src="lib/fold/foldgutter.js"></script>
+    <script src="lib/fold/brace-fold.js"></script>
+    <script src="lib/fold/xml-fold.js"></script>
+    <script src="lib/fold/indent-fold.js"></script>
+    <script src="lib/fold/markdown-fold.js"></script>
+    <script src="lib/fold/comment-fold.js"></script>
+    <script src="lib/placeholder.js"></script>
+
+    <script src="hint/show-hint.js"></script>
+    <script src="hint/javascript-hint.js"></script>
+
+    <script src="shared.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

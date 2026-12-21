@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reformat Text</title>
+  <link rel="stylesheet" href="reformat.css">
+</head>
+<body>
+
+  <header>
+    <h1>ReadX</h1>
+    <span>Paste · EPUB · MOBI</span>
+     <button class="ctrl-btn" id="tts" style="display:none;"">To MP3</button>
+     <button class="ctrl-btn" id="narrate" style="display:none;">Reader</button>
+    
+  
+    <div class="header-controls">
+      <!-- Font size -->
+      <button class="ctrl-btn" id="fontDecBtn" title="Decrease font size">A−</button>
+      <span class="font-size-display" id="fontSizeLabel">M</span>
+      <button class="ctrl-btn" id="fontIncBtn" title="Increase font size">A+</button>
+  
+      <!-- Dark mode -->
+      <label class="dark-toggle" title="Toggle dark mode">
+        <span id="darkLabel">Dark</span>
+        <div class="toggle-switch">
+          <input type="checkbox" id="darkToggle">
+          <div class="toggle-track"></div>
+        </div>
+      </label>
+    </div>
+  </header>
+
+<main>
+
+  <!-- Input source tabs -->
+  <div class="section-label" style="margin-bottom:0">Input Source</div>
+  <div class="input-tabs">
+    <button class="tab-btn active" data-tab="paste">✏ Paste Text</button>
+    <button class="tab-btn" data-tab="epub">📖 EPUB File</button>
+    <button class="tab-btn" data-tab="mobi">📱 MOBI File</button>
+  </div>
+
+  <!-- Paste panel -->
+  <div id="tab-paste" class="tab-panel active">
+    <textarea id="myDIV" placeholder="Paste your text here…"></textarea>
+  </div>
+
+  <!-- EPUB panel -->
+  <div id="tab-epub" class="tab-panel">
+    <div class="drop-zone" id="epubDrop">
+      <input type="file" id="epubFile" accept=".epub,.fb2,.zip,.mobi,.rar,.7z,.azw3">
+      <span class="drop-zone-icon">◎</span>
+       <p><strong>Drop a non-DRM EPUB file here</strong><br>or click to browse</p>
+      <p class="file-types">.epub .fb2 .mobi .zip .rar .7z .azw3</p>
+    </div>
+    <div id="fileStatus"></div>
+    <div id="epubProgressWrap" class="progress-wrap">
+      <div id="epubProgressBar" class="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- MOBI panel -->
+  <div id="tab-mobi" class="tab-panel">
+    <div class="drop-zone" id="mobiDrop">
+      <input type="file" id="mobiFile" accept=".mobi">
+      <span class="drop-zone-icon">◉</span>
+       <p><strong>Drop a non-DRM MOBI file here</strong><br>or click to browse</p>
+      <p class="file-types">.mobi</p>
+    </div>
+    <div id="mobiStatus"></div>
+    <div id="mobiProgressWrap" class="progress-wrap">
+      <div id="mobiProgressBar" class="progress-bar"></div>
+    </div>
+  </div>
+
+ <!-- Options (Added ID) -->
+ <div class="options-grid" id="optionsGrid">
+  <!-- Paste options -->
+  <label class="option-item">
+    <input type="checkbox" id="chkBR" checked>
+    <span>Include &lt;BR&gt; tags</span>
+  </label>
+  <label class="option-item">
+    <input type="checkbox" id="stripHTML">
+    <span>Show &lt; &gt; tags</span>
+  </label>
+
+  <!-- EPUB image checkbox (hidden initially) -->
+  <label class="option-item" id="optEpubImages" style="display:none;">
+    <input type="checkbox" id="epubLoadImages" checked>
+    <span>Load images (cover image is always loaded)</span>
+  </label>
+
+  <!-- MOBI cover checkbox (hidden initially) -->
+  <label class="option-item" id="optMobiCover" style="display:none;">
+    <input type="checkbox" id="mobiLoadCover" checked>
+    <span>Load cover image</span>
+  </label>
+</div>
+
+  <!-- Action row (Added ID to row and Button) -->
+  <div class="action-row" id="actionRow">
+    <button id="reformatBtn">Reformat</button>
+    <button id="clearBtn" class="secondary-btn">Clear All</button>
+  </div>
+
+  <div id="filePickerContainer"></div>
+
+  <!-- Output -->
+  <div id="outputSection">
+    <div class="section-label" style="margin-top:0">Output</div>
+    <div id="myOutput"></div>
+  </div>
+
+</main>
+
+<script src="jszip.min.js"></script>
+<script src="reformat.js"></script>
+<script src="fb2tohtml.js"></script>
+<script src="content.js"></script>
+<script src="7z-wasm/main.js"></script>
+<script src="azw3toEPUB.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,413 @@
+<div id="guide-content">
+  <h1>Primeiros Passos</h1>
+
+  <p>Após instalar o ReadX, <strong>recarregue qualquer aba</strong> que deseje ler — a extensão só é injetada nas páginas existentes após uma atualização.</p>
+
+  <p>Para acesso rápido a controles extras (a sobreposição de OCR, o botão de lista negra e o reprodutor), <strong>fixe o ReadX na sua barra de ferramentas</strong> clicando no ícone de peça de quebra-cabeça na barra de endereços e pressionando o pino ao lado do ReadX.</p>
+
+  <h2>Formas de Começar a Ler</h2>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="badge">Clique duplo</div>
+      <p>Dê um clique duplo em qualquer palavra na página para começar a ler a partir daquele ponto.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">Selecionar + Espaço</div>
+      <p>Selecione qualquer texto e pressione <span class="key">Espaço</span> para ler a partir da sua seleção.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">Quadrado Azul</div>
+      <p>Clique no <span class="hl">quadrado azul</span> (canto inferior direito) para ler a seleção atual.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">Arrastar</div>
+      <p>Arraste o quadrado azul para qualquer elemento para ler a partir dali — útil quando o alvo é um link.</p>
+    </div>
+  </div>
+
+  <h2>Reproduzir / Pausar</h2>
+  <p>Pressionar <span class="key">Espaço</span>, clicar no quadrado azul ou dar um clique simples em qualquer lugar da página alterna a reprodução. O atalho de teclado padrão pode ser alterado na configuração <em>Atalho reproduzir/pausar</em>.</p>
+
+  <div class="callout callout-blue">
+    <strong>iFrames e Shadow DOM</strong>
+    Dentro de iframes, o quadrado azul aparece no canto <em>superior direito</em>. Clicar nele quando nada está selecionado faz com que deslize brevemente. Algumas funções se comportam de forma diferente dentro de iframes e elementos Shadow DOM.
+  </div>
+</div>
+
+
+
+
+
+
+
+<div id="translated-content">
+<!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Configurações de voz</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A lista suspensa </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">"Voz Atual"</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> exibe todas as vozes disponíveis no navegador, bem como quaisquer vozes personalizadas que você tenha adicionado (as vozes Piper/Onnx têm o prefixo </font></font><code translate="no" class="notranslate">Onnx -</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">, as vozes do servidor remoto têm o prefixo </font></font><code translate="no" class="notranslate">Remote -</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">).</font></font></p>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">O controle deslizante </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Velocidade</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> controla a velocidade de reprodução. O valor máximo é 2x para vozes online/Google e 3x para vozes locais.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Gestão de voz</font></font></h2>
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Botão</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Ação</font></font></th></tr>
+    <tr>
+      <td><icon class="icon-plus"></icon> <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Adicionar</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Abre uma caixa de diálogo para adicionar uma nova voz Piper/Onnx ou TTS remoto.</font></font></td>
+    </tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">✎ Editar</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Editar a voz personalizada selecionada (por exemplo, alterar a subvoz de Kokoro ou o tamanho do fragmento).</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">🗑 Excluir</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Exclui a voz personalizada selecionada e todos os arquivos de modelo carregados. As vozes integradas não podem ser excluídas, mas podem ser redefinidas para "upload necessário".</font></font></td></tr>
+  </tbody></table>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Adicionando a voz de Piper/Onnx</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Na guia </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Piper Voice</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> da caixa de diálogo Adicionar Voz, especifique:</font></font></p>
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Campo</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Descrição</font></font></th></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Nome da voz</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Nome de exibição (o prefixo </font></font><code translate="no" class="notranslate">Onnx - </code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">é adicionado automaticamente).</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Caminho para o arquivo ONNX</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">URL do arquivo modelo </font></font><code translate="no" class="notranslate">.onnx</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Caminho para o arquivo JSON</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">URL do arquivo de configuração correspondente </font></font><code translate="no" class="notranslate">.onnx.json</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Idioma/Opção</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Localidade BCP-47, por exemplo </font></font><code translate="no" class="notranslate">en-us</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Leitura</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Devo ler frase por frase ou um parágrafo inteiro de cada vez?</font></font></td></tr>
+  </tbody></table>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Ao selecionar uma voz que ainda requer o carregamento de um modelo, uma caixa de diálogo de progresso será exibida automaticamente.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Adicionando uma voz TTS remota</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Na aba </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">TTS Remoto</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> , especifique o URL do servidor, quaisquer parâmetros adicionais, a chave de autorização opcional e o modo de leitura. Isso é compatível com endpoints de API TTS no estilo OpenAI. Para obter informações completas sobre os parâmetros, consulte a seção </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Servidor de Voz Personalizado</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> abaixo.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Voz Kokoro WebGPU</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Voz integrada</font></font><strong><span translate="no" class="notranslate">Onnx - </span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">O Kokoro WebGPU</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> funciona inteiramente no seu navegador, utilizando a sua placa gráfica (GPU). Ao selecioná-lo pela primeira vez, o modelo é baixado automaticamente (aproximadamente 300 MB).</font></font></p>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Para alterar o tamanho da subvoz ou do fragmento, selecione a voz e clique em </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">✎ Editar</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> . O campo </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Tamanho do Fragmento</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> define o comprimento máximo da frase antes de ser dividida — o limite máximo é </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">512</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> (limitado pela memória da GPU). Placas de vídeo com 8 GB de memória de vídeo ou mais podem usar 512 com segurança; valores menores reduzem o risco de o modelo produzir áudio distorcido.</font></font></p>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Configurações de leitura</font></font></h1>
+
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Opção</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">O que ela está fazendo?</font></font></th></tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Arraste para ler</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Exibe um círculo azul que pode ser arrastado. O controle deslizante abaixo controla o tamanho do círculo.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Leia a página novamente enquanto lê.</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Analisa novamente o DOM da página antes de cada operação de leitura - útil para páginas dinâmicas ou com uso intensivo de JavaScript.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Frases de destaque</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Destaca a frase que está sendo falada no momento.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Selecione apenas o texto.</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Aplica a cor de destaque apenas ao texto, excluindo o retângulo de fundo. Use a paleta de cores à direita para alterar a cor de destaque (clique com o botão esquerdo) ou a cor de fundo (clique com o botão direito). Clique na amostra de cor para redefinir os valores padrão.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Rolagem automática</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Desliza a página para manter a frase que está sendo falada visível.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Reproduzir/Pausar com o teclado</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Ativa um atalho de teclado para alternar a reprodução. Clique no ícone da tecla para gravar um novo atalho — teclas modificadoras são suportadas (</font></font><span class="key notranslate" translate="no">Ctrl</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">,</font></font><span class="key notranslate" translate="no">Shift</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">,</font></font><span class="key notranslate" translate="no">Alt</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">). Clique</font></font><span class="key notranslate" translate="no">Esc</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Para cancelar.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Clique para ler</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Permite iniciar a leitura clicando no texto. Escolha entre </font><font dir="auto" style="vertical-align: inherit;">cliques </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">simples</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> e </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">duplos . Adicione o modificador </font></font></em><font dir="auto" style="vertical-align: inherit;"></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">"Manter Shift pressionado"</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> para exigir que o programa mantenha a tecla Shift pressionada, evitando cliques acidentais.</font></font></td>
+    </tr>
+  </tbody></table>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Substituindo palavras e texto</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">O campo de texto permite que você controle o que o ReadX exibe. Clique.</font></font><span class="key notranslate" translate="no">Ctrl</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">+</font></font><span class="key notranslate" translate="no">Space</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Dentro dele, você verá sugestões de preenchimento automático.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Substituição fácil</font></font></h2>
+  <pre><span class="var notranslate" translate="no">word</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">replacement</span>          <span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># não diferencia maiúsculas de minúsculas</font></font></span>
+<span class="var notranslate" translate="no">Jan.</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">January</span>
+<span class="var notranslate" translate="no">that're</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">that are</span></pre>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Substituição usando expressões regulares (RegEx)</font></font></h2>
+  <pre><span class="kw notranslate" translate="no">RegEx</span><span class="op notranslate" translate="no">=&gt;</span><span class="var notranslate" translate="no">pattern</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">replacement</span><span class="op notranslate" translate="no">=&gt;</span><span class="var notranslate" translate="no">flags</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># Substitua "Sr." por "Sênior" (diferencia maiúsculas de minúsculas, várias linhas)</font></font></span>
+<span class="kw notranslate" translate="no">RegEx</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">\bSr\.</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">Senior</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">gm</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># Se omitido, o padrão é usar as flags "ig" (globais, sem distinção entre maiúsculas e minúsculas) por padrão.</font></font></span></pre>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Apagar (excluir sem substituição)</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A palavra-chave </font></font><code translate="no" class="notranslate">erase</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">remove o texto correspondente. Ela é executada </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">após</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> todas as outras substituições e não se limita a um único elemento — observe que cada caractere excluído deixa um espaço em branco.</font></font></p>
+  <pre><span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># Remover URLs</font></font></span>
+<span class="kw notranslate" translate="no">erase</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">http(?:s)?:\/\/[^\s]*[^ .]</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">igm</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># Remover links de votação/ação do Reddit</font></font></span>
+<span class="kw notranslate" translate="no">erase</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(.?reply)?</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">gmi</span></pre>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Elementos de filtragem</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Use </font></font><code class="hl-blue notranslate" translate="no">#filter:</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">para ignorar elementos inteiros da página que correspondam a um atributo e valor específicos. Inspecione o código da página para encontrar esses valores.</font></font></p>
+  <pre><span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># Ignorar elementos cujo atributo "classe" seja "nav-buttons"</font></font></span>
+<span class="hl-blue notranslate" translate="no">#filter:</span><span translate="no" class="notranslate">class=nav-buttons</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># Ignorar elementos por função aria</font></font></span>
+<span class="hl-blue notranslate" translate="no">#filter:</span><span translate="no" class="notranslate">role=banner</span></pre>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Configurações específicas do domínio</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Envolva qualquer bloco de configurações em uma diretiva.</font></font><span style="color: purple" class="notranslate" translate="no">#domain:</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">para aplicá-las somente às páginas relevantes. Use</font></font><span style="color: purple" class="notranslate" translate="no">#domain:all</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Para retornar às configurações globais. As configurações não precisam corresponder exatamente ao nome de domínio — uma correspondência parcial é suficiente.</font></font></p>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">pressionando</font></font><span translate="no" class="notranslate">ctrl+space</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">No campo de texto de substituição, será exibida uma lista de todos os comandos disponíveis.</font></font></p>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    Defina uma voz diferente para cada domínio (o nome completo não é necessário).</font></font><br>
+    <span style="color: blue" translate="no" class="notranslate">#voice:</span> <span translate="no" class="notranslate">Name</span><br>
+    <br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    Defina atalhos de teclado para o parágrafo seguinte e anterior. </font></font><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    Neste exemplo, "+ shift" é escrito apenas para maior clareza e não é obrigatório.</font></font><br>
+    <span style="color: blue" translate="no" class="notranslate">#lastParagraphShortcutKey:</span><span style="color: rgb(14, 2, 2)" translate="no" class="notranslate"> ctrl + shift + &lt;</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#nextParagraphShortcutKey:</span><span style="color: rgb(0, 0, 0)" translate="no" class="notranslate"> ctrl + shirt + &gt;</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#playPauseShortcutKey:</span><span style="color: rgb(0, 0, 0)" translate="no" class="notranslate"> ctrl + Space </span><br><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+
+    Defina uma lista de vozes que o programa deve usar ao ler vários comentários.</font></font><br>
+    <span style="color: blue" translate="no" class="notranslate">#listOfvoices:</span> <span translate="no" class="notranslate">Voice1, Voice2</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#listOfLocales:</span> <span translate="no" class="notranslate">Country1, Country2</span><br><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    O exemplo a seguir </font></font><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    lê comentários do Reddit com vozes diferentes.</font></font><br>
+    
+    </p><div class="example-block">
+    <span style="color: purple" translate="no" class="notranslate">#domain:www.reddit.com</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#attributeName:</span><span translate="no" class="notranslate">aria-label</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#attributeValue:</span><span translate="no" class="notranslate">profile</span><br>
+    <br>
+    <span style="color: blue" translate="no" class="notranslate">#removeNicknames:</span><span translate="no" class="notranslate">no</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#dynamicContent:</span><span translate="no" class="notranslate">no</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">.+Report Save Follow</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">(?&lt;=ApplyVoiceChange:.+)(?&lt;=\.\.\.).+</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br>
+    <br>
+    <span style="color: purple" translate="no" class="notranslate">#domain:all</span><br>
+    </div>
+    <div class="example-block">
+    <span style="color: rgb(173, 168, 168)"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">// Para o Reddit clássico,</font></font><span translate="no" class="notranslate">ApplyVoiceChange:o</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">apaga o apelido,</font></font><span translate="no" class="notranslate">ApplyVoiceChange:x</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">deixa-o</font></font></span><br>
+    <span style="color: purple" translate="no" class="notranslate">#domain:old.reddit.com</span><br>
+    <span translate="no" class="notranslate">[–]</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">ApplyVoiceChange:o</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">\d{1,3} Reply Give Award Share</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">(?&lt;=ApplyVoiceChange:. [_\[A-Za-z\0-9\-].+) .+</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br>
+    <br>
+    <span style="color: purple" translate="no" class="notranslate">#domain:all</span><br>
+    </div>
+  <p></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Todos os comandos de domínio</font></font></h2>
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Equipe</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Descrição</font></font></th></tr>
+    <tr><td><code translate="no" class="notranslate">#voice:</code> <span translate="no" class="notranslate">Name</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Substitua a voz definida para este domínio (uma correspondência parcial do nome é suficiente).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#listOfVoices:</code> <span translate="no" class="notranslate">V1, V2</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Alternar entre a lista de votos (por exemplo, em páginas com vários comentaristas).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#listOfLocales:</code> <span translate="no" class="notranslate">L1, L2</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Locais correspondentes à lista de vozes acima.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#attributeName:</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><code translate="no" class="notranslate">#attributeValue:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Identifique blocos de comentários por meio de um atributo e valor HTML específicos.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#removeNicknames:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Remova os nomes de usuário antes de ler cada bloco de comentários.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#dynamicContent:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Ativar/desativar a detecção de conteúdo incorporado dinamicamente.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#detectPageChanges:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">limited</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Acompanhar as atualizações da página em tempo real durante a leitura é útil para chatbots que exibem o texto palavra por palavra.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#lastParagraphShortcutKey:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Atalho de teclado para ir ao parágrafo anterior.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#nextParagraphShortcutKey:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Atalho de teclado para ir para o próximo parágrafo.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#playPauseShortcutKey:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Combinação de teclas de reprodução/pausa específica do domínio (ex.: </font></font><code translate="no" class="notranslate">ctrl + Space</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#readAriaHidden:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Incluir ou ignorar itens marcados como </font></font><code translate="no" class="notranslate">aria-hidden</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#readWholeParagraphs:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Leia os parágrafos completos em vez de ler frases.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#filter:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Ignorar elementos correspondentes </font></font><code translate="no" class="notranslate">attribute=value</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#outputWhatIsBeingRead:</code> <span translate="no" class="notranslate">yes</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Imprime o texto falado no console (útil para depuração).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#outputOriginalText:</code> <span translate="no" class="notranslate">yes</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Exiba também o texto bruto original.</font></font></td></tr>
+  </tbody></table>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">sobreposição de OCR</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A sobreposição de OCR permite que você desenhe uma caixa de seleção em qualquer lugar da tela e ouça a leitura em voz alta do texto visível dentro dela. Isso funciona com conteúdo que não pode ser selecionado da maneira usual, como ebooks, PDFs digitalizados, quadrinhos e similares.</font></font></p>
+
+  <p><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Para abrir:</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> Clique </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">no botão OCR</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> na janela pop-up da extensão ou (se a opção "Arrastar para ler" estiver ativada) clique com o botão direito do mouse no quadrado azul no canto inferior direito da página.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Barra de ferramentas</font></font></h2>
+
+  <!-- live toolbar replica -->
+  <div class="toolbar-demo">
+    <div class="tb-btn-play">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"></polygon></svg>
+    </div>
+    <div class="tb-auto">
+      <div class="tb-toggle"></div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(99,140,255,0.45)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,17 18,12 13,7"></polyline><polyline points="6,17 11,12 6,7"></polyline></svg>
+      <span style="font-size:9px;letter-spacing:.08em;font-weight:700;color:rgba(99,140,255,0.45);font-family:monospace;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">AUTO</font></font></span>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+    </div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 3H8"></path><path d="M12 3v4"></path></svg>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-lang"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Inglês</font></font></div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn-close">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </div>
+  </div>
+
+  <ul class="legend-list">
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-play" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"></polygon></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Reproduzir/Pausar:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        Captura a área selecionada e inicia a leitura. Clicar novamente pausa ou retoma a leitura (dependendo das configurações do seu servidor de voz).
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon" style="font-size:10px;font-weight:700;color:rgba(99,140,255,0.6);font-family:monospace;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">AUTO</font></font></div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Troca automática:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        Quando ativada, a sobreposição avança automaticamente para a próxima página após a conclusão da leitura. Veja </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Avanço automático</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> abaixo.
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Captura de tela:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        Tira uma nova captura instantânea do conteúdo do quadro atual e substitui a sessão de leitura ativa.
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 3H8"></path><path d="M12 3v4"></path></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Adicionar:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        Captura o quadro e </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">adiciona</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> o texto reconhecido ao que já foi lido. Útil para unir layouts com várias colunas ou painéis adjacentes.
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-lang" style="font-size:9px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">EN</font></font></div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Idioma:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        Define o idioma de reconhecimento OCR. Essa configuração entrará em vigor na próxima vez que você capturar uma imagem. Sua escolha será salva automaticamente.
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-close" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Fechar/Redefinir:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        Se não houver seleções ativas, fecha a sobreposição. Se houver seleções, funciona como </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Redefinir</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> — limpa as seleções e o estado de leitura, mantendo a sobreposição aberta e visível. No modo de redefinição, o ícone muda para uma seta de redefinição </font><font dir="auto" style="vertical-align: inherit;">para que você possa identificar rapidamente.
+      </font></font><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c47000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-4.5"></path></svg><font dir="auto" style="vertical-align: inherit;"></font></div>
+    </li>
+  </ul>
+
+  <p style="font-size:12.5px; color:#666; margin-top:4px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A barra de ferramentas desaparece após alguns segundos de inatividade. Passe o cursor sobre a sobreposição para que ela reapareça.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Redimensionar e posicionar a moldura</font></font></h2>
+
+  <div class="resize-diagram">
+    <div class="drag-bar"></div>
+    <div class="resize-handle tl"></div>
+    <div class="resize-handle br"></div>
+    <span class="resize-label" style="left:14px;top:8px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">↖ Arraste para redimensionar </font></font></span>
+    <span class="resize-label" style="right:14px;bottom:8px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Arraste para redimensionar ↘ </font></font></span>
+    <span class="resize-label" style="top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">▲ Arraste a barra para mover</font></font></span>
+  </div>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A moldura possui duas alças de redimensionamento — uma no canto </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">superior esquerdo</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> e outra no </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">canto inferior direito</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> . Arrastar qualquer uma das alças redimensiona a moldura a partir desse canto, enquanto o canto oposto permanece fixo.</font></font></p>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Para mover a moldura sem redimensioná-la, arraste a </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">barra estreita na parte superior central</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> da sobreposição ou </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">clique com o botão direito do mouse e arraste</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> em qualquer lugar dentro da moldura.</font></font></p>
+  <p><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Clicar com o botão direito do mouse sem arrastar</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> alterna a linha divisória vertical para o centro — útil para layouts de duas colunas. No leitor de e-books da Amazon, essa configuração é salva entre as sessões.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A aba deve estar visível durante a captura.</font></font></h2>
+
+  <div class="callout callout-amber">
+    <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Importante:</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+    A captura de tela é feita na aba ativa do navegador. Como os navegadores pausam a renderização de abas em segundo plano, </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">a aba deve estar ativa e visível no momento da captura</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> . Alternar para outra aba antes da conclusão da captura de tela pode resultar em uma imagem em branco ou desatualizada. Uma vez iniciada a reprodução de áudio, ela continuará independentemente de a aba estar em foco.
+  </font></font></div>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Isso se aplica às funções Reproduzir, Capturar tela, Adicionar e a qualquer captura automática acionada pela Transição Automática.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Avanço automático</font></font></h2>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Quando </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">o modo AUTO</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> está ativado , a sobreposição envia o comando da tecla de seta para a direita.</font></font><span class="key notranslate" translate="no">→</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">O leitor retorna à página após a leitura ser concluída e, em seguida, aguarda brevemente o carregamento de uma nova página antes de fazer uma nova captura. Isso corresponde ao comportamento de virada de página da maioria dos leitores de e-books e visualizadores de quadrinhos.</font></font></p>
+
+  <div class="callout callout-red">
+    <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">A limitação</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> da navegação automática 
+    exige que o leitor responda à navegação usando as teclas de seta. Se o seu leitor usar uma tecla diferente ou clicar para navegar entre as páginas, esse recurso não funcionará corretamente.
+  </font></font></div>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Integração com um servidor de voz personalizado</font></font></h1>
+
+  <div class="callout callout-blue">
+    <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Dica:</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> A nova 
+    caixa de diálogo </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Adicionar Voz → TTS Remoto</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> abrange a maioria dessas configurações em uma interface amigável. Os campos abaixo substituem as antigas diretivas </font></font><code translate="no" class="notranslate">#serverAddress</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/ </font></font><code translate="no" class="notranslate">#params</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">caso você utilize ambas.
+  </font></font></div>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">O ReadX é compatível com qualquer servidor que implemente um endpoint TTS no estilo OpenAI. Os formatos de resposta suportados incluem WAV, MP3 e JSON contendo MP3 codificado em Base64. Clique aqui.</font></font><span class="key notranslate" translate="no">Ctrl</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">+</font></font><span class="key notranslate" translate="no">Space</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">na caixa de texto para completar automaticamente qualquer um desses comandos.</font></font></p>
+
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Diretiva</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Descrição e exemplo</font></font></th></tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#serverAddress:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+        A URL completa do seu endpoint TTS. Termine com </font></font><code translate="no" class="notranslate">text=</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">(ou qualquer nome de parâmetro seguido por </font></font><code translate="no" class="notranslate">=</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">), e o ReadX inserirá automaticamente o texto codificado. Se estiver usando um corpo JSON, o texto será inserido via </font></font><code translate="no" class="notranslate">{TEXT}</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font><br>
+        <pre translate="no" class="notranslate">https://example.com/voice?text=</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#params:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+        Parâmetros de solicitação adicionais (iniciados com </font></font><code translate="no" class="notranslate">&amp;</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">) ou um corpo JSON de linha única (iniciado com </font></font><code translate="no" class="notranslate">{</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">). No modo JSON, use </font></font><code translate="no" class="notranslate">{TEXT}</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">como um marcador de posição para o texto.</font></font><br>
+        <pre translate="no" class="notranslate">&amp;speaker_id=1&amp;language=en</pre>
+        <pre translate="no" class="notranslate">{"speaker_id":1,"language":"en","text":"{TEXT}"}</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#authKey:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+        O valor do cabeçalho de Autorização, prefixado com </font></font><code translate="no" class="notranslate">Bearer</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font><br>
+        <pre translate="no" class="notranslate">Bearer YOUR_API_KEY</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#readWholeParagraphs:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Defina o valor </font></font><code translate="no" class="notranslate">yes</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">para enviar um parágrafo completo em uma única solicitação, em vez de uma frase por vez.</font></font></td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#playInPopup:</code></td>
+      <td>
+        <code translate="no" class="notranslate">yes</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Reproduz o som em uma janela pop-up (necessário em páginas com políticas de segurança rigorosas, onde isso é usado independentemente desta configuração). </font></font><code translate="no" class="notranslate">no</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Em vez disso, abre uma aba separada — esta aba precisa estar em foco uma vez para permitir o som, mas pode ser hibernada pelo navegador posteriormente.
+      </font></font></td>
+    </tr>
+  </tbody></table>
+  
+  </div>

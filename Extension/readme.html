@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="readmestyle.css">
+  <title>ReadX — Documentation</title>
+  
+</head>
+<body>
+
+  <div class="doc-subtitle">Documentation — Options Page</div>
+
+  <!-- ══════════════════════════════════════════════════
+       GETTING STARTED
+  ═══════════════════════════════════════════════════ -->
+  <div id="guide-content">
+    <h1>Getting Started</h1>
+    
+    <p>After installing ReadX, <strong>refresh any tab</strong> you want to read — the extension injects into existing pages only after a reload.</p>
+
+    <p>For quick access to extra controls (the OCR overlay, blacklist button, and player), <strong>pin ReadX to your toolbar</strong> by clicking the puzzle-piece icon in the address bar and pressing the pin next to ReadX.</p>
+
+    <h2>Ways to Start Reading</h2>
+    <div class="method-grid">
+      <div class="method-card">
+        <div class="badge">Double-click</div>
+        <p>Double-click any word on the page to start reading from that point.</p>
+      </div>
+      <div class="method-card">
+        <div class="badge">Select + Space</div>
+        <p>Select any text, then press <span class="key">Space</span> to read from your selection.</p>
+      </div>
+      <div class="method-card">
+        <div class="badge">Blue Square</div>
+        <p>Click the <span class="hl">blue square</span> (bottom-right corner) to read from your current selection.</p>
+      </div>
+      <div class="method-card">
+        <div class="badge">Drag</div>
+        <p>Drag the blue square to any element to read from there — useful when the target is a link.</p>
+      </div>
+    </div>
+
+    <h2>Play / Pause</h2>
+    <p>Pressing <span class="key">Space</span>, clicking the blue square, or single-clicking anywhere on the page all toggle playback. The default keyboard shortcut can be changed in the <em>Keyboard Play/Pause</em> setting.</p>
+
+    <div class="callout callout-blue">
+      <strong>iFrames &amp; Shadow DOM</strong>
+      Inside iframes the blue square appears in the <em>top-right</em> corner. Clicking it when nothing is selected causes it to slide over briefly. Some features behave differently inside iframes and Shadow DOM elements.
+    </div>
+
+  </div>
+
+  <div id="translated-content" >
+  <!-- ══════════════════════════════════════════════════
+       VOICE SETTINGS
+  ═══════════════════════════════════════════════════ -->
+  <h1>Voice Settings</h1>
+
+  <p>The <strong>Current Voice</strong> dropdown lists all available browser voices plus any custom voices you have added (Piper/Onnx voices are prefixed <code>Onnx -</code>, remote server voices are prefixed <code>Remote -</code>).</p>
+
+  <p>The <strong>Speed</strong> slider controls playback rate. The maximum value is 2× for online/Google voices and 3× for local voices.</p>
+
+  <h2>Managing Voices</h2>
+  <table>
+    <tr><th>Button</th><th>Action</th></tr>
+    <tr>
+      <td><icon class="icon-plus"></icon> <strong>Add</strong></td>
+      <td>Opens the voice dialog to add a new Piper/Onnx or Remote TTS voice.</td>
+    </tr>
+    <tr><td><strong>✎ Edit</strong></td><td>Edit the selected custom voice (e.g. change Kokoro's sub-voice or chunk size).</td></tr>
+    <tr><td><strong>🗑 Remove</strong></td><td>Removes the selected custom voice and deletes any downloaded model files. Built-in voices cannot be removed, but they can be reset to "needs download" state.</td></tr>
+  </table>
+
+  <h2>Adding a Piper / Onnx Voice</h2>
+  <p>In the <em>Piper Voice</em> tab of the Add Voice dialog, supply:</p>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td><strong>Voice Name</strong></td><td>Display name (the prefix <code>Onnx - </code> is added automatically).</td></tr>
+    <tr><td><strong>ONNX File Path</strong></td><td>URL to the <code>.onnx</code> model file.</td></tr>
+    <tr><td><strong>JSON File Path</strong></td><td>URL to the companion <code>.onnx.json</code> config file.</td></tr>
+    <tr><td><strong>Language/Variant</strong></td><td>BCP-47 locale, e.g. <code>en-us</code>.</td></tr>
+    <tr><td><strong>Read</strong></td><td>Whether to read sentence-by-sentence or a full paragraph at once.</td></tr>
+  </table>
+  <p>When you select a voice that still needs its model downloaded, a progress dialog appears automatically.</p>
+
+  <h2>Adding a Remote TTS Voice</h2>
+  <p>In the <em>Remote TTS</em> tab, supply the server URL, any extra parameters, an optional authorization key, and the reading mode. This is compatible with OpenAI-style TTS API endpoints. See the <em>Custom Voice Server</em> section below for full parameter details.</p>
+
+  <h2>Kokoro WebGPU Voice</h2>
+  <p>The built-in <strong>Onnx - Kokoro WebGPU</strong> voice runs entirely in your browser using your GPU. When you select it for the first time the model is downloaded automatically (~300 MB).</p>
+  <p>To change the sub-voice or chunk size, select the voice and press <strong>✎ Edit</strong>. The <strong>Chunk Size</strong> field sets the maximum sentence length before it is split — the hard limit is <strong>512</strong> (enforced by GPU memory). GPUs with 8 GB or more of VRAM can safely use 512; lower values reduce the risk of the model producing garbled audio.</p>
+
+
+  <!-- ══════════════════════════════════════════════════
+       READING OPTIONS
+  ═══════════════════════════════════════════════════ -->
+  <h1>Reading Options</h1>
+
+  <table>
+    <tr><th>Option</th><th>What it does</th></tr>
+    <tr>
+      <td><strong>Drag to Read</strong></td>
+      <td>Shows the draggable blue circle. The slider below it controls the circle's size.</td>
+    </tr>
+    <tr>
+      <td><strong>Rescan page on read</strong></td>
+      <td>Re-parses the page's DOM before each read operation — useful for dynamic or JavaScript-heavy pages.</td>
+    </tr>
+    <tr>
+      <td><strong>Highlight sentences</strong></td>
+      <td>Highlights the currently spoken sentence in the page.</td>
+    </tr>
+    <tr>
+      <td><strong>Highlight text only</strong></td>
+      <td>Applies the highlight color to text only, without a background box. Use the color picker on the right to change the highlight color (left-click) or the background color (right-click). Click the color swatch to reset to defaults.</td>
+    </tr>
+    <tr>
+      <td><strong>Auto-scroll</strong></td>
+      <td>Scrolls the page to keep the currently spoken sentence in view.</td>
+    </tr>
+    <tr>
+      <td><strong>Keyboard Play/Pause</strong></td>
+      <td>Enables a keyboard shortcut to toggle playback. Click the key badge to record a new shortcut — modifier keys (Ctrl, Shift, Alt) are supported. Press <span class="key">Esc</span> to cancel.</td>
+    </tr>
+    <tr>
+      <td><strong>Click to Read</strong></td>
+      <td>Lets you start reading by clicking text. Choose between <em>single</em> click and <em>double</em> click. Add the <strong>Hold Down Shift</strong> modifier to require Shift to be held, preventing accidental triggers.</td>
+    </tr>
+  </table>
+
+
+  <!-- ══════════════════════════════════════════════════
+       WORD / TEXT REPLACEMENT
+  ═══════════════════════════════════════════════════ -->
+  <h1>Word &amp; Text Replacement</h1>
+
+  <p>The text area lets you control what ReadX actually speaks. Press <span class="key">Ctrl</span>+<span class="key">Space</span> inside it for autocomplete suggestions.</p>
+
+  <h2>Simple replacement</h2>
+  <pre><span class="var">word</span><span class="op">=></span><span class="str">replacement</span>          <span class="cm"># not case-sensitive</span>
+<span class="var">Jan.</span><span class="op">=></span><span class="str">January</span>
+<span class="var">that're</span><span class="op">=></span><span class="str">that are</span></pre>
+
+  <h2>RegEx replacement</h2>
+  <pre><span class="kw">RegEx</span><span class="op">=></span><span class="var">pattern</span><span class="op">=></span><span class="str">replacement</span><span class="op">=></span><span class="var">flags</span>
+
+<span class="cm"># Replace "Sr." with "Senior" (case-sensitive, multiline)</span>
+<span class="kw">RegEx</span><span class="op">=></span>\bSr\.<span class="op">=></span><span class="str">Senior</span><span class="op">=></span>gm
+
+<span class="cm"># Default flags are "ig" (case-insensitive, global) if omitted</span></pre>
+
+  <h2>Erase (remove without replacement)</h2>
+  <p>The <code>erase</code> keyword removes matching text. It runs <em>after</em> all other replacements and is not scoped to a single element — note that each erased character leaves a blank space.</p>
+  <pre><span class="cm"># Remove URLs</span>
+<span class="kw">erase</span><span class="op">=></span>http(?:s)?:\/\/[^\s]*[^ .]<span class="op">=></span>igm
+
+<span class="cm"># Remove Reddit voting/action links</span>
+<span class="kw">erase</span><span class="op">=></span>permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(.?reply)?<span class="op">=></span>gmi</pre>
+
+  <h2>Filtering Elements</h2>
+  <p>Use <code class="hl-blue">#filter:</code> to skip entire page elements matching an attribute and value. Inspect the page to find these values.</p>
+  <pre><span class="cm"># Skip elements whose "class" attribute is "nav-buttons"</span>
+<span class="hl-blue">#filter:</span>class=nav-buttons
+
+<span class="cm"># Skip elements by aria-role</span>
+<span class="hl-blue">#filter:</span>role=banner</pre>
+
+
+  <!-- ══════════════════════════════════════════════════
+       DOMAIN-SPECIFIC SETTINGS
+  ═══════════════════════════════════════════════════ -->
+  <h1>Domain-Specific Settings</h1>
+
+  <p>Wrap any block of settings in a <span style="color: purple">#domain:</span> directive to apply them only on matching pages. Use <span style="color: purple">#domain:all</span> to return to global scope. Settings do not need to match the entire domain name — a partial match is sufficient.</p>
+
+  <p>pressing ctrl+space in the replace textbox will bring up a list of all available commands</p>
+
+  <p>
+    Set a different voice for each domain (does not need to be the entire name)<br />
+    <span style="color: blue">#voice:</span> Name<br />
+    <br />
+    Set next and last 'paragraph' shortcut keys<br />
+    In this example the + shift is written for clarity, and is not required<br />
+    <span style="color: blue">#lastParagraphShortcutKey:</span><span style="color: rgb(14, 2, 2)"> ctrl + shift + &lt;</span><br />
+    <span style="color: blue">#nextParagraphShortcutKey:</span><span style="color: rgb(0, 0, 0)"> ctrl + shirt + &gt;</span><br />
+    <span style="color: blue">#playPauseShortcutKey:</span><span style="color: rgb(0, 0, 0)"> ctrl + Space </span><br /><br />
+
+    Set a list of voices you want the program to use when reading multiple comments<br />
+    <span style="color: blue">#listOfvoices:</span> Voice1, Voice2<br />
+    <span style="color: blue">#listOfLocales:</span> Country1, Country2<br /><br />
+    -------------------------------<br />
+    The following reads comments using different voices on reddit.<br />
+    
+    <div class="example-block">
+    <span style="color: purple">#domain:www.reddit.com</span><br />
+    <span style="color: blue">#attributeName:</span>aria-label<br />
+    <span style="color: blue">#attributeValue:</span>profile<br />
+    <br />
+    <span style="color: blue">#removeNicknames:</span>no<br />
+    <span style="color: blue">#dynamicContent:</span>no<br />
+    <span style="color: green">erase</span><span style="color: orange">=&gt;</span>.+Report Save Follow<span style="color: orange">=&gt;</span>gmi<br />
+    <span style="color: green">erase</span><span style="color: orange">=&gt;</span>(?&lt;=ApplyVoiceChange:.+)(?&lt;=\.\.\.).+<span style="color: orange">=&gt;</span>g<br />
+    <span style="color: green">erase</span><span style="color: orange">=&gt;</span>permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?<span style="color: orange">=&gt;</span>gmi<br />
+    <br />
+    <span style="color: purple">#domain:all</span><br />
+    </div>
+    <div class="example-block">
+    <span style="color: rgb(173, 168, 168)">// For classic reddit, ApplyVoiceChange:o removes nickname, ApplyVoiceChange:x keeps it </span><br />
+    <span style="color: purple">#domain:old.reddit.com</span><br />
+    [–]<span style="color: orange">=&gt;</span>ApplyVoiceChange:o<br />
+    <span style="color: green">erase</span><span style="color: orange">=&gt;</span>\d{1,3} Reply Give Award Share<span style="color: orange">=&gt;</span>g<br />
+    <span style="color: green">erase</span><span style="color: orange">=&gt;</span>(?&lt;=ApplyVoiceChange:. [_\[A-Za-z\0-9\-].+) .+<span style="color: orange">=&gt;</span>g<br />
+    <span style="color: green">erase</span><span style="color: orange">=&gt;</span>permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?<span style="color: orange">=&gt;</span>gmi<br />
+    <br />
+    <span style="color: purple">#domain:all</span><br />
+    </div>
+  </p>
+
+  <h2>All Domain Commands</h2>
+  <table>
+    <tr><th>Command</th><th>Description</th></tr>
+    <tr><td><code>#voice:</code> Name</td><td>Override the voice for this domain (partial name match is fine).</td></tr>
+    <tr><td><code>#listOfVoices:</code> V1, V2</td><td>Rotate through a list of voices (e.g. for multi-commenter pages).</td></tr>
+    <tr><td><code>#listOfLocales:</code> L1, L2</td><td>Corresponding locales for the voice list above.</td></tr>
+    <tr><td><code>#attributeName:</code> / <code>#attributeValue:</code></td><td>Identify comment blocks by a specific HTML attribute and value.</td></tr>
+    <tr><td><code>#removeNicknames:</code> yes/no</td><td>Strip usernames before reading each comment block.</td></tr>
+    <tr><td><code>#dynamicContent:</code> yes/no</td><td>Enable/disable detection of dynamically injected content.</td></tr>
+    <tr><td><code>#detectPageChanges:</code> yes/limited/no</td><td>Monitor the page for live updates while reading — useful for chatbots that stream text word-by-word.</td></tr>
+    <tr><td><code>#lastParagraphShortcutKey:</code></td><td>Keyboard shortcut to jump to the previous paragraph.</td></tr>
+    <tr><td><code>#nextParagraphShortcutKey:</code></td><td>Keyboard shortcut to jump to the next paragraph.</td></tr>
+    <tr><td><code>#playPauseShortcutKey:</code></td><td>Domain-specific play/pause shortcut (e.g. <code>ctrl + Space</code>).</td></tr>
+    <tr><td><code>#readAriaHidden:</code> yes/no</td><td>Include or skip elements marked <code>aria-hidden</code>.</td></tr>
+    <tr><td><code>#readWholeParagraphs:</code> yes/no</td><td>Read full paragraphs instead of sentence-by-sentence.</td></tr>
+    <tr><td><code>#filter:</code></td><td>Skip elements matching <code>attribute=value</code>.</td></tr>
+    <tr><td><code>#outputWhatIsBeingRead:</code> yes</td><td>Log the text being spoken (useful for debugging).</td></tr>
+    <tr><td><code>#outputOriginalText:</code> yes</td><td>Also log the original unprocessed text.</td></tr>
+  </table>
+
+
+  <!-- ══════════════════════════════════════════════════
+       OCR OVERLAY
+  ═══════════════════════════════════════════════════ -->
+  <h1>OCR Overlay</h1>
+
+  <p>The OCR overlay lets you draw a selection box anywhere on screen and have the visible text inside it read aloud. It works on content that can't be selected normally — ebooks, scanned PDFs, comic panels, and similar.</p>
+
+  <p><strong>To open:</strong> click the <em>OCR button</em> in the extension popup, or (if Drag to Read is enabled) right-click the blue square in the bottom-right corner of the page.</p>
+
+  <h2>Toolbar</h2>
+
+  <!-- live toolbar replica -->
+  <div class="toolbar-demo">
+    <div class="tb-btn-play">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+    </div>
+    <div class="tb-auto">
+      <div class="tb-toggle"></div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(99,140,255,0.45)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,17 18,12 13,7"/><polyline points="6,17 11,12 6,7"/></svg>
+      <span style="font-size:9px;letter-spacing:.08em;font-weight:700;color:rgba(99,140,255,0.45);font-family:monospace;">AUTO</span>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-lang">English</div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn-close">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+  </div>
+
+  <ul class="legend-list">
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-play" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Play / Pause</span>
+        Captures the selection box and starts reading. Clicking again pauses or resumes (depending on your voice server settings).
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon" style="font-size:10px;font-weight:700;color:rgba(99,140,255,0.6);font-family:monospace;">AUTO</div>
+      <div>
+        <span class="legend-label">AUTO toggle</span>
+        When on, the overlay automatically advances to the next page after finishing. See <em>Auto-Advance</em> below.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Screenshot</span>
+        Takes a fresh capture of the box's current content and replaces the active reading session.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Append</span>
+        Captures the box and <em>adds</em> the recognized text to whatever has already been read. Useful for stitching together multi-column layouts or adjacent panels.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-lang" style="font-size:9px;">EN</div>
+      </div>
+      <div>
+        <span class="legend-label">Language</span>
+        Sets the OCR recognition language. Takes effect on the next capture. Your choice is saved automatically.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-close" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Close / Reset</span>
+        If no highlights are active: closes the overlay. If highlights are present: acts as <em>Reset</em> — clears highlights and reading state while keeping the overlay open and in position. The icon changes to a reset arrow <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c47000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg> in reset mode so you can tell at a glance.
+      </div>
+    </li>
+  </ul>
+
+  <p style="font-size:12.5px; color:#666; margin-top:4px;">The toolbar fades out after a few seconds of inactivity. Move the mouse over the overlay to bring it back.</p>
+
+  <h2>Sizing &amp; Positioning the Box</h2>
+
+  <div class="resize-diagram">
+    <div class="drag-bar"></div>
+    <div class="resize-handle tl"></div>
+    <div class="resize-handle br"></div>
+    <span class="resize-label" style="left:14px;top:8px;">↖ drag to resize</span>
+    <span class="resize-label" style="right:14px;bottom:8px;">drag to resize ↘</span>
+    <span class="resize-label" style="top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;">▲ drag bar to move</span>
+  </div>
+
+  <p>The box has two resize handles — one at the <strong>top-left</strong> corner and one at the <strong>bottom-right</strong>. Dragging either handle resizes from that corner while the opposite corner stays fixed.</p>
+  <p>To move without resizing, drag the <strong>narrow bar at the top-center</strong> of the overlay, or <strong>right-click-and-drag</strong> anywhere inside the box.</p>
+  <p>A <strong>right-click without dragging</strong> toggles a vertical dividing line down the center — useful for two-column layouts. On Amazon's reader this preference is saved between sessions.</p>
+
+  <h2>Tab Must Be Visible During Capture</h2>
+
+  <div class="callout callout-amber">
+    <strong>Important</strong>
+    The screenshot is taken from the live browser tab. Because browsers suspend rendering for background tabs, <strong>the tab must be the active, visible tab at the moment you trigger a capture</strong>. Switching away before the screenshot completes may produce a blank or stale image. Once audio has started playing it will continue regardless of tab focus.
+  </div>
+
+  <p>This applies to Play, Screenshot, Append, and any automatic capture triggered by Auto-Advance.</p>
+
+  <h2>Auto-Advance</h2>
+
+  <p>When <strong>AUTO</strong> is on, the overlay sends a <span class="key">→</span> right-arrow keypress to the page after it finishes reading, then waits briefly for the new page to render before taking a fresh capture. This matches the pagination behavior of most ebook readers and comic viewers.</p>
+
+  <div class="callout callout-red">
+    <strong>Limitation</strong>
+    Auto-Advance requires the reader to respond to arrow-key navigation. If your reader uses a different key or a click to advance pages, this feature will not work correctly.
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════
+       CUSTOM VOICE SERVER
+  ═══════════════════════════════════════════════════ -->
+  <h1>Custom Voice Server Integration</h1>
+
+  <div class="callout callout-blue">
+    <strong>Tip</strong>
+    The newer <em>Add Voice → Remote TTS</em> dialog covers most of these settings in a guided UI. The fields below supersede the old <code>#serverAddress</code> / <code>#params</code> directives if you use both.
+  </div>
+
+  <p>ReadX is compatible with any server that implements an OpenAI-style TTS endpoint. Supported response formats: WAV, MP3, and JSON containing a Base64-encoded MP3. Press <span class="key">Ctrl</span>+<span class="key">Space</span> in the text box to autocomplete any of these commands.</p>
+
+  <table>
+    <tr><th>Directive</th><th>Description &amp; Example</th></tr>
+    <tr>
+      <td><code class="hl-orange">#serverAddress:</code></td>
+      <td>
+        Full URL of your TTS endpoint. End with <code>text=</code> (or any parameter name followed by <code>=</code>) and ReadX appends the encoded text automatically. When using a JSON body, the text is injected via <code>{TEXT}</code> instead.<br>
+        <pre>https://example.com/voice?text=</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange">#params:</code></td>
+      <td>
+        Extra query parameters (start with <code>&amp;</code>) or a single-line JSON body (start with <code>{</code>). In JSON mode, use <code>{TEXT}</code> as the text placeholder.<br>
+        <pre>&amp;speaker_id=1&amp;language=en</pre>
+        <pre>{"speaker_id":1,"language":"en","text":"{TEXT}"}</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange">#authKey:</code></td>
+      <td>
+        Authorization header value, prefixed with <code>Bearer</code>.<br>
+        <pre>Bearer YOUR_API_KEY</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange">#readWholeParagraphs:</code></td>
+      <td>Set to <code>yes</code> to send a full paragraph per request instead of one sentence at a time.</td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange">#playInPopup:</code></td>
+      <td>
+        <code>yes</code> plays audio in a popup dialog (required on pages with strict security policies, where it is used regardless of this setting). <code>no</code> opens a dedicated tab instead — that tab needs focus once to allow audio, but may be hibernated by the browser over time.
+      </td>
+    </tr>
+  </table>
+</div>
+
+  <script src="content.js"></script>
+  
+</body>
+</html> 

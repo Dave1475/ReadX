@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "현재 음성"
+  },
+  "speed": {
+    "message": "속도"
+  },
+  "add_voice_tooltip": {
+    "message": "목록에 음성 추가"
+  },
+  "edit_voice_tooltip": {
+    "message": "선택한 음성 편집"
+  },
+  "remove_voice_tooltip": {
+    "message": "선택한 음성 제거"
+  },
+  "drag_to_read": {
+    "message": "드래그하여 읽기"
+  },
+  "rescan_page_on_read": {
+    "message": "읽기 시 페이지 재스캔"
+  },
+  "highlight_current_word": {
+    "message": "현재 단어 강조"
+  },
+  "keyboard_play_pause": {
+    "message": "재생/일시정지 단축키"
+  },
+  "click_to_read": {
+    "message": "클릭하여 읽기"
+  },
+  "single_click": {
+    "message": "한 번 클릭"
+  },
+  "double_click": {
+    "message": "두 번 클릭"
+  },
+  "hold_shift": {
+    "message": "Shift 누르고 유지"
+  },
+  "speed_label": {
+    "message": "속도:"
+  },
+  "voices_label": {
+    "message": "음성:"
+  },
+  "drag_to_read_label": {
+    "message": "드래그하여 읽기"
+  },
+  "rescan_page_on_read_label": {
+    "message": "읽기 시 페이지 재스캔"
+  },
+  "highlight_current_word_label": {
+    "message": "현재 단어 강조"
+  },
+  "auto_scroll": {
+    "message": "자동 스크롤"
+  },
+  "voice_name_label": {
+    "message": "음성 이름:"
+  },
+  "voice_name_placeholder": {
+    "message": "음성 이름 입력"
+  },
+  "server_label": {
+    "message": "서버:"
+  },
+  "server_placeholder": {
+    "message": "https://your-server.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "매개변수:"
+  },
+  "parameters_placeholder": {
+    "message": "예: &voice=nova 또는 JSON 문자열"
+  },
+  "auth_key_label": {
+    "message": "인증 키:"
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "읽기:"
+  },
+  "read_sentences_option": {
+    "message": "문장별"
+  },
+  "read_paragraphs_option": {
+    "message": "전체 단락"
+  },
+  "addvoicecaption": {
+    "message": "음성 추가"
+  },
+  "onnx_path_label": {
+    "message": "ONNX 파일 경로:"
+  },
+  "onnx_path_placeholder": {
+    "message": "ONNX 경로 입력"
+  },
+  "json_path_label": {
+    "message": "JSON 파일 경로:"
+  },
+  "json_path_placeholder": {
+    "message": "JSON 경로 입력"
+  },
+  "chunk_size_label": {
+    "message": "청크 크기:"
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "언어/변형:"
+  },
+  "language_variant_placeholder": {
+    "message": "ko-kr"
+  },
+  "piper_tab_btn": {
+    "message": "Piper 음성"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTS 서버"
+  },
+  "replace_placeholder": {
+    "message": "읽어줄 단어를 교체합니다.\n\n예시:\nJan.=>1월\n박사.=>박사님\n\n또는 RegEx 사용\nRegEx=>\\bJan\\.=>1월=>gu\nRegEx=>[\\p{L}]+박사=>박사님=>gu"
+  },
+  "ok": {
+    "message": "확인"
+  },
+  "cancel": {
+    "message": "취소"
+  },
+  "select_the": {
+    "message": ""
+  },
+  "select": {
+    "message": "선택"
+  },
+  "page_element": {
+    "message": "[페이지 요소]"
+  },
+  "next_page": {
+    "message": "[다음 페이지]"
+  },
+  "for_spacebar_to_play": {
+    "message": "스페이스바가 기본으로 읽기 시작할 요소를 선택하세요:"
+  },
+  "for_auto_play_to_press": {
+    "message": "자동 재생이 요소를 벗어난 후 클릭할 버튼을 선택하세요:"
+  },
+  "colon": {
+    "message": ":"
+  },
+  "add": {
+    "message": ""
+  },
+  "web_pages": {
+    "message": "[웹 페이지]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": "이 확장 프로그램이 로드되지 않은 를 추가하세요:"
+  },
+  "yes": {
+    "message": "예"
+  },
+  "no": {
+    "message": "아니요"
+  },
+  "download_voice": {
+    "message": "음성 다운로드"
+  },
+  "download_selected_voice": {
+    "message": "선택한 음성을 다운로드하시겠습니까?"
+  },
+  "delete_voice": {
+    "message": "음성 삭제"
+  },
+  "confirm_delete_voice": {
+    "message": "정말 삭제하시겠습니까 "
+  },
+  "add_blacklist": {
+    "message": "블랙리스트에 추가"
+  },
+  "main": {
+    "message": "메인"
+  },
+  "auto": {
+    "message": "자동"
+  },
+  "blacklist": {
+    "message": "블랙리스트"
+  },
+  "extra": {
+    "message": "추가"
+  },
+  "player": {
+    "message": "플레이어"
+  },
+  "description": {
+    "message": "텍스트 음성 변환 확장"
+  }
+}

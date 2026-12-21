@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "目前語音"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "add_voice_tooltip": {
+    "message": "新增語音到清單"
+  },
+  "edit_voice_tooltip": {
+    "message": "編輯所選語音"
+  },
+  "remove_voice_tooltip": {
+    "message": "移除所選語音"
+  },
+  "drag_to_read": {
+    "message": "拖嚟朗讀"
+  },
+  "rescan_page_on_read": {
+    "message": "朗讀時重新掃描頁面"
+  },
+  "highlight_current_word": {
+    "message": "高亮顯示當前詞語"
+  },
+  "keyboard_play_pause": {
+    "message": "播放/暫停快捷鍵"
+  },
+  "click_to_read": {
+    "message": "撳嚟朗讀"
+  },
+  "single_click": {
+    "message": "單撳"
+  },
+  "double_click": {
+    "message": "雙撳"
+  },
+  "hold_shift": {
+    "message": "按住 Shift"
+  },
+  "speed_label": {
+    "message": "速度："
+  },
+  "voices_label": {
+    "message": "語音："
+  },
+  "drag_to_read_label": {
+    "message": "拖嚟朗讀"
+  },
+  "rescan_page_on_read_label": {
+    "message": "朗讀時重新掃描頁面"
+  },
+  "highlight_current_word_label": {
+    "message": "高亮顯示當前詞語"
+  },
+  "auto_scroll": {
+    "message": "自動捲動"
+  },
+  "voice_name_label": {
+    "message": "語音名稱："
+  },
+  "voice_name_placeholder": {
+    "message": "輸入語音名稱"
+  },
+  "server_label": {
+    "message": "伺服器："
+  },
+  "server_placeholder": {
+    "message": "https://你嘅伺服器.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "參數："
+  },
+  "parameters_placeholder": {
+    "message": "例如 &voice=nova 或 JSON 字串"
+  },
+  "auth_key_label": {
+    "message": "授權金鑰："
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "朗讀："
+  },
+  "read_sentences_option": {
+    "message": "逐句朗讀"
+  },
+  "read_paragraphs_option": {
+    "message": "整段朗讀"
+  },
+  "addvoicecaption": {
+    "message": "新增語音"
+  },
+  "onnx_path_label": {
+    "message": "ONNX 檔案路徑："
+  },
+  "onnx_path_placeholder": {
+    "message": "輸入 ONNX 路徑"
+  },
+  "json_path_label": {
+    "message": "JSON 檔案路徑："
+  },
+  "json_path_placeholder": {
+    "message": "輸入 JSON 路徑"
+  },
+  "chunk_size_label": {
+    "message": "分塊大小："
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "語言/變體："
+  },
+  "language_variant_placeholder": {
+    "message": "zh-hk"
+  },
+  "piper_tab_btn": {
+    "message": "Piper 語音"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTS 伺服器"
+  },
+  "replace_placeholder": {
+    "message": "替換朗讀嘅詞語。\n\n示例：\n1月=>一月\n港元=>港幣\n\n或使用正則表達式\nRegEx=>[\\p{Script=Han}]+月=>一月=>gu\nRegEx=>\\b\\p{N}+月=>一月=>gu"
+  },
+  "ok": {
+    "message": "確定"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "select_the": {
+    "message": "請選擇"
+  },
+  "select": {
+    "message": "選擇"
+  },
+  "page_element": {
+    "message": "[頁面元素]"
+  },
+  "next_page": {
+    "message": "[下一頁按鈕]"
+  },
+  "for_spacebar_to_play": {
+    "message": "，作為空白鍵預設開始朗讀嘅位置："
+  },
+  "for_auto_play_to_press": {
+    "message": "，自動播放會喺離開所選元素後撳"
+  },
+  "colon": {
+    "message": "："
+  },
+  "add": {
+    "message": "加入"
+  },
+  "web_pages": {
+    "message": "[網頁]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": "（未載入此擴充功能嘅頁面）："
+  },
+  "yes": {
+    "message": "是"
+  },
+  "no": {
+    "message": "否"
+  },
+  "download_voice": {
+    "message": "下載語音"
+  },
+  "download_selected_voice": {
+    "message": "您想下載選擇的語音嗎？"
+  },
+  "delete_voice": {
+    "message": "刪除語音"
+  },
+  "confirm_delete_voice": {
+    "message": "您確定要刪除 "
+  },
+  "add_blacklist": {
+    "message": "加入黑名單"
+  },
+  "main": {
+    "message": "主頁"
+  },
+  "auto": {
+    "message": "自動"
+  },
+  "blacklist": {
+    "message": "黑名單"
+  },
+  "extra": {
+    "message": "額外"
+  },
+  "player": {
+    "message": "播放器"
+  },
+  "description": {
+    "message": "文字轉語音擴充功能"
+  }
+}

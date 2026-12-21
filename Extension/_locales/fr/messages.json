@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "Voix actuelle"
+  },
+  "speed": {
+    "message": "Vitesse"
+  },
+  "add_voice_tooltip": {
+    "message": "Ajouter une voix à la liste"
+  },
+  "edit_voice_tooltip": {
+    "message": "Modifier la voix sélectionnée"
+  },
+  "remove_voice_tooltip": {
+    "message": "Supprimer la voix sélectionnée"
+  },
+  "drag_to_read": {
+    "message": "Glisser pour lire"
+  },
+  "rescan_page_on_read": {
+    "message": "Rescanner la page à la lecture"
+  },
+  "highlight_current_word": {
+    "message": "Surligner le mot actuel"
+  },
+  "keyboard_play_pause": {
+    "message": "Raccourci lecture/pause"
+  },
+  "click_to_read": {
+    "message": "Cliquer pour lire"
+  },
+  "single_click": {
+    "message": "Simple clic"
+  },
+  "double_click": {
+    "message": "Double clic"
+  },
+  "hold_shift": {
+    "message": "Maintenir Maj"
+  },
+  "speed_label": {
+    "message": "Vitesse :"
+  },
+  "voices_label": {
+    "message": "Voix :"
+  },
+  "drag_to_read_label": {
+    "message": "Glisser pour lire"
+  },
+  "rescan_page_on_read_label": {
+    "message": "Rescanner la page à la lecture"
+  },
+  "highlight_current_word_label": {
+    "message": "Surligner le mot actuel"
+  },
+  "auto_scroll": {
+    "message": "Défilement automatique"
+  },
+  "voice_name_label": {
+    "message": "Nom de la voix :"
+  },
+  "voice_name_placeholder": {
+    "message": "Entrez le nom de la voix"
+  },
+  "server_label": {
+    "message": "Serveur :"
+  },
+  "server_placeholder": {
+    "message": "https://votre-serveur.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "Paramètres :"
+  },
+  "parameters_placeholder": {
+    "message": "ex. : &voice=nova ou chaîne JSON"
+  },
+  "auth_key_label": {
+    "message": "Clé d'autorisation :"
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "Lire :"
+  },
+  "read_sentences_option": {
+    "message": "Phrase par phrase"
+  },
+  "read_paragraphs_option": {
+    "message": "Paragraphe entier"
+  },
+  "addvoicecaption": {
+    "message": "Ajouter une voix"
+  },
+  "onnx_path_label": {
+    "message": "Chemin du fichier ONNX :"
+  },
+  "onnx_path_placeholder": {
+    "message": "Entrez le chemin ONNX"
+  },
+  "json_path_label": {
+    "message": "Chemin du fichier JSON :"
+  },
+  "json_path_placeholder": {
+    "message": "Entrez le chemin JSON"
+  },
+  "chunk_size_label": {
+    "message": "Taille de segment :"
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "Langue/variante :"
+  },
+  "language_variant_placeholder": {
+    "message": "fr-fr"
+  },
+  "piper_tab_btn": {
+    "message": "Voix Piper"
+  },
+  "remote_tts_tab_btn": {
+    "message": "Serveur TTS"
+  },
+  "replace_placeholder": {
+    "message": "Remplacer les mots prononcés.\n\nExemple:\nJanv.=>Janvier\nM.=>Monsieur\n\nOu avec RegEx\nRegEx=>\\bJanv\\.=>Janvier=>gu\nRegEx=>\\bM\\.=>Monsieur=>gu"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "select_the": {
+    "message": "Sélectionnez l'"
+  },
+  "select": {
+    "message": "Sélectionner"
+  },
+  "page_element": {
+    "message": "[Élément de page]"
+  },
+  "next_page": {
+    "message": "[Page suivante]"
+  },
+  "for_spacebar_to_play": {
+    "message": " pour que la barre d'espace lise par défaut :"
+  },
+  "for_auto_play_to_press": {
+    "message": " pour que la lecture automatique appuie, après avoir quitté l'"
+  },
+  "colon": {
+    "message": " :"
+  },
+  "add": {
+    "message": "Ajoutez "
+  },
+  "web_pages": {
+    "message": "[Pages web]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": " sur lesquelles cette extension n'est pas chargée :"
+  },
+  "yes": {
+    "message": "Oui"
+  },
+  "no": {
+    "message": "Non"
+  },
+  "download_voice": {
+    "message": "Télécharger la voix"
+  },
+  "download_selected_voice": {
+    "message": "Voulez-vous télécharger la voix sélectionnée ?"
+  },
+  "delete_voice": {
+    "message": "Supprimer la voix"
+  },
+  "confirm_delete_voice": {
+    "message": "Êtes-vous sûr de vouloir supprimer "
+  },
+  "add_blacklist": {
+    "message": "Ajouter à la liste noire"
+  },
+  "main": {
+    "message": "Principal"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "blacklist": {
+    "message": "Liste noire"
+  },
+  "extra": {
+    "message": "Extra"
+  },
+  "player": {
+    "message": "Lecteur"
+  },
+  "description": {
+    "message": "Extension de synthèse vocale"
+  }
+}

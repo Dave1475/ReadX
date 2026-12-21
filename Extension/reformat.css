@@ -1,0 +1,716 @@
+/* ── Variables ── */
+:root {
+  --ink: #1a1208;
+  --paper: #f5f0e8;
+  --cream: #ede7d5;
+  --amber: #c8860a;
+  --amber-light: #e8a020;
+  --amber-pale: #fdf3dc;
+  --rule: #d4c9a8;
+  --muted: #7a6e5a;
+  --success: #3a7a4a;
+  --error: #8a2a1a;
+}
+
+#darkLabel {
+  display: inline-block;
+  width: 8ch; /* or enough for the longest word */
+  text-align: center;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 0 0 60px;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 27px,
+    rgba(200,134,10,0.06) 27px,
+    rgba(200,134,10,0.06) 28px
+  );
+}
+
+/* ── Header ── */
+header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 18px 32px 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-bottom: 3px solid var(--amber);
+  flex-wrap: wrap;  /* ADD THIS */
+}
+
+header h1 {
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-family: Georgia, serif;
+}
+
+header span {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.65rem;
+  color: var(--amber-light);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ── Main layout ── */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 24px 0;
+}
+
+/* ── Section labels ── */
+.section-label {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ── Input mode tabs ── */
+.input-tabs {
+  display: flex;
+  border-bottom: 2px solid var(--rule);
+  margin-bottom: 0;
+}
+
+.tab-btn {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 9px 20px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+/* ── Tab panels ── */
+.tab-panel { display: none; padding: 18px 0 0; }
+.tab-panel.active { display: block; }
+
+/* ── Textarea ── */
+textarea#myDIV {
+  width: 100%;
+  min-height: 180px;
+  padding: 14px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  background: white;
+  border: 1.5px solid var(--rule);
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+textarea#myDIV:focus { border-color: var(--amber); }
+
+/* ── File drop zone ── */
+.drop-zone {
+  border: 2px dashed var(--rule);
+  background: white;
+  padding: 44px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--amber);
+  background: var(--amber-pale);
+}
+.drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.drop-zone-icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+  display: block;
+  color: var(--amber);
+}
+.drop-zone p {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.drop-zone strong { color: var(--ink); }
+.drop-zone .file-types {
+  margin-top: 8px;
+  font-size: 0.66rem;
+  letter-spacing: 0.15em;
+  color: var(--amber);
+}
+
+/* ── File status messages ── */
+#fileStatus,
+#mobiStatus {
+  margin-top: 10px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.73rem;
+  padding: 9px 13px;
+  display: none;
+}
+#fileStatus.ok,
+#mobiStatus.ok {
+  background: #edf7f0;
+  border-left: 3px solid var(--success);
+  color: var(--success);
+  display: block;
+}
+#fileStatus.err,
+#mobiStatus.err {
+  background: #fbedea;
+  border-left: 3px solid var(--error);
+  color: var(--error);
+  display: block;
+}
+#fileStatus.loading,
+#mobiStatus.loading {
+  background: var(--amber-pale);
+  border-left: 3px solid var(--amber);
+  color: var(--amber);
+  display: block;
+}
+
+/* ── Progress bar ── */
+.progress-wrap {
+  height: 3px;
+  background: var(--rule);
+  margin-top: 10px;
+  display: none;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--amber);
+  width: 0%;
+  transition: width 0.3s;
+}
+
+/* ── Options panel ── */
+.options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 18px;
+  background: var(--cream);
+  border: 1px solid var(--rule);
+  margin: 22px 0 0;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.option-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--rule);
+  background: white;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s, background 0.15s;
+  flex-shrink: 0;
+}
+.option-item input[type="checkbox"]:checked {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.option-item input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  width: 4px;
+  height: 8px;
+  border: 2px solid white;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+.option-item span {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  user-select: none;
+}
+
+/* ── Action buttons ── */
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 0;
+  align-items: center;
+}
+
+button#reformatBtn {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  background: var(--amber);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  font-weight: 600;
+}
+button#reformatBtn:hover  { background: #a87008; }
+button#reformatBtn:active { transform: scale(0.98); }
+
+button.secondary-btn {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 11px 18px;
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid var(--rule);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+button.secondary-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ── Output section ── */
+#outputSection {
+  margin-top: 36px;
+  display: none;
+}
+ 
+#myOutput {
+  width: 100%;
+  min-height: 180px;
+  padding: 24px 28px;
+  background: white;
+  border: 1.5px solid var(--rule);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.1rem;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+#myOutput p,
+#myOutput P  { margin-bottom: 1.1em; }
+
+#myOutput h1,
+#myOutput h2,
+#myOutput h3,
+#myOutput h4 {
+  font-family: Georgia, serif;
+  margin: 1.3em 0 0.5em;
+  color: var(--ink);
+}
+
+#myOutput {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ── Scrollbar ── */
+#myOutput::-webkit-scrollbar { width: 5px; }
+#myOutput::-webkit-scrollbar-track { background: var(--cream); }
+#myOutput::-webkit-scrollbar-thumb { background: var(--rule); }
+
+
+@media (max-width: 600px) {  /* ← opening brace was missing */
+
+  #filePickerContainer {
+    width: 90vw;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+
+  .filePicker-btn {
+    width: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  
+  textarea#myDIV {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+  #myOutput {
+    font-size: 1.25rem;
+    line-height: 1.95;
+  }
+  .option-item span,
+  .tab-btn,
+  button,
+  .drop-zone p {
+    font-size: 0.9rem;
+  }
+  header h1 {
+    font-size: 1.4rem;
+  }
+  header {
+    padding: 14px 18px 12px;
+    row-gap: 10px;
+  }
+
+  .header-controls {
+    margin-left: 0;          /* cancel the auto-margin push */
+    width: 100%;             /* take the full second line */
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 10px;
+  }
+
+}
+.hidden { display: none !important; }
+
+
+/* ── Toolbar Controls (top-right) ── */
+.header-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Font size buttons */
+.ctrl-btn {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  line-height: 1;
+}
+.ctrl-btn:hover {
+  border-color: var(--amber-light);
+  background: rgba(200,134,10,0.15);
+}
+
+.font-size-display {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.65rem;
+  color: var(--amber-light);
+  letter-spacing: 0.1em;
+  min-width: 28px;
+  text-align: center;
+  user-select: none;
+}
+
+/* Dark mode toggle */
+.dark-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+}
+.dark-toggle span {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.6);
+  user-select: none;
+}
+
+
+/* Dark mode */
+body.dark-mode {
+  color-scheme: dark;
+}
+
+/* Dark mode scrollbar (Chrome, Edge, Safari) */
+body.dark-mode::-webkit-scrollbar {
+  width: 10px;
+}
+
+body.dark-mode::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+body.dark-mode::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 6px;
+}
+
+body.dark-mode::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+body.dark-mode::-webkit-scrollbar {
+  width: 14px;
+}
+
+/**/
+
+/* Up button */
+body.dark-mode::-webkit-scrollbar-button:single-button:vertical:decrement {
+  height: 12px;
+}
+
+/* Down button */
+body.dark-mode::-webkit-scrollbar-button:single-button:vertical:increment {
+  height: 12px;
+}
+
+
+/* Toggle switch */
+.toggle-switch {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  border-radius: 9px;
+  transition: background 0.25s;
+  cursor: pointer;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(245,240,232,0.5);
+  transition: transform 0.25s, background 0.25s;
+}
+.toggle-switch input:checked + .toggle-track {
+  background: var(--amber);
+}
+.toggle-switch input:checked + .toggle-track::after {
+  transform: translateX(16px);
+  background: white;
+}
+
+/* ── Dark mode theme ── */
+body.dark-mode {
+  --paper: #1a1610;
+  --cream: #221e16;
+  --rule:  #3a3226;
+  --muted: #8a7e6a;
+  --ink:   #e8dfc8;
+  --amber-pale: #2a2010;
+
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 27px,
+    rgba(200,134,10,0.04) 27px,
+    rgba(200,134,10,0.04) 28px
+  );
+}
+
+body.dark-mode header {
+  background: #0e0c08;
+}
+
+body.dark-mode textarea#myDIV,
+body.dark-mode #myOutput,
+body.dark-mode .drop-zone {
+  background: #12100c;
+  color: var(--ink);
+}
+
+body.dark-mode .drop-zone:hover,
+body.dark-mode .drop-zone.drag-over {
+  background: var(--amber-pale);
+}
+
+body.dark-mode #fileStatus.ok,
+body.dark-mode #mobiStatus.ok  { background: #0e2414; }
+body.dark-mode #fileStatus.err,
+body.dark-mode #mobiStatus.err { background: #2a0e0a; }
+body.dark-mode #fileStatus.loading,
+body.dark-mode #mobiStatus.loading { background: var(--amber-pale); }
+
+body.dark-mode .ctrl-btn {
+  color: var(--amber-light);
+  border-color: rgba(232, 160, 32, 0.3);
+}
+
+body.dark-mode header {
+  background: #0e0c08;
+  color: #e8dfc8; /* add this line */
+}
+
+body.dark-mode a {
+  color: #7ab8d8;
+}
+body.dark-mode a:visited {
+  color: #9a8ac8;
+}
+body.dark-mode a:hover {
+  color: #9ad0f0;
+}
+
+.readx-anchor-target,
+.readx-anchor-target span {
+  font-weight: bold;
+}
+
+ul, ol {
+  padding-left: 1.5em; /* give numbers room inside the box */
+  /* or */
+  list-style-position: inside; /* pulls numbers inside the content box */
+}
+
+
+#filePickerBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+}
+
+#filePickerContainer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #1e1e2e, #2a2a3e);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  z-index: 1000;
+  min-width: 360px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  font-family: system-ui, sans-serif;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+#filePickerContainer.active {
+  display: flex;
+}
+
+.filePicker-icon {
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.filePicker-title {
+  margin: 0 0 4px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}
+
+.filePicker-sub {
+  margin: 0 0 16px 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+.filePicker-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.filePicker-btn .filePicker-arrow {
+  color: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.filePicker-btn .filePicker-name {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60ch; /* truncates anything beyond ~60 characters */
+}
+
+.filePicker-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.filePicker-badge.ext-epub { background: #7c6af722; color: #7c6af7; }
+.filePicker-badge.ext-fb2  { background: #3ab7a022; color: #3ab7a0; }
+.filePicker-badge.ext-mobi { background: #e07b4f22; color: #e07b4f; }
+.filePicker-badge.ext-azw3 { background: #8374e722; color: #9c90eb; }
+
+.filePicker-badge.ext-rar { background: #f39c1222; color: #f39c12; }
+.filePicker-badge.ext-zip { background: #0984e322; color: #0984e3; }
+.filePicker-badge.ext-7z  { background: #6c5ce722; color: #6c5ce7; }
+

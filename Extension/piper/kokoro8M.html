@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadX - Kokoro 8M</title>
+    <style>
+    
+html {
+    min-height: 100%;
+}
+
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 800px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 20px;
+    background: #121212;
+    color: #eee;
+    line-height: 1.5;
+
+    display: flex;
+    flex-direction: column;
+}
+
+footer a,
+footer a:visited,
+footer a:hover,
+footer a:active {
+    color: #aaa;
+}
+
+footer {
+    text-align: center;
+    margin-top: auto; /* Pushes footer to the bottom */
+    padding-top: 15px;
+    border-top: 1px solid #222;
+    font-size: 12px;
+    color: #666;
+}
+
+        :root { --a1: #0a84ff; --a2: #30d158; --faint: #333; }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #121212; color: #eee; line-height: 1.5; }
+        h2 { margin: 0 0 12px; }
+
+        /* "Now reading" caption, modelled on index.html's caption-display */
+        .caption-display { background: #000; border: 1px solid #333; border-radius: 14px; padding: 1.25rem; margin-bottom: 14px;
+            height: 12rem; flex-shrink: 0; overflow-y: auto; display: flex; align-items: center; justify-content: center; text-align: center;
+            color: #fff; font-weight: 600; line-height: 1.5; word-wrap: break-word; hyphens: auto; font-size: 1.4rem; }
+        .caption-display.short { font-size: 1.8rem; }
+        .caption-display.medium { font-size: 1.4rem; }
+        .caption-display.long { font-size: 1.2rem; }
+        .caption-display.extra-long { font-size: 1rem; }
+
+        .caption-wrap { position: relative; }
+        .caption-wrap .caption-display { margin-bottom: 0; }          /* wrapper now carries the spacing */
+        .caption-wrap { margin-bottom: 14px; }
+        .cap-spinner { position: absolute; inset: 0; border-radius: 14px; background: rgba(0,0,0,.55);
+            display: flex; align-items: center; justify-content: center; pointer-events: none; }
+        .cap-spinner[hidden] { display: none; }
+        .cap-spinner .spin { width: 34px; height: 34px; border: 3px solid #333; border-top-color: var(--a1);
+            border-radius: 50%; animation: capspin .8s linear infinite; }
+        @keyframes capspin { to { transform: rotate(360deg); } }
+        
+       .caption-display .w {
+    border-radius: 4px;
+    padding: 0 2px;
+    transition: none !important;
+    animation: none !important;
+}
+        .caption-display .w.on { background: var(--a1); color: #fff; }
+        .toggle { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #aaa; cursor: pointer; user-select: none; }
+        .toggle input { width: auto; padding: 0; }
+        .caption-placeholder { color: #888; font-style: italic; font-weight: 400; }
+
+        /* ── top bar: title left, view toggle right ── */
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .topbar h2 { margin: 0; }
+        .seg { display: inline-flex; background: #1e1e1e; border: 1px solid #444; border-radius: 8px; padding: 2px; gap: 2px; }
+        .seg button { padding: 5px 14px; font-size: 13px; font-weight: 500; background: transparent; color: #aaa; border: none; border-radius: 6px; }
+        .seg button:hover { filter: none; color: #fff; }
+        .seg button.a { background: #3a3a3c; color: #f2f2f7; }
+        .seg button:focus-visible { outline: 2px solid var(--a1); outline-offset: 1px; }
+
+        /* ── page view ── */
+        #pageWrap { display: none; position: relative; margin-bottom: 14px; }
+        body.page-mode #pageWrap { display: block; }
+        body.page-mode .caption-wrap,
+        body.page-mode #text,
+        body.page-mode #count { display: none; }
+        #pageView { position: relative; background: #0b0b0c; border: 1px solid #333; border-radius: 14px;
+            padding: 1rem 1.25rem; height: calc(12rem + 190px); min-height: 8rem; overflow-y: auto; resize: vertical;
+            font-size: 1.2rem; line-height: 1.75; color: #ddd; word-wrap: break-word; outline: none; }
+        #pageView:focus-visible { border-color: var(--a1); }
+        #pageView p { margin: 0 0 1em; }
+        #pageView p:last-child { margin-bottom: 0; }
+        /* while reading, pad top/bottom by half the box so any paragraph can sit in the vertical centre */
+        #pageView.reading { padding-block: var(--pad, 8rem); }
+        #pageView .empty { color: #888; font-style: italic; }
+        /* current sentence (strong when word highlighting is off, a soft backdrop when it is on) and current word */
+        #pageView::highlight(page-seg) { background-color: rgba(10,132,255,.55); color: #fff; }
+        #pageView.wordhl::highlight(page-seg) { background-color: rgba(10,132,255,.18); color: #fff; }
+        #pageView::highlight(page-word) { background-color: #0a84ff; color: #fff; }
+        #segInfo { text-align: right; font-size: 12px; color: #888; margin: -8px 0 12px; min-height: 1em; }
+
+        textarea { width: 100%; height: 140px; margin-bottom: 5px; background: #1e1e1e; color: #fff; border: 1px solid #444; padding: 12px; border-radius: 8px; resize: vertical; font-size: 16px; }
+        textarea:focus { outline: none; border-color: var(--a1); }
+        .controls { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; background: #1e1e1e; padding: 15px; border-radius: 8px; border: 1px solid #333; }
+        button, select, input[type="range"] { padding: 10px 16px; background: #2c2c2e; color: #fff; border: 1px solid #444; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button { display: flex; align-items: center; gap: 8px; font-weight: 600; background: var(--a1); border: none; }
+        button:hover { filter: brightness(1.1); }
+        button.busy { background: #ff453a; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; background: #444; }
+        button.plain { background: #2c2c2e; padding: 8px 16px; }
+        select { background: #2c2c2e; border: 1px solid #555; }
+        #loader { margin: 15px 0; font-size: 14px; color: #aaa; }
+        #loader i { display: block; height: 4px; background: var(--a2); width: 0%; transition: width 0.3s; border-radius: 2px; margin-top: 5px; }
+
+        /* progress bar replaces the waveform */
+        #bar { height: 10px; background: #2a2a2e; border-radius: 6px; cursor: pointer; overflow: hidden; margin: 10px 0 4px; }
+        #barFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+
+        .stats { margin-top: 10px; font-size: 13px; color: #aaa; display: flex; gap: 10px; flex-wrap: wrap; }
+        .stat { background: #1e1e1e; padding: 6px 12px; border-radius: 6px; border: 1px solid #333; }
+        .stat.hot { border-color: var(--a2); color: var(--a2); }
+        #error { color: #ff453a; margin-top: 10px; background: rgba(255,69,58,0.1); padding: 12px; border-radius: 6px; }
+        svg { width: 18px; height: 18px; }
+
+        /* transport group: matches the Input/Page segmented toggle */
+        .transport { display: inline-flex; background: #1e1e1e; border: 1px solid #444; border-radius: 8px; padding: 2px; gap: 2px; }
+        .transport button { padding: 6px 12px; font-size: 13px; font-weight: 500; gap: 5px; background: transparent; color: #ccc; border: none; border-radius: 6px; min-width: 40px; justify-content: center; }
+        .transport button:hover { filter: none; background: #2c2c2e; color: #fff; }
+        .transport button:active { background: #3a3a3c; }
+        .transport button:disabled { background: transparent; opacity: .4; }
+        .transport button#play { background: #3a3a3c; color: #f2f2f7; min-width: 76px; }
+        .transport button:focus-visible { outline: 2px solid var(--a1); outline-offset: 1px; }
+        .transport svg { width: 16px; height: 16px; }
+
+        /* speech-model prompt: one slim line, only shown when relevant */
+        .notice { margin: -8px 0 16px; padding: 10px 14px; background: #1e1e1e; border: 1px solid #333; border-left: 3px solid var(--a1);
+            border-radius: 8px; font-size: 13px; color: #bbb; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .notice[hidden], .linkbtn[hidden], .notice .track[hidden] { display: none !important; }
+        .notice .msg { flex: 1 1 260px; }
+        .notice .acts { display: flex; gap: 8px; }
+        .notice .acts button { padding: 5px 12px; font-size: 13px; }
+        .notice .track { flex-basis: 100%; height: 4px; background: #2a2a2e; border-radius: 2px; overflow: hidden; display: block; }
+        .notice .track b { display: block; height: 100%; width: 0%; background: var(--a2); transition: width .2s; }
+        .linkbtn { background: none; padding: 0; border: none; color: #888; font-size: 12px; font-weight: 400; text-decoration: underline; cursor: pointer; }
+        .linkbtn:hover { color: #ccc; filter: none; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <h2>ReadX - Kokoro 8M</h2>
+        <div class="seg" role="group" aria-label="View">
+            <button id="viewInput" type="button" class="a" aria-pressed="true" title="Edit the text">Input</button>
+            <button id="viewPage" type="button" aria-pressed="false" title="Full-page reading view">Page</button>
+        </div>
+    </div>
+
+    <div class="caption-wrap">
+        <div id="caption" class="caption-display"><span class="caption-placeholder">Captions will appear here while reading…</span></div>
+        <div id="capSpinner" class="cap-spinner" hidden><div class="spin"></div></div>
+    </div>
+    <!-- Page view: replaces the caption panel + textarea while active -->
+    <div id="pageWrap">
+        <div id="pageView" tabindex="0" aria-label="Page view"></div>
+        <div id="pageSpinner" class="cap-spinner" hidden><div class="spin"></div></div>
+    </div>
+    <div id="segInfo"></div>
+
+    <div id="try">
+        <textarea id="text" placeholder="Enter or paste text here…"></textarea>
+        <div id="count" style="text-align: right; font-size: 12px; color: #888; margin-bottom: 15px;"></div>
+
+        <div class="controls">
+            <select id="backend" title="Execution Provider">
+                <option value="webgpu">WebGPU (Hardware Accelerated)</option>
+                <option value="wasm">CPU (WASM)</option>
+            </select>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <label for="speed" style="font-size: 14px; color: #aaa;">Speed:</label>
+                <input type="range" id="speed" min="0.5" max="2.0" step="0.1" value="1.0">
+                <span id="speedVal" style="font-size: 14px; font-variant-numeric: tabular-nums;">1.00×</span>
+            </div>
+            <label class="toggle" title="Highlight each word while it is spoken">
+                <br>
+                <input type="checkbox" id="hl" checked> Highlight words
+            </label>
+            <label style="display:none" class="toggle" title="Encode audio to MP3 format when downloading (takes longer to save)">
+                <input type="checkbox" id="genMp3" checked> Save as MP3 (on demand)
+            </label>
+            <button id="hlRemove" type="button" class="linkbtn" hidden>Remove speech model</button>
+            <div style="margin-left: auto; display: flex; gap: 8px;">
+                <button id="pauseGen" type="button" class="plain" hidden>Pause Gen</button>
+                <button id="speak" type="button">Speak</button>
+            </div>
+        </div>
+
+        <div id="hlPrompt" class="notice" hidden>
+            <span id="hlMsg" class="msg"></span>
+            <span class="acts">
+                <button id="hlYes" type="button" class="plain">Download</button>
+                <button id="hlNo" type="button" class="plain">Not now</button>
+            </span>
+            <span class="track" hidden><b id="hlBar"></b></span>
+        </div>
+
+        <div id="loader" hidden>
+            <div id="loaderText">Downloading dependencies...</div>
+            <i></i>
+        </div>
+        <div id="error" hidden></div>
+
+        <div id="player" hidden>
+            <div class="controls" style="margin-bottom: 0; padding: 10px 0; background: transparent; border: none;">
+                <div class="transport" role="group" aria-label="Audio navigation">
+                    <button id="rewind" type="button" title="Back to start" aria-label="Back to start"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="2.6" height="14" rx="1.1"/><path d="M19 6.2v11.6a.9.9 0 0 1-1.4.75l-8.4-5.8a.9.9 0 0 1 0-1.5l8.4-5.8A.9.9 0 0 1 19 6.2z"/></svg></button>
+                    <button id="back10" type="button" title="Back 10 seconds" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>10</button>
+                    <button id="play" type="button">Play</button>
+                    <button id="fwd10" type="button" title="Forward 10 seconds" aria-label="Forward 10 seconds">10<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button>
+                </div>
+                <span id="time" style="font-variant-numeric: tabular-nums; color: #aaa;">0:00 / 0:00</span>
+                <button id="download" type="button" class="plain" style="margin-left: auto;">Download Audio</button>
+            </div>
+            <div id="bar"><div id="barFill"></div></div>
+            <div id="stats" class="stats"></div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    
+    <footer>
+    Kokoro 8M model trained by <a href="https://huggingface.co/spaces/MithrilMan/teacher-in-the-loop" target="_blank" rel="noopener noreferrer">MithrilMan</a>
+</footer>
+
+
+</body>
+
+
+
+</html>

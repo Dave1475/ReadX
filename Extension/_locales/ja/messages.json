@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "現在の音声"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "add_voice_tooltip": {
+    "message": "リストに音声を追加"
+  },
+  "edit_voice_tooltip": {
+    "message": "選択した音声を編集"
+  },
+  "remove_voice_tooltip": {
+    "message": "選択した音声を削除"
+  },
+  "drag_to_read": {
+    "message": "ドラッグして読み上げ"
+  },
+  "rescan_page_on_read": {
+    "message": "読み上げ時にページを再スキャン"
+  },
+  "highlight_current_word": {
+    "message": "現在の単語をハイライト"
+  },
+  "keyboard_play_pause": {
+    "message": "再生/一時停止ショートカット"
+  },
+  "click_to_read": {
+    "message": "クリックして読み上げ"
+  },
+  "single_click": {
+    "message": "シングルクリック"
+  },
+  "double_click": {
+    "message": "ダブルクリック"
+  },
+  "hold_shift": {
+    "message": "Shiftキーを押し続ける"
+  },
+  "speed_label": {
+    "message": "速度："
+  },
+  "voices_label": {
+    "message": "音声："
+  },
+  "drag_to_read_label": {
+    "message": "ドラッグして読み上げ"
+  },
+  "rescan_page_on_read_label": {
+    "message": "読み上げ時にページを再スキャン"
+  },
+  "highlight_current_word_label": {
+    "message": "現在の単語をハイライト"
+  },
+  "auto_scroll": {
+    "message": "自動スクロール"
+  },
+  "voice_name_label": {
+    "message": "音声名："
+  },
+  "voice_name_placeholder": {
+    "message": "音声名を入力"
+  },
+  "server_label": {
+    "message": "サーバー："
+  },
+  "server_placeholder": {
+    "message": "https://your-server.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "パラメーター："
+  },
+  "parameters_placeholder": {
+    "message": "例：&voice=nova または JSON文字列"
+  },
+  "auth_key_label": {
+    "message": "認証キー："
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "読み上げ："
+  },
+  "read_sentences_option": {
+    "message": "文ごと"
+  },
+  "read_paragraphs_option": {
+    "message": "段落全体"
+  },
+  "addvoicecaption": {
+    "message": "音声を追加"
+  },
+  "onnx_path_label": {
+    "message": "ONNXファイルパス："
+  },
+  "onnx_path_placeholder": {
+    "message": "ONNXパスを入力"
+  },
+  "json_path_label": {
+    "message": "JSONファイルパス："
+  },
+  "json_path_placeholder": {
+    "message": "JSONパスを入力"
+  },
+  "chunk_size_label": {
+    "message": "チャンクサイズ："
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "言語/バリアント："
+  },
+  "language_variant_placeholder": {
+    "message": "ja-jp"
+  },
+  "piper_tab_btn": {
+    "message": "Piper音声"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTSサーバー"
+  },
+  "replace_placeholder": {
+    "message": "読み上げる単語を置換します。\n\n例：\nH.=>平成\nR.=>令和\n\nまたはRegExで\nRegEx=>\\bH\\.=>平成=>gu\nRegEx=>\\bR\\.=>令和=>gu"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "select_the": {
+    "message": ""
+  },
+  "select": {
+    "message": "選択"
+  },
+  "page_element": {
+    "message": "［ページ要素］"
+  },
+  "next_page": {
+    "message": "［次のページ］"
+  },
+  "for_spacebar_to_play": {
+    "message": "を選択してください（スペースキーの読み上げ開始位置）:"
+  },
+  "for_auto_play_to_press": {
+    "message": "を選択してください（自動再生が離脱後にクリックするボタン）:"
+  },
+  "colon": {
+    "message": ":"
+  },
+  "add": {
+    "message": ""
+  },
+  "web_pages": {
+    "message": "[ウェブページ]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": "（この拡張機能が読み込まれていないページ）を追加："
+  },
+  "yes": {
+    "message": "はい"
+  },
+  "no": {
+    "message": "いいえ"
+  },
+  "download_voice": {
+    "message": "音声をダウンロード"
+  },
+  "download_selected_voice": {
+    "message": "選択した音声をダウンロードしますか？"
+  },
+  "delete_voice": {
+    "message": "音声を削除"
+  },
+  "confirm_delete_voice": {
+    "message": "本当に削除しますか "
+  },
+  "add_blacklist": {
+    "message": "ブラックリストに追加"
+  },
+  "main": {
+    "message": "メイン"
+  },
+  "auto": {
+    "message": "自動"
+  },
+  "blacklist": {
+    "message": "ブラックリスト"
+  },
+  "extra": {
+    "message": "追加"
+  },
+  "player": {
+    "message": "プレーヤー"
+  },
+  "description": {
+    "message": "テキスト読み上げ拡張"
+  }
+}

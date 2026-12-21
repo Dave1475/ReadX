@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "Huidige stem"
+  },
+  "speed": {
+    "message": "Snelheid"
+  },
+  "add_voice_tooltip": {
+    "message": "Stem aan lijst toevoegen"
+  },
+  "edit_voice_tooltip": {
+    "message": "Geselecteerde stem bewerken"
+  },
+  "remove_voice_tooltip": {
+    "message": "Geselecteerde stem verwijderen"
+  },
+  "drag_to_read": {
+    "message": "Slepen om te lezen"
+  },
+  "rescan_page_on_read": {
+    "message": "Pagina opnieuw scannen bij lezen"
+  },
+  "highlight_current_word": {
+    "message": "Huidig woord markeren"
+  },
+  "keyboard_play_pause": {
+    "message": "Sneltoets afspelen/pauzeren"
+  },
+  "click_to_read": {
+    "message": "Klikken om te lezen"
+  },
+  "single_click": {
+    "message": "Enkele klik"
+  },
+  "double_click": {
+    "message": "Dubbelklik"
+  },
+  "hold_shift": {
+    "message": "Shift ingedrukt houden"
+  },
+  "speed_label": {
+    "message": "Snelheid:"
+  },
+  "voices_label": {
+    "message": "Stemmen:"
+  },
+  "drag_to_read_label": {
+    "message": "Slepen om te lezen"
+  },
+  "rescan_page_on_read_label": {
+    "message": "Pagina opnieuw scannen bij lezen"
+  },
+  "highlight_current_word_label": {
+    "message": "Huidig woord markeren"
+  },
+  "auto_scroll": {
+    "message": "Automatisch scrollen"
+  },
+  "voice_name_label": {
+    "message": "Stemnaam:"
+  },
+  "voice_name_placeholder": {
+    "message": "Voer stemnaam in"
+  },
+  "server_label": {
+    "message": "Server:"
+  },
+  "server_placeholder": {
+    "message": "https://uw-server.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "Parameters:"
+  },
+  "parameters_placeholder": {
+    "message": "bijv. &voice=nova of JSON-string"
+  },
+  "auth_key_label": {
+    "message": "Autorisatiesleutel:"
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "Lezen:"
+  },
+  "read_sentences_option": {
+    "message": "Zin voor zin"
+  },
+  "read_paragraphs_option": {
+    "message": "Volledige alinea"
+  },
+  "addvoicecaption": {
+    "message": "Stem toevoegen"
+  },
+  "onnx_path_label": {
+    "message": "ONNX-bestandspad:"
+  },
+  "onnx_path_placeholder": {
+    "message": "Voer ONNX-pad in"
+  },
+  "json_path_label": {
+    "message": "JSON-bestandspad:"
+  },
+  "json_path_placeholder": {
+    "message": "Voer JSON-pad in"
+  },
+  "chunk_size_label": {
+    "message": "Chunkgrootte:"
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "Taal/variant:"
+  },
+  "language_variant_placeholder": {
+    "message": "nl-nl"
+  },
+  "piper_tab_btn": {
+    "message": "Piper-stem"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTS-server"
+  },
+  "replace_placeholder": {
+    "message": "Gesproken woorden vervangen.\n\nVoorbeeld:\njan.=>januari\nDhr.=>De heer\n\nOf met RegEx\nRegEx=>\\bjan\\.=>januari=>gu\nRegEx=>\\bDhr\\.=>De heer=>gu"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "cancel": {
+    "message": "Annuleren"
+  },
+  "select_the": {
+    "message": "Selecteer het "
+  },
+  "select": {
+    "message": "Selecteren"
+  },
+  "page_element": {
+    "message": "[Pagina-element]"
+  },
+  "next_page": {
+    "message": "[Volgende pagina]"
+  },
+  "for_spacebar_to_play": {
+    "message": " zodat de spatiebalk standaard afspeelt:"
+  },
+  "for_auto_play_to_press": {
+    "message": " zodat Automatisch afspelen erop drukt, na het verlaten van "
+  },
+  "colon": {
+    "message": ":"
+  },
+  "add": {
+    "message": "Voeg "
+  },
+  "web_pages": {
+    "message": "[Webpagina's]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": " toe waarop deze extensie niet is geladen:"
+  },
+  "yes": {
+    "message": "Ja"
+  },
+  "no": {
+    "message": "Nee"
+  },
+  "download_voice": {
+    "message": "Stem downloaden"
+  },
+  "download_selected_voice": {
+    "message": "Wilt u de geselecteerde stem downloaden?"
+  },
+  "delete_voice": {
+    "message": "Stem verwijderen"
+  },
+  "confirm_delete_voice": {
+    "message": "Weet u zeker dat u wilt verwijderen "
+  },
+  "add_blacklist": {
+    "message": "Aan blacklist toevoegen"
+  },
+  "main": {
+    "message": "Hoofd"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "blacklist": {
+    "message": "Blacklist"
+  },
+  "extra": {
+    "message": "Extra"
+  },
+  "player": {
+    "message": "Speler"
+  },
+  "description": {
+    "message": "Tekst-naar-spraak extensie"
+  }
+}

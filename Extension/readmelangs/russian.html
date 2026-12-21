@@ -1,0 +1,413 @@
+<div id="guide-content">
+  <h1>С чего начать</h1>
+
+  <p>После установки ReadX <strong>обновите любую вкладку</strong>, которую хотите прочитать — расширение внедряется в уже открытые страницы только после перезагрузки.</p>
+
+  <p>Для быстрого доступа к дополнительным элементам управления (оверлей OCR, кнопка черного списка и плеер) <strong>закрепите ReadX на панели инструментов</strong>, нажав на значок пазла в адресной строке и кликнув по значку булавки рядом с ReadX.</p>
+
+  <h2>Способы начать чтение</h2>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="badge">Двойной клик</div>
+      <p>Дважды кликните любое слово на странице, чтобы начать чтение с этого места.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">Выделение + Пробел</div>
+      <p>Выделите любой текст, затем нажмите <span class="key">Пробел</span> для чтения выделенного фрагмента.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">Синий квадрат</div>
+      <p>Кликните по <span class="hl">синему квадрату</span> (в правом нижнем углу), чтобы прочитать текущее выделение.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">Перетаскивание</div>
+      <p>Перетащите синий квадрат на любой элемент, чтобы читать оттуда — полезно, когда целью является ссылка.</p>
+    </div>
+  </div>
+
+  <h2>Воспроизведение / Пауза</h2>
+  <p>Нажатие <span class="key">Пробела</span>, клик по синему квадрату или одиночный клик в любом месте страницы переключает воспроизведение. Сочетание клавиш по умолчанию можно изменить в настройке <em>Горячая клавиша воспроизведения/паузы</em>.</p>
+
+  <div class="callout callout-blue">
+    <strong>iFrames и Shadow DOM</strong>
+    Внутри iframe синий квадрат появляется в <em>правом верхнем</em> углу. Если кликнуть по нему, когда ничего не выделено, он на короткое время сдвигается. Некоторые функции ведут себя иначе внутри элементов iframe и Shadow DOM.
+  </div>
+ 
+  </div>
+</div>
+
+
+
+
+
+<div id="translated-content" >
+<!-- ══════════════════════════════════════════════════
+       НАСТРОЙКИ ГОЛОСА
+  ═══════════════════════════════════════════════════ -->
+  <h1>Настройки голоса</h1>
+
+  <p>В выпадающем списке <strong>Текущий голос</strong> перечислены все доступные голоса браузера, а также любые добавленные вами пользовательские голоса (голоса Piper/Onnx имеют префикс <code translate="no" class="notranslate">Onnx -</code>, голоса удаленных серверов — префикс <code translate="no" class="notranslate">Remote -</code>).</p>
+
+  <p>Ползунок <strong>Скорость</strong> управляет скоростью воспроизведения. Максимальное значение составляет 2× для онлайн/Google голосов и 3× для локальных голосов.</p>
+
+  <h2>Управление голосами</h2>
+  <table>
+    <tr><th>Кнопка</th><th>Действие</th></tr>
+    <tr>
+      <td><icon class="icon-plus"></icon> <strong>Добавить</strong></td>
+      <td>Открывает диалоговое окно для добавления нового голоса Piper/Onnx или Remote TTS.</td>
+    </tr>
+    <tr><td><strong>✎ Редактировать</strong></td><td>Редактирование выбранного пользовательского голоса (например, изменение под-голоса Kokoro или размера фрагмента).</td></tr>
+    <tr><td><strong>🗑 Удалить</strong></td><td>Удаляет выбранный пользовательский голос и все загруженные файлы модели. Встроенные голоса нельзя удалить, но их можно сбросить в состояние «требуется загрузка».</td></tr>
+  </table>
+
+  <h2>Добавление голоса Piper / Onnx</h2>
+  <p>На вкладке <em>Piper Voice</em> в диалоговом окне добавления голоса укажите:</p>
+  <table>
+    <tr><th>Поле</th><th>Описание</th></tr>
+    <tr><td><strong>Имя голоса</strong></td><td>Отображаемое имя (префикс <code translate="no" class="notranslate">Onnx - </code> добавляется автоматически).</td></tr>
+    <tr><td><strong>Путь к файлу ONNX</strong></td><td>URL-адрес файла модели <code translate="no" class="notranslate">.onnx</code>.</td></tr>
+    <tr><td><strong>Путь к файлу JSON</strong></td><td>URL-адрес сопутствующего конфигурационного файла <code translate="no" class="notranslate">.onnx.json</code>.</td></tr>
+    <tr><td><strong>Язык/Вариант</strong></td><td>Локаль BCP-47, например <code translate="no" class="notranslate">en-us</code>.</td></tr>
+    <tr><td><strong>Чтение</strong></td><td>Читать ли по предложениям или целый абзац за один раз.</td></tr>
+  </table>
+  <p>Когда вы выбираете голос, для которого все еще требуется загрузка модели, автоматически появляется диалоговое окно прогресса.</p>
+
+  <h2>Добавление удаленного голоса TTS</h2>
+  <p>На вкладке <em>Remote TTS</em> укажите URL-адрес сервера, любые дополнительные параметры, необязательный ключ авторизации и режим чтения. Это совместимо с конечными точками API TTS в стиле OpenAI. Полную информацию о параметрах см. в разделе <em>Пользовательский голосовой сервер</em> ниже.</p>
+
+  <h2>Голос Kokoro WebGPU</h2>
+  <p>Встроенный голос <strong><span translate="no" class="notranslate">Onnx - </span>Kokoro WebGPU</strong> работает полностью в вашем браузере, используя вашу видеокарту (GPU). При его первом выборе модель загружается автоматически (~300 МБ).</p>
+  <p>Чтобы изменить под-голос или размер фрагмента, выберите голос и нажмите <strong>✎ Редактировать</strong>. Поле <strong>Размер фрагмента</strong> устанавливает максимальную длину предложения перед его разделением — жесткий предел равен <strong>512</strong> (ограничено памятью GPU). Видеокарты с 8 ГБ видеопамяти и более могут безопасно использовать 512; более низкие значения снижают риск того, что модель выдаст искаженный звук.</p>
+
+
+  <!-- ══════════════════════════════════════════════════
+       НАСТРОЙКИ ЧТЕНИЯ
+  ═══════════════════════════════════════════════════ -->
+  <h1>Настройки чтения</h1>
+
+  <table>
+    <tr><th>Опция</th><th>Что она делает</th></tr>
+    <tr>
+      <td><strong>Перетащить для чтения</strong></td>
+      <td>Показывает синий кружок, который можно перетаскивать. Ползунок под ним управляет размером кружка.</td>
+    </tr>
+    <tr>
+      <td><strong>Пересканировать страницу при чтении</strong></td>
+      <td>Повторно анализирует DOM страницы перед каждой операцией чтения — полезно для динамических или сильно нагруженных JavaScript страниц.</td>
+    </tr>
+    <tr>
+      <td><strong>Выделять предложения</strong></td>
+      <td>Выделяет текущее произносимое предложение на странице.</td>
+    </tr>
+    <tr>
+      <td><strong>Выделять только текст</strong></td>
+      <td>Применяет цвет выделения только к тексту, без фонового прямоугольника. Используйте палитру цветов справа, чтобы изменить цвет выделения (левый клик) или цвет фона (правый клик). Нажмите на образец цвета, чтобы сбросить к значениям по умолчанию.</td>
+    </tr>
+    <tr>
+      <td><strong>Автопрокрутка</strong></td>
+      <td>Прокручивает страницу, чтобы текущее произносимое предложение всегда оставалось в поле зрения.</td>
+    </tr>
+    <tr>
+      <td><strong>Воспроизведение/Пауза с клавиатуры</strong></td>
+      <td>Включает сочетание клавиш для переключения воспроизведения. Нажмите на значок клавиши, чтобы записать новое сочетание — поддерживаются клавиши-модификаторы (<span class="key notranslate" translate="no">Ctrl</span>, <span class="key notranslate" translate="no">Shift</span>, <span class="key notranslate" translate="no">Alt</span>). Нажмите <span class="key notranslate" translate="no">Esc</span> для отмены.</td>
+    </tr>
+    <tr>
+      <td><strong>Клик для чтения</strong></td>
+      <td>Позволяет начать чтение по клику на текст. Выберите между <em>одинарным</em> и <em>двойным</em> кликом. Добавьте модификатор <strong>Удерживать Shift</strong>, чтобы программа требовала удержания клавиши Shift, предотвращая случайные срабатывания.</td>
+    </tr>
+  </table>
+
+
+  <!-- ══════════════════════════════════════════════════
+       ЗАМЕНА СЛОВ И ТЕКСТА
+  ═══════════════════════════════════════════════════ -->
+  <h1>Замена слов и текста</h1>
+
+  <p>Текстовое поле позволяет вам контролировать, что именно произносит ReadX. Нажмите <span class="key notranslate" translate="no">Ctrl</span>+<span class="key notranslate" translate="no">Space</span> внутри него, чтобы увидеть подсказки автозаполнения.</p>
+
+  <h2>Простая замена</h2>
+  <pre><span class="var notranslate" translate="no">word</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">replacement</span>          <span class="cm"># без учета регистра</span>
+<span class="var notranslate" translate="no">Jan.</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">January</span>
+<span class="var notranslate" translate="no">that're</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">that are</span></pre>
+
+  <h2>Замена с помощью регулярных выражений (RegEx)</h2>
+  <pre><span class="kw notranslate" translate="no">RegEx</span><span class="op notranslate" translate="no">=&gt;</span><span class="var notranslate" translate="no">pattern</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">replacement</span><span class="op notranslate" translate="no">=&gt;</span><span class="var notranslate" translate="no">flags</span>
+
+<span class="cm"># Заменить "Sr." на "Senior" (с учетом регистра, многострочный)</span>
+<span class="kw notranslate" translate="no">RegEx</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">\bSr\.</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">Senior</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">gm</span>
+
+<span class="cm"># По умолчанию используются флаги "ig" (без учета регистра, глобальный), если они опущены</span></pre>
+
+  <h2>Стирание (удаление без замены)</h2>
+  <p>Ключевое слово <code translate="no" class="notranslate">erase</code> удаляет совпадающий текст. Оно выполняется <em>после</em> всех остальных замен и не ограничено рамками одного элемента — обратите внимание, что каждый удаленный символ оставляет после себя пробел.</p>
+  <pre><span class="cm"># Удалить URL-адреса</span>
+<span class="kw notranslate" translate="no">erase</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">http(?:s)?:\/\/[^\s]*[^ .]</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">igm</span>
+
+<span class="cm"># Удалить ссылки на голосование/действия Reddit</span>
+<span class="kw notranslate" translate="no">erase</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(.?reply)?</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">gmi</span></pre>
+
+  <h2>Фильтрация элементов</h2>
+  <p>Используйте <code class="hl-blue notranslate" translate="no">#filter:</code>, чтобы пропустить целые элементы страницы, соответствующие атрибуту и значению. Исследуйте код страницы, чтобы найти эти значения.</p>
+  <pre><span class="cm"># Пропустить элементы, чей атрибут "class" равен "nav-buttons"</span>
+<span class="hl-blue notranslate" translate="no">#filter:</span><span translate="no" class="notranslate">class=nav-buttons</span>
+
+<span class="cm"># Пропустить элементы по aria-role</span>
+<span class="hl-blue notranslate" translate="no">#filter:</span><span translate="no" class="notranslate">role=banner</span></pre>
+
+
+  <!-- ══════════════════════════════════════════════════
+       НАСТРОЙКИ ДЛЯ КОНКРЕТНЫХ ДОМЕНОВ
+  ═══════════════════════════════════════════════════ -->
+  <h1>Настройки для конкретных доменов</h1>
+
+  <p>Оберните любой блок настроек в директиву <span style="color: purple" class="notranslate" translate="no">#domain:</span>, чтобы применять их только на соответствующих страницах. Используйте <span style="color: purple" class="notranslate" translate="no">#domain:all</span> для возврата к глобальным настройкам. Настройкам не обязательно полностью совпадать с доменным именем — достаточно частичного совпадения.</p>
+
+  <p>нажатие <span translate="no" class="notranslate">ctrl+space</span> в текстовом поле замены вызовет список всех доступных команд</p>
+
+  <p>
+    Установить другой голос для каждого домена (не обязательно указывать полное имя)<br />
+    <span style="color: blue" translate="no" class="notranslate">#voice:</span> <span translate="no" class="notranslate">Name</span><br />
+    <br />
+    Установить сочетания клавиш для следующего и предыдущего 'абзаца'<br />
+    В этом примере + shift написан для ясности и не является обязательным<br />
+    <span style="color: blue" translate="no" class="notranslate">#lastParagraphShortcutKey:</span><span style="color: rgb(14, 2, 2)" translate="no" class="notranslate"> ctrl + shift + &lt;</span><br />
+    <span style="color: blue" translate="no" class="notranslate">#nextParagraphShortcutKey:</span><span style="color: rgb(0, 0, 0)" translate="no" class="notranslate"> ctrl + shirt + &gt;</span><br />
+    <span style="color: blue" translate="no" class="notranslate">#playPauseShortcutKey:</span><span style="color: rgb(0, 0, 0)" translate="no" class="notranslate"> ctrl + Space </span><br /><br />
+
+    Установить список голосов, которые программа должна использовать при чтении нескольких комментариев<br />
+    <span style="color: blue" translate="no" class="notranslate">#listOfvoices:</span> <span translate="no" class="notranslate">Voice1, Voice2</span><br />
+    <span style="color: blue" translate="no" class="notranslate">#listOfLocales:</span> <span translate="no" class="notranslate">Country1, Country2</span><br /><br />
+    -------------------------------<br />
+    Следующий пример читает комментарии на reddit разными голосами.<br />
+    
+    <div class="example-block">
+    <span style="color: purple" translate="no" class="notranslate">#domain:www.reddit.com</span><br />
+    <span style="color: blue" translate="no" class="notranslate">#attributeName:</span><span translate="no" class="notranslate">aria-label</span><br />
+    <span style="color: blue" translate="no" class="notranslate">#attributeValue:</span><span translate="no" class="notranslate">profile</span><br />
+    <br />
+    <span style="color: blue" translate="no" class="notranslate">#removeNicknames:</span><span translate="no" class="notranslate">no</span><br />
+    <span style="color: blue" translate="no" class="notranslate">#dynamicContent:</span><span translate="no" class="notranslate">no</span><br />
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">.+Report Save Follow</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br />
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">(?&lt;=ApplyVoiceChange:.+)(?&lt;=\.\.\.).+</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br />
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br />
+    <br />
+    <span style="color: purple" translate="no" class="notranslate">#domain:all</span><br />
+    </div>
+    <div class="example-block">
+    <span style="color: rgb(173, 168, 168)">// Для классического reddit, <span translate="no" class="notranslate">ApplyVoiceChange:o</span> удаляет никнейм, <span translate="no" class="notranslate">ApplyVoiceChange:x</span> оставляет его </span><br />
+    <span style="color: purple" translate="no" class="notranslate">#domain:old.reddit.com</span><br />
+    <span translate="no" class="notranslate">[–]</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">ApplyVoiceChange:o</span><br />
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">\d{1,3} Reply Give Award Share</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br />
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">(?&lt;=ApplyVoiceChange:. [_\[A-Za-z\0-9\-].+) .+</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br />
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br />
+    <br />
+    <span style="color: purple" translate="no" class="notranslate">#domain:all</span><br />
+    </div>
+  </p>
+
+  <h2>Все команды доменов</h2>
+  <table>
+    <tr><th>Команда</th><th>Описание</th></tr>
+    <tr><td><code translate="no" class="notranslate">#voice:</code> <span translate="no" class="notranslate">Name</span></td><td>Переопределить голос для этого домена (достаточно частичного совпадения имени).</td></tr>
+    <tr><td><code translate="no" class="notranslate">#listOfVoices:</code> <span translate="no" class="notranslate">V1, V2</span></td><td>Переключение по списку голосов (например, для страниц с несколькими комментаторами).</td></tr>
+    <tr><td><code translate="no" class="notranslate">#listOfLocales:</code> <span translate="no" class="notranslate">L1, L2</span></td><td>Соответствующие локали для списка голосов выше.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#attributeName:</code> / <code translate="no" class="notranslate">#attributeValue:</code></td><td>Определять блоки комментариев по определенному HTML-атрибуту и значению.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#removeNicknames:</code> <span translate="no" class="notranslate">yes</span>/<span translate="no" class="notranslate">no</span></td><td>Удалять имена пользователей перед чтением каждого блока комментариев.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#dynamicContent:</code> <span translate="no" class="notranslate">yes</span>/<span translate="no" class="notranslate">no</span></td><td>Включить/отключить обнаружение динамически внедряемого контента.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#detectPageChanges:</code> <span translate="no" class="notranslate">yes</span>/<span translate="no" class="notranslate">limited</span>/<span translate="no" class="notranslate">no</span></td><td>Отслеживать обновления страницы в реальном времени во время чтения — полезно для чат-ботов, которые выводят текст слово за словом.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#lastParagraphShortcutKey:</code></td><td>Сочетание клавиш для перехода к предыдущему абзацу.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#nextParagraphShortcutKey:</code></td><td>Сочетание клавиш для перехода к следующему абзацу.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#playPauseShortcutKey:</code></td><td>Специфичное для домена сочетание клавиш воспроизведения/паузы (например, <code translate="no" class="notranslate">ctrl + Space</code>).</td></tr>
+    <tr><td><code translate="no" class="notranslate">#readAriaHidden:</code> <span translate="no" class="notranslate">yes</span>/<span translate="no" class="notranslate">no</span></td><td>Включать или пропускать элементы, помеченные как <code translate="no" class="notranslate">aria-hidden</code>.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#readWholeParagraphs:</code> <span translate="no" class="notranslate">yes</span>/<span translate="no" class="notranslate">no</span></td><td>Читать полные абзацы вместо чтения по предложениям.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#filter:</code></td><td>Пропускать элементы, соответствующие <code translate="no" class="notranslate">attribute=value</code>.</td></tr>
+    <tr><td><code translate="no" class="notranslate">#outputWhatIsBeingRead:</code> <span translate="no" class="notranslate">yes</span></td><td>Выводить в консоль произносимый текст (полезно для отладки).</td></tr>
+    <tr><td><code translate="no" class="notranslate">#outputOriginalText:</code> <span translate="no" class="notranslate">yes</span></td><td>Также выводить оригинальный необработанный текст.</td></tr>
+  </table>
+
+
+  <!-- ══════════════════════════════════════════════════
+       НАЛОЖЕНИЕ OCR
+  ═══════════════════════════════════════════════════ -->
+  <h1>Наложение OCR</h1>
+
+  <p>Наложение OCR позволяет вам нарисовать рамку выделения в любом месте экрана и прочитать вслух видимый текст внутри нее. Это работает на контенте, который нельзя выделить обычным способом — электронных книгах, отсканированных PDF-файлах, панелях комиксов и тому подобном.</p>
+
+  <p><strong>Чтобы открыть:</strong> нажмите <em>кнопку OCR</em> во всплывающем окне расширения или (если включена функция Перетащить для чтения) кликните правой кнопкой мыши по синему квадрату в правом нижнем углу страницы.</p>
+
+  <h2>Панель инструментов</h2>
+
+  <!-- live toolbar replica -->
+  <div class="toolbar-demo">
+    <div class="tb-btn-play">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+    </div>
+    <div class="tb-auto">
+      <div class="tb-toggle"></div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(99,140,255,0.45)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,17 18,12 13,7"/><polyline points="6,17 11,12 6,7"/></svg>
+      <span style="font-size:9px;letter-spacing:.08em;font-weight:700;color:rgba(99,140,255,0.45);font-family:monospace;">АВТО</span>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-lang">Английский</div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn-close">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+  </div>
+
+  <ul class="legend-list">
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-play" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Воспроизведение / Пауза</span>
+        Захватывает область выделения и начинает чтение. Повторный клик приостанавливает или возобновляет чтение (в зависимости от настроек вашего голосового сервера).
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon" style="font-size:10px;font-weight:700;color:rgba(99,140,255,0.6);font-family:monospace;">АВТО</div>
+      <div>
+        <span class="legend-label">Переключатель АВТО</span>
+        Когда включено, наложение автоматически переходит к следующей странице после завершения чтения. См. <em>Авто-переход</em> ниже.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Скриншот</span>
+        Делает свежий снимок текущего содержимого рамки и заменяет активную сессию чтения.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Добавить</span>
+        Захватывает рамку и <em>добавляет</em> распознанный текст к тому, что уже было прочитано. Полезно для сшивания многоколоночных макетов или смежных панелей.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-lang" style="font-size:9px;">EN</div>
+      </div>
+      <div>
+        <span class="legend-label">Язык</span>
+        Устанавливает язык распознавания OCR. Вступает в силу при следующем захвате. Ваш выбор сохраняется автоматически.
+      </div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-close" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label">Закрыть / Сброс</span>
+        Если активных выделений нет: закрывает наложение. Если выделения присутствуют: действует как <em>Сброс</em> — очищает выделения и состояние чтения, сохраняя наложение открытым и на своем месте. В режиме сброса иконка меняется на стрелку сброса <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c47000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>, чтобы вы могли понять это с первого взгляда.
+      </div>
+    </li>
+  </ul>
+
+  <p style="font-size:12.5px; color:#666; margin-top:4px;">Панель инструментов исчезает через несколько секунд неактивности. Наведите курсор мыши на наложение, чтобы вернуть её.</p>
+
+  <h2>Изменение размера и позиционирование рамки</h2>
+
+  <div class="resize-diagram">
+    <div class="drag-bar"></div>
+    <div class="resize-handle tl"></div>
+    <div class="resize-handle br"></div>
+    <span class="resize-label" style="left:14px;top:8px;">↖ потяните для изменения размера</span>
+    <span class="resize-label" style="right:14px;bottom:8px;">потяните для изменения размера ↘</span>
+    <span class="resize-label" style="top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;">▲ потяните за полосу для перемещения</span>
+  </div>
+
+  <p>У рамки есть два маркера изменения размера — один в <strong>верхнем левом</strong> углу и один в <strong>нижнем правом</strong>. Перетаскивание любого из маркеров изменяет размер с этого угла, в то время как противоположный угол остается неподвижным.</p>
+  <p>Чтобы переместить рамку без изменения размера, потяните за <strong>узкую полосу в верхней центральной части</strong> наложения, или используйте <strong>перетаскивание с зажатой правой кнопкой мыши</strong> в любом месте внутри рамки.</p>
+  <p><strong>Клик правой кнопкой мыши без перетаскивания</strong> переключает вертикальную разделительную линию по центру — полезно для двухколоночных макетов. В читалке Amazon эта настройка сохраняется между сессиями.</p>
+
+  <h2>Вкладка должна быть видимой во время захвата</h2>
+
+  <div class="callout callout-amber">
+    <strong>Важно</strong>
+    Скриншот делается с активной вкладки браузера. Поскольку браузеры приостанавливают рендеринг для фоновых вкладок, <strong>вкладка должна быть активной и видимой в момент запуска захвата</strong>. Переключение на другую вкладку до завершения создания скриншота может привести к пустому или устаревшему изображению. Как только начнется воспроизведение звука, оно продолжится независимо от того, находится ли вкладка в фокусе.
+  </div>
+
+  <p>Это относится к функциям Воспроизведения, Скриншота, Добавления и любому автоматическому захвату, запускаемому Авто-переходом.</p>
+
+  <h2>Авто-переход (Auto-Advance)</h2>
+
+  <p>Когда включено <strong>АВТО</strong> (AUTO), наложение отправляет нажатие клавиши стрелки вправо <span class="key notranslate" translate="no">→</span> на страницу после завершения чтения, затем ненадолго ожидает рендеринга новой страницы, прежде чем сделать свежий захват. Это соответствует поведению перелистывания страниц большинства электронных книг и просмотрщиков комиксов.</p>
+
+  <div class="callout callout-red">
+    <strong>Ограничение</strong>
+    Авто-переход требует, чтобы читалка реагировала на навигацию с помощью клавиш со стрелками. Если ваша читалка использует другую клавишу или клик для перехода между страницами, эта функция не будет работать корректно.
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════
+       ПОЛЬЗОВАТЕЛЬСКИЙ ГОЛОСОВОЙ СЕРВЕР
+  ═══════════════════════════════════════════════════ -->
+  <h1>Интеграция с пользовательским голосовым сервером</h1>
+
+  <div class="callout callout-blue">
+    <strong>Подсказка</strong>
+    Более новое диалоговое окно <em>Добавить голос → Remote TTS</em> охватывает большинство этих настроек в удобном пользовательском интерфейсе. Поля ниже заменяют старые директивы <code translate="no" class="notranslate">#serverAddress</code> / <code translate="no" class="notranslate">#params</code>, если вы используете и то, и другое.
+  </div>
+
+  <p>ReadX совместим с любым сервером, который реализует конечную точку TTS в стиле OpenAI. Поддерживаемые форматы ответов: WAV, MP3 и JSON, содержащий MP3 в кодировке Base64. Нажмите <span class="key notranslate" translate="no">Ctrl</span>+<span class="key notranslate" translate="no">Space</span> в текстовом поле для автозаполнения любой из этих команд.</p>
+
+  <table>
+    <tr><th>Директива</th><th>Описание и пример</th></tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#serverAddress:</code></td>
+      <td>
+        Полный URL-адрес вашей конечной точки TTS. Завершите его на <code translate="no" class="notranslate">text=</code> (или любое имя параметра, за которым следует <code translate="no" class="notranslate">=</code>), и ReadX автоматически добавит закодированный текст. При использовании тела в формате JSON текст вместо этого вставляется через <code translate="no" class="notranslate">{TEXT}</code>.<br>
+        <pre translate="no" class="notranslate">https://example.com/voice?text=</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#params:</code></td>
+      <td>
+        Дополнительные параметры запроса (начинаются с <code translate="no" class="notranslate">&amp;</code>) или однострочное тело JSON (начинается с <code translate="no" class="notranslate">{</code>). В режиме JSON используйте <code translate="no" class="notranslate">{TEXT}</code> в качестве заполнителя для текста.<br>
+        <pre translate="no" class="notranslate">&amp;speaker_id=1&amp;language=en</pre>
+        <pre translate="no" class="notranslate">{"speaker_id":1,"language":"en","text":"{TEXT}"}</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#authKey:</code></td>
+      <td>
+        Значение заголовка авторизации, с префиксом <code translate="no" class="notranslate">Bearer</code>.<br>
+        <pre translate="no" class="notranslate">Bearer YOUR_API_KEY</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#readWholeParagraphs:</code></td>
+      <td>Установите значение <code translate="no" class="notranslate">yes</code>, чтобы отправлять полный абзац за один запрос вместо одного предложения за раз.</td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#playInPopup:</code></td>
+      <td>
+        <code translate="no" class="notranslate">yes</code> воспроизводит звук во всплывающем диалоговом окне (требуется на страницах со строгими политиками безопасности, где это используется независимо от данной настройки). <code translate="no" class="notranslate">no</code> вместо этого открывает отдельную вкладку — этой вкладке один раз требуется фокус для разрешения звука, но со временем она может быть переведена браузером в спящий режим.
+      </td>
+    </tr>
+  </table>
+  
+  </div>

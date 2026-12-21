@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "当前语音"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "add_voice_tooltip": {
+    "message": "添加语音到列表"
+  },
+  "edit_voice_tooltip": {
+    "message": "编辑所选语音"
+  },
+  "remove_voice_tooltip": {
+    "message": "删除所选语音"
+  },
+  "drag_to_read": {
+    "message": "拖动以朗读"
+  },
+  "rescan_page_on_read": {
+    "message": "朗读时重新扫描页面"
+  },
+  "highlight_current_word": {
+    "message": "高亮当前词语"
+  },
+  "keyboard_play_pause": {
+    "message": "播放/暂停快捷键"
+  },
+  "click_to_read": {
+    "message": "点击朗读"
+  },
+  "single_click": {
+    "message": "单击"
+  },
+  "double_click": {
+    "message": "双击"
+  },
+  "hold_shift": {
+    "message": "按住 Shift"
+  },
+  "speed_label": {
+    "message": "速度："
+  },
+  "voices_label": {
+    "message": "语音："
+  },
+  "drag_to_read_label": {
+    "message": "拖动以朗读"
+  },
+  "rescan_page_on_read_label": {
+    "message": "朗读时重新扫描页面"
+  },
+  "highlight_current_word_label": {
+    "message": "高亮当前词语"
+  },
+  "auto_scroll": {
+    "message": "自动滚动"
+  },
+  "voice_name_label": {
+    "message": "语音名称："
+  },
+  "voice_name_placeholder": {
+    "message": "输入语音名称"
+  },
+  "server_label": {
+    "message": "服务器："
+  },
+  "server_placeholder": {
+    "message": "https://您的服务器.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "参数："
+  },
+  "parameters_placeholder": {
+    "message": "例如 &voice=nova 或 JSON 字符串"
+  },
+  "auth_key_label": {
+    "message": "授权密钥："
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "朗读："
+  },
+  "read_sentences_option": {
+    "message": "逐句朗读"
+  },
+  "read_paragraphs_option": {
+    "message": "整段朗读"
+  },
+  "addvoicecaption": {
+    "message": "添加语音"
+  },
+  "onnx_path_label": {
+    "message": "ONNX 文件路径："
+  },
+  "onnx_path_placeholder": {
+    "message": "输入 ONNX 路径"
+  },
+  "json_path_label": {
+    "message": "JSON 文件路径："
+  },
+  "json_path_placeholder": {
+    "message": "输入 JSON 路径"
+  },
+  "chunk_size_label": {
+    "message": "分块大小："
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "语言/变体："
+  },
+  "language_variant_placeholder": {
+    "message": "zh-cn"
+  },
+  "piper_tab_btn": {
+    "message": "Piper 语音"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTS 服务器"
+  },
+  "replace_placeholder": {
+    "message": "替换朗读的词语。\n\n示例：\n1月=>一月\n美国=>美国（měiguó）\n\n或使用正则表达式\nRegEx=>[\\p{Script=Han}]+月=>一月=>gu\nRegEx=>\\b\\p{N}+月=>一月=>gu"
+  },
+  "ok": {
+    "message": "确定"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "select_the": {
+    "message": "请选择"
+  },
+  "select": {
+    "message": "选择"
+  },
+  "page_element": {
+    "message": "[页面元素]"
+  },
+  "next_page": {
+    "message": "[下一页按钮]"
+  },
+  "for_spacebar_to_play": {
+    "message": "，作为空格键默认开始朗读的位置："
+  },
+  "for_auto_play_to_press": {
+    "message": "，自动播放将在离开所选元素后点击"
+  },
+  "colon": {
+    "message": "："
+  },
+  "add": {
+    "message": "添加"
+  },
+  "web_pages": {
+    "message": "[网页]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": "（未加载此扩展程序的页面）："
+  },
+  "yes": {
+    "message": "是"
+  },
+  "no": {
+    "message": "否"
+  },
+  "download_voice": {
+    "message": "下载语音"
+  },
+  "download_selected_voice": {
+    "message": "您想下载所选语音吗？"
+  },
+  "delete_voice": {
+    "message": "删除语音"
+  },
+  "confirm_delete_voice": {
+    "message": "您确定要删除 "
+  },
+  "add_blacklist": {
+    "message": "加入黑名单"
+  },
+  "main": {
+    "message": "主页"
+  },
+  "auto": {
+    "message": "自动"
+  },
+  "blacklist": {
+    "message": "黑名单"
+  },
+  "extra": {
+    "message": "额外"
+  },
+  "player": {
+    "message": "播放器"
+  },
+  "description": {
+    "message": "文字转语音扩展"
+  }
+}

@@ -1,0 +1,411 @@
+<div id="guide-content">
+  <h1>시작하기</h1>
+
+  <p>ReadX를 설치한 후 읽고 싶은 <strong>탭을 새로고침</strong>하세요. 확장 프로그램은 새로고침 후에만 기존 페이지에 삽입됩니다。</p>
+
+  <p>추가 컨트롤(OCR 오버레이, 블랙리스트 버튼 및 플레이어)에 빠르게 액세스하려면 주소 표시줄의 퍼즐 조각 아이콘을 클릭하고 ReadX 옆의 핀을 눌러 <strong>ReadX를 도구 모음에 고정</strong>하세요.</p>
+
+  <h2>읽기 시작 방법</h2>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="badge">두 번 클릭</div>
+      <p>페이지의 아무 단어나 두 번 클릭하면 해당 지점부터 읽기 시작합니다.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">선택 + 스페이스바</div>
+      <p>텍스트를 선택한 다음 <span class="key">스페이스바</span>를 눌러 선택한 부분부터 읽습니다.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">파란색 사각형</div>
+      <p><span class="hl">파란색 사각형</span>(오른쪽 하단 모서리)을 클릭하여 현재 선택 항목부터 읽습니다.</p>
+    </div>
+    <div class="method-card">
+      <div class="badge">드래그</div>
+      <p>파란색 사각형을 아무 요소로나 드래그하여 거기서부터 읽습니다. 대상이 링크일 때 유용합니다.</p>
+    </div>
+  </div>
+
+  <h2>재생 / 일시정지</h2>
+  <p><span class="key">스페이스바</span>를 누르거나, 파란색 사각형을 클릭하거나, 페이지의 아무 곳이나 한 번 클릭하면 재생이 전환됩니다. 기본 키보드 단축키는 <em>재생/일시정지 단축키</em> 설정에서 변경할 수 있습니다.</p>
+
+  <div class="callout callout-blue">
+    <strong>iFrame 및 Shadow DOM</strong>
+    iFrame 내부에서는 파란색 사각형이 <em>오른쪽 상단</em> 모서리에 나타납니다. 아무것도 선택되지 않은 상태에서 클릭하면 잠시 옆으로 밀립니다. 일부 기능은 iFrame 및 Shadow DOM 요소 내에서 다르게 작동합니다.
+  </div>
+</div>
+
+
+
+
+
+<div id="translated-content">
+<!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">음성 설정</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">현재 음성</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 드롭다운 목록 </font><font dir="auto" style="vertical-align: inherit;">에는 사용 가능한 모든 브라우저 음성과 사용자가 추가한 사용자 지정 음성이 모두 표시됩니다(Piper/ONNX 음성에는 접두사가 </font></font><code translate="no" class="notranslate">Onnx -</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">, 원격 서버 음성에는 접두사가 붙습니다 </font></font><code translate="no" class="notranslate">Remote -</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">).</font></font></p>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">속도 슬라이더 </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">는</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 재생 속도를 조절합니다. 최대값은 온라인/구글 음성의 경우 2배, 로컬 음성의 경우 3배입니다.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">음성 관리</font></font></h2>
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">단추</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">행동</font></font></th></tr>
+    <tr>
+      <td><icon class="icon-plus"></icon> <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">추가하다</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Piper/Onnx 또는 원격 TTS 음성을 추가하기 위한 대화 상자를 엽니다.</font></font></td>
+    </tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">✎ 수정</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">선택한 사용자 지정 음성을 편집합니다(예: 코코로의 보조 음성 또는 음성 조각의 크기 변경).</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">🗑 삭제</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">선택한 사용자 지정 음성과 로드된 모든 모델 파일을 삭제합니다. 내장 음성은 삭제할 수 없지만 "업로드 필요"로 재설정할 수 있습니다.</font></font></td></tr>
+  </tbody></table>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Piper/Onnx의 목소리 추가</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">음성 추가 대화 상자의 </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Piper 음성</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 탭 에서 다음을 지정합니다.</font></font></p>
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">필드</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">설명</font></font></th></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">음성 이름</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">표시 이름(접두사는 </font></font><code translate="no" class="notranslate">Onnx - </code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동으로 추가됩니다).</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">ONNX 파일 경로</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">모델 파일 URL </font></font><code translate="no" class="notranslate">.onnx</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">JSON 파일 경로</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">첨부된 설정 파일의 URL입니다 </font></font><code translate="no" class="notranslate">.onnx.json</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">언어/옵션</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">예를 들어, 로케일은 BCP-47입니다 </font></font><code translate="no" class="notranslate">en-us</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">독서</font></font></strong></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">문장 단위로 읽어야 할까요, 아니면 단락 전체를 한 번에 읽어야 할까요?</font></font></td></tr>
+  </tbody></table>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">모델을 불러와야 하는 음성을 선택하면 진행률 대화 상자가 자동으로 나타납니다.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">원격 TTS 음성 추가</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">원격 TTS</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 탭 에서 </font><font dir="auto" style="vertical-align: inherit;">서버 URL, 추가 매개변수, 선택적 인증 키 및 읽기 모드를 지정합니다. 이는 OpenAI 스타일 TTS API 엔드포인트와 호환됩니다. 전체 매개변수 정보는 아래의 </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">사용자 지정 음성 서버</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 섹션을 참조하십시오 .</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">코코로 WebGPU 음성</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">내장 음성</font></font><strong><span translate="no" class="notranslate">Onnx - </span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Kokoro WebGPU는</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 사용자의 그래픽 카드(GPU)를 사용하여 브라우저에서 완전히 실행됩니다. 처음 선택하면 모델이 자동으로 다운로드됩니다(~300MB).</font></font></p>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">서브보이스 또는 프래그먼트 크기를 변경하려면 음성을 선택하고 </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">✎ 편집을</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 클릭하세요 . </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">프래그먼트 크기</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 필드는 문장이 분할되기 전 최대 문장 길이를 설정합니다. 최대값은 </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">512자</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> (GPU 메모리 용량에 따라 제한됨)입니다. 8GB 이상의 비디오 메모리를 가진 비디오 카드는 512자를 안전하게 사용할 수 있으며, 값이 낮을수록 모델에서 오디오 왜곡이 발생할 위험이 줄어듭니다.</font></font></p>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">읽기 설정</font></font></h1>
+
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">옵션</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">그녀는 무엇을 하고 있는 걸까요?</font></font></th></tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">드래그하여 읽으세요</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">파란색 원이 표시되며, 이 원을 끌어서 움직일 수 있습니다. 아래 슬라이더로 원의 크기를 조절할 수 있습니다.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">읽는 동안 페이지를 다시 훑어보세요</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">읽기 작업 전에 페이지의 DOM을 다시 파싱합니다. 동적 페이지나 JavaScript 사용량이 많은 페이지에 유용합니다.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">강조 표시된 문장</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">페이지에서 현재 발음 중인 문장을 강조 표시합니다.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">텍스트만 선택하세요</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">배경 사각형을 제외한 텍스트에만 강조 색상을 적용합니다. 오른쪽 색상 팔레트를 사용하여 강조 색상(왼쪽 클릭) 또는 배경 색상(오른쪽 클릭)을 변경할 수 있습니다. 색상 견본을 클릭하면 기본값으로 초기화됩니다.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동 스크롤</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">현재 말하고 있는 문장이 보이도록 페이지를 스크롤합니다.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">키보드로 재생/일시정지</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">재생 전환을 위한 키보드 단축키를 활성화합니다. 키 아이콘을 클릭하여 새 단축키를 등록하세요. 수정자 키도 지원됩니다.</font></font><span class="key notranslate" translate="no">Ctrl</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">,</font></font><span class="key notranslate" translate="no">Shift</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">,</font></font><span class="key notranslate" translate="no">Alt</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">). 클릭</font></font><span class="key notranslate" translate="no">Esc</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">취소하려면.</font></font></td>
+    </tr>
+    <tr>
+      <td><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">클릭해서 읽어보세요</font></font></strong></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">텍스트를 클릭하여 읽기를 시작할 수 있습니다. </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">한 번</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 클릭 또는 </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">두 번</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 클릭 중에서 선택할 수 있습니다. </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Shift 키를 누른 상태로</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 클릭해야 프로그램이 실행되도록 하려면 Shift 키를 계속 누르고 있어야 합니다. 이렇게 하면 실수로 클릭하는 것을 방지할 수 있습니다.</font></font></td>
+    </tr>
+  </tbody></table>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">단어와 텍스트 바꾸기</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">텍스트 필드를 사용하면 ReadX가 표시하는 내용을 제어할 수 있습니다. 클릭하세요.</font></font><span class="key notranslate" translate="no">Ctrl</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">+</font></font><span class="key notranslate" translate="no">Space</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">그 안에 들어가면 자동 완성 제안을 볼 수 있습니다.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">간편한 교체</font></font></h2>
+  <pre><span class="var notranslate" translate="no">word</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">replacement</span>          <span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># 대소문자 구분 안 함</font></font></span>
+<span class="var notranslate" translate="no">Jan.</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">January</span>
+<span class="var notranslate" translate="no">that're</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">that are</span></pre>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">정규 표현식(RegEx)을 사용한 대체</font></font></h2>
+  <pre><span class="kw notranslate" translate="no">RegEx</span><span class="op notranslate" translate="no">=&gt;</span><span class="var notranslate" translate="no">pattern</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">replacement</span><span class="op notranslate" translate="no">=&gt;</span><span class="var notranslate" translate="no">flags</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># "Sr."을 "Senior"로 바꾸세요 (대소문자 구분, 여러 줄로 입력)</font></font></span>
+<span class="kw notranslate" translate="no">RegEx</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">\bSr\.</span><span class="op notranslate" translate="no">=&gt;</span><span class="str notranslate" translate="no">Senior</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">gm</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># 생략 시 기본값은 "ig" 플래그(대소문자 구분 안 함, 전역)입니다.</font></font></span></pre>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">삭제(복원 없이 삭제)</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">키워드는 일치하는 텍스트를 제거합니다. 이 작업은 다른 모든 치환 작업 </font><em><font dir="auto" style="vertical-align: inherit;">후에</font></em></font><code translate="no" class="notranslate">erase</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 수행되며 </font><font dir="auto" style="vertical-align: inherit;">, 단일 요소에만 국한되지 않습니다. 삭제된 각 문자는 공백을 남긴다는 점에 유의하십시오.</font></font><em><font dir="auto" style="vertical-align: inherit;"></font></em><font dir="auto" style="vertical-align: inherit;"></font></p>
+  <pre><span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># URL 제거</font></font></span>
+<span class="kw notranslate" translate="no">erase</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">http(?:s)?:\/\/[^\s]*[^ .]</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">igm</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># 레딧 투표/활동 링크 제거</font></font></span>
+<span class="kw notranslate" translate="no">erase</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(.?reply)?</span><span class="op notranslate" translate="no">=&gt;</span><span translate="no" class="notranslate">gmi</span></pre>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">필터링 요소</font></font></h2>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">이 옵션을 사용하면 </font></font><code class="hl-blue notranslate" translate="no">#filter:</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">특정 속성과 값이 일치하는 페이지 요소 전체를 건너뛸 수 있습니다. 페이지 코드를 검사하여 이러한 값을 찾으세요.</font></font></p>
+  <pre><span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># "class" 속성이 "nav-buttons"인 요소는 건너뜁니다.</font></font></span>
+<span class="hl-blue notranslate" translate="no">#filter:</span><span translate="no" class="notranslate">class=nav-buttons</span><font></font>
+<font></font>
+<span class="cm"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"># aria-role에 따라 요소를 건너뜁니다</font></font></span>
+<span class="hl-blue notranslate" translate="no">#filter:</span><span translate="no" class="notranslate">role=banner</span></pre>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">도메인별 설정</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">설정 블록을 디렉티브로 감싸세요.</font></font><span style="color: purple" class="notranslate" translate="no">#domain:</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">관련 페이지에만 적용하려면 다음을 사용하십시오.</font></font><span style="color: purple" class="notranslate" translate="no">#domain:all</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">전역 설정으로 돌아가려면 다음 단계를 따르세요. 설정이 도메인 이름과 정확히 일치할 필요는 없으며, 부분적으로만 일치해도 충분합니다.</font></font></p>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">누르다</font></font><span translate="no" class="notranslate">ctrl+space</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">대체 텍스트 필드에 입력하면 사용 가능한 모든 명령 목록이 표시됩니다.</font></font></p>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    각 도메인마다 다른 음성을 설정하세요(전체 이름은 필수가 아닙니다).</font></font><br>
+    <span style="color: blue" translate="no" class="notranslate">#voice:</span> <span translate="no" class="notranslate">Name</span><br>
+    <br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    다음 및 이전 단락에 대한 키보드 단축키를 설정하세요. </font></font><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    이 예시에서는 이해를 돕기 위해 Shift 키를 함께 누르도록 했지만, 필수 사항은 아닙니다.</font></font><br>
+    <span style="color: blue" translate="no" class="notranslate">#lastParagraphShortcutKey:</span><span style="color: rgb(14, 2, 2)" translate="no" class="notranslate"> ctrl + shift + &lt;</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#nextParagraphShortcutKey:</span><span style="color: rgb(0, 0, 0)" translate="no" class="notranslate"> ctrl + shirt + &gt;</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#playPauseShortcutKey:</span><span style="color: rgb(0, 0, 0)" translate="no" class="notranslate"> ctrl + Space </span><br><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+
+    프로그램이 여러 댓글을 읽을 때 사용할 음성 목록을 설정하세요.</font></font><br>
+    <span style="color: blue" translate="no" class="notranslate">#listOfvoices:</span> <span translate="no" class="notranslate">Voice1, Voice2</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#listOfLocales:</span> <span translate="no" class="notranslate">Country1, Country2</span><br><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    ------------------------------- </font></font><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+    다음 예시는 레딧 댓글을 다양한 목소리로 읽어줍니다.</font></font><br>
+    
+    </p><div class="example-block">
+    <span style="color: purple" translate="no" class="notranslate">#domain:www.reddit.com</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#attributeName:</span><span translate="no" class="notranslate">aria-label</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#attributeValue:</span><span translate="no" class="notranslate">profile</span><br>
+    <br>
+    <span style="color: blue" translate="no" class="notranslate">#removeNicknames:</span><span translate="no" class="notranslate">no</span><br>
+    <span style="color: blue" translate="no" class="notranslate">#dynamicContent:</span><span translate="no" class="notranslate">no</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">.+Report Save Follow</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">(?&lt;=ApplyVoiceChange:.+)(?&lt;=\.\.\.).+</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br>
+    <br>
+    <span style="color: purple" translate="no" class="notranslate">#domain:all</span><br>
+    </div>
+    <div class="example-block">
+    <span style="color: rgb(173, 168, 168)"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">// 클래식 레딧을 위해,</font></font><span translate="no" class="notranslate">ApplyVoiceChange:o</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">닉네임을 삭제합니다.</font></font><span translate="no" class="notranslate">ApplyVoiceChange:x</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">그를 떠나다</font></font></span><br>
+    <span style="color: purple" translate="no" class="notranslate">#domain:old.reddit.com</span><br>
+    <span translate="no" class="notranslate">[–]</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">ApplyVoiceChange:o</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">\d{1,3} Reply Give Award Share</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">(?&lt;=ApplyVoiceChange:. [_\[A-Za-z\0-9\-].+) .+</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">g</span><br>
+    <span style="color: green" translate="no" class="notranslate">erase</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">permalink(.?)embed(.?)save(.?)(parent)? ?(report)?(give award)?(.?reply)?</span><span style="color: orange" translate="no" class="notranslate">=&gt;</span><span translate="no" class="notranslate">gmi</span><br>
+    <br>
+    <span style="color: purple" translate="no" class="notranslate">#domain:all</span><br>
+    </div>
+  <p></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">모든 도메인 명령</font></font></h2>
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">팀</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">설명</font></font></th></tr>
+    <tr><td><code translate="no" class="notranslate">#voice:</code> <span translate="no" class="notranslate">Name</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">이 도메인의 음성을 재정의합니다(부분 이름 일치로도 충분합니다).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#listOfVoices:</code> <span translate="no" class="notranslate">V1, V2</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">투표 목록을 전환하는 기능 (예: 댓글 작성자가 여러 명인 페이지의 경우).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#listOfLocales:</code> <span translate="no" class="notranslate">L1, L2</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">위 음성 목록에 해당하는 지역 정보입니다.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#attributeName:</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><code translate="no" class="notranslate">#attributeValue:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">특정 HTML 속성과 값을 사용하여 댓글 블록을 식별합니다.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#removeNicknames:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">각 댓글 블록을 읽기 전에 사용자 이름을 삭제하세요.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#dynamicContent:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">동적으로 삽입된 콘텐츠 감지 기능을 활성화/비활성화합니다.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#detectPageChanges:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">limited</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">읽는 동안 페이지 업데이트를 실시간으로 추적하는 것은 텍스트를 단어 단위로 표시하는 챗봇에 유용합니다.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#lastParagraphShortcutKey:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">이전 단락으로 이동하는 단축키입니다.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#nextParagraphShortcutKey:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">다음 단락으로 이동하는 단축키입니다.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#playPauseShortcutKey:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">도메인별 재생/일시정지 키 조합(예: </font></font><code translate="no" class="notranslate">ctrl + Space</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#readAriaHidden:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">로 표시된 항목을 포함하거나 건너뛸 수 있습니다 </font></font><code translate="no" class="notranslate">aria-hidden</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#readWholeParagraphs:</code> <span translate="no" class="notranslate">yes</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/</font></font><span translate="no" class="notranslate">no</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">문장을 읽는 대신 단락 전체를 읽으세요.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#filter:</code></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">일치하는 요소를 건너뜁니다 </font></font><code translate="no" class="notranslate">attribute=value</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#outputWhatIsBeingRead:</code> <span translate="no" class="notranslate">yes</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">음성 내용을 콘솔에 출력합니다(디버깅에 유용).</font></font></td></tr>
+    <tr><td><code translate="no" class="notranslate">#outputOriginalText:</code> <span translate="no" class="notranslate">yes</span></td><td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">원본 텍스트도 함께 출력합니다.</font></font></td></tr>
+  </tbody></table>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">OCR 오버레이</font></font></h1>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">OCR 오버레이 기능을 사용하면 화면 어디에든 선택 상자를 그려서 그 안에 보이는 텍스트를 소리 내어 읽어줄 수 있습니다. 이 기능은 전자책, 스캔한 PDF 파일, 만화책 패널 등 일반적인 방법으로는 선택할 수 없는 콘텐츠에 사용할 수 있습니다.</font></font></p>
+
+  <p><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">열려면</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 확장 프로그램 팝업 창에서 </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">OCR 버튼을</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 클릭 하거나 (드래그하여 읽기 기능이 활성화된 경우) 페이지 오른쪽 하단에 있는 파란색 사각형을 마우스 오른쪽 버튼으로 클릭하세요.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">툴바</font></font></h2>
+
+  <!-- live toolbar replica -->
+  <div class="toolbar-demo">
+    <div class="tb-btn-play">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"></polygon></svg>
+    </div>
+    <div class="tb-auto">
+      <div class="tb-toggle"></div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(99,140,255,0.45)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,17 18,12 13,7"></polyline><polyline points="6,17 11,12 6,7"></polyline></svg>
+      <span style="font-size:9px;letter-spacing:.08em;font-weight:700;color:rgba(99,140,255,0.45);font-family:monospace;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동</font></font></span>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+    </div>
+    <div class="tb-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 3H8"></path><path d="M12 3v4"></path></svg>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="tb-lang"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">영어</font></font></div>
+    <div class="tb-divider"></div>
+    <div class="tb-btn-close">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </div>
+  </div>
+
+  <ul class="legend-list">
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-play" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"></polygon></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">재생/일시 정지:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        선택한 영역을 캡처하여 읽기 시작합니다. 다시 클릭하면 읽기가 일시 정지되거나 재개됩니다(음성 서버 설정에 따라 다름).
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon" style="font-size:10px;font-weight:700;color:rgba(99,140,255,0.6);font-family:monospace;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동</font></font></div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동 넘기기: 이</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        기능을 활성화하면 읽기가 완료된 후 오버레이가 자동으로 다음 페이지로 넘어갑니다. 아래의 </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동 넘기기 기능을</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 참조하십시오 .
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">스크린샷은</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        현재 프레임 내용의 새로운 스냅샷을 찍어 활성 읽기 세션을 대체합니다.
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 3H8"></path><path d="M12 3v4"></path></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">추가:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        프레임을 선택하고 </font><font dir="auto" style="vertical-align: inherit;">인식된 텍스트를 이미 읽은 내용에
+       </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">추가합니다 . 여러 열로 구성된 레이아웃이나 인접한 패널을 연결할 때 유용합니다.</font></font></em><font dir="auto" style="vertical-align: inherit;"></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-lang" style="font-size:9px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">영어</font></font></div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">언어:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        OCR 인식 언어를 설정합니다. 이 설정은 다음 캡처 시 적용됩니다. 선택 사항은 자동으로 저장됩니다.
+      </font></font></div>
+    </li>
+    <li>
+      <div class="legend-icon">
+        <div class="tb-btn-close" style="width:24px;height:24px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </div>
+      </div>
+      <div>
+        <span class="legend-label"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">닫기/초기화:</font></font></span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+        선택된 항목이 없으면 오버레이를 닫습니다. 선택된 항목이 있으면 </font></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">재설정</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 과 동일하게 작동하여 선택 항목과 읽기 상태를 지우고 오버레이는 열린 상태로 유지합니다. 재설정 모드에서는 아이콘이 재설정 화살표로 바뀌어 </font><font dir="auto" style="vertical-align: inherit;">한눈에 알아볼 수 있습니다.
+      </font></font><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c47000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-4.5"></path></svg><font dir="auto" style="vertical-align: inherit;"></font></div>
+    </li>
+  </ul>
+
+  <p style="font-size:12.5px; color:#666; margin-top:4px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">툴바는 몇 초간 활동이 없으면 사라집니다. 오버레이 위로 마우스를 가져가면 다시 나타납니다.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">프레임 크기 조정 및 위치 조정</font></font></h2>
+
+  <div class="resize-diagram">
+    <div class="drag-bar"></div>
+    <div class="resize-handle tl"></div>
+    <div class="resize-handle br"></div>
+    <span class="resize-label" style="left:14px;top:8px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">↖ 드래그하여 크기 </font></font></span>
+    <span class="resize-label" style="right:14px;bottom:8px;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">조절 ↘ </font></font></span>
+    <span class="resize-label" style="top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">▲ 막대를 드래그하여 이동</font></font></span>
+  </div>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">프레임에는 크기 조절 핸들이 두 개 있습니다. 하나는 </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">왼쪽 위 모서리에 있고 다른 하나는 </font></font></strong><font dir="auto" style="vertical-align: inherit;"></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">오른쪽 아래 모서리</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 에 있습니다 </font><font dir="auto" style="vertical-align: inherit;">. 어느 핸들을 드래그하든 해당 모서리의 프레임 크기가 조절되고 반대쪽 모서리는 고정됩니다.</font></font></p>
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">프레임의 크기를 변경하지 않고 이동하려면 </font><font dir="auto" style="vertical-align: inherit;">오버레이 </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">상단 중앙에 있는 좁은 막대를 드래그하거나 </font></font></strong><font dir="auto" style="vertical-align: inherit;"></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">마우스 오른쪽 버튼을 클릭하고</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 프레임 내부의 아무 곳이나 드래그하세요.</font></font></p>
+  <p><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">드래그하지 않고 마우스 오른쪽 버튼을 클릭하면</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 세로 구분선이 가운데로 이동합니다. 이는 두 열 레이아웃에 유용합니다. 아마존 전자책 리더에서는 이 설정이 세션 간에 저장됩니다.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">캡처하는 동안 탭이 보여야 합니다.</font></font></h2>
+
+  <div class="callout callout-amber">
+    <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">중요:</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+    스크린샷은 현재 활성화된 브라우저 탭에서 캡처됩니다. 브라우저는 백그라운드 탭의 렌더링을 일시 중지하므로, </font></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">캡처를 시작할 때 탭이 활성화되어 있고 화면에 표시되어 있어야 합니다</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> . 스크린샷 캡처가 완료되기 전에 다른 탭으로 전환하면 빈 이미지 또는 오래된 이미지가 캡처될 수 있습니다. 오디오 재생이 시작되면 탭에 포커스가 있는지 여부와 관계없이 계속 재생됩니다.
+  </font></font></div>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">이는 재생, 스크린샷, 추가 기능 및 자동 전환에 의해 트리거되는 모든 자동 캡처에 적용됩니다.</font></font></p>
+
+  <h2><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동 진행</font></font></h2>
+
+  <p><font dir="auto" style="vertical-align: inherit;"></font><strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">AUTO가</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 켜져 있으면 </font><font dir="auto" style="vertical-align: inherit;">오버레이는 오른쪽 화살표 키 누름을 전송합니다.</font></font><span class="key notranslate" translate="no">→</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">읽기가 완료되면 다음 페이지로 이동한 후, 새 페이지가 렌더링될 때까지 잠시 기다렸다가 다시 페이지를 넘깁니다. 이는 대부분의 전자책 리더 및 만화책 뷰어의 페이지 넘기기 동작과 일치합니다.</font></font></p>
+
+  <div class="callout callout-red">
+    <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">자동 탐색 기능은</font></font></strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+    사용자가 화살표 키를 사용하여 탐색에 반응해야 한다는 제약이 있습니다. 사용자가 다른 키를 누르거나 마우스 클릭으로 페이지를 이동하는 경우, 이 기능이 제대로 작동하지 않습니다.
+  </font></font></div>
+
+
+  <!-- ══════════════════════════════════════════════════
+
+  ═══════════════════════════════════════════════════ -->
+  <h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">맞춤형 음성 서버와의 통합</font></font></h1>
+
+  <div class="callout callout-blue">
+    <strong><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">팁: 새로 추가된 </font></font></strong><font dir="auto" style="vertical-align: inherit;"></font><em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">'음성 추가 → 원격 TTS'</font></font></em><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> 
+    대화 상자 </font><font dir="auto" style="vertical-align: inherit;">에서 대부분의 설정을 사용자 친화적인 인터페이스로 제공합니다. 아래 필드는 기존의 ' </font></font><code translate="no" class="notranslate">#serverAddress</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">/ ' 명령어를 대체합니다 </font></font><code translate="no" class="notranslate">#params</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">(두 가지 모두 사용하는 경우).
+  </font></font></div>
+
+  <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">ReadX는 OpenAI 스타일 TTS 엔드포인트를 구현하는 모든 서버와 호환됩니다. 지원되는 응답 형식에는 WAV, MP3 및 Base64로 인코딩된 MP3가 포함된 JSON이 있습니다. 클릭하세요.</font></font><span class="key notranslate" translate="no">Ctrl</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">+</font></font><span class="key notranslate" translate="no">Space</span><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">텍스트 상자에 입력하면 이러한 명령어 중 하나를 자동 완성할 수 있습니다.</font></font></p>
+
+  <table>
+    <tbody><tr><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">지령</font></font></th><th><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">설명 및 예시</font></font></th></tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#serverAddress:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+        TTS 엔드포인트의 전체 URL입니다. URL 끝에 </font></font><code translate="no" class="notranslate">text=</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">(또는 매개변수 이름 뒤에 </font></font><code translate="no" class="notranslate">=</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">)를 붙이면 ReadX가 인코딩된 텍스트를 자동으로 삽입합니다. JSON 본문을 사용하는 경우 텍스트는 를 통해 삽입됩니다 </font></font><code translate="no" class="notranslate">{TEXT}</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font><br>
+        <pre translate="no" class="notranslate">https://example.com/voice?text=</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#params:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+        추가 요청 매개변수(로 시작 </font></font><code translate="no" class="notranslate">&amp;</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">) 또는 한 줄짜리 JSON 본문(로 시작 </font></font><code translate="no" class="notranslate">{</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">). JSON 모드에서는 를 </font></font><code translate="no" class="notranslate">{TEXT}</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">텍스트의 자리 표시자로 사용합니다.</font></font><br>
+        <pre translate="no" class="notranslate">&amp;speaker_id=1&amp;language=en</pre>
+        <pre translate="no" class="notranslate">{"speaker_id":1,"language":"en","text":"{TEXT}"}</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#authKey:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+        Authorization 헤더의 값은 .으로 시작합니다 </font></font><code translate="no" class="notranslate">Bearer</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">.</font></font><br>
+        <pre translate="no" class="notranslate">Bearer YOUR_API_KEY</pre>
+      </td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#readWholeParagraphs:</code></td>
+      <td><font dir="auto" style="vertical-align: inherit;"></font><code translate="no" class="notranslate">yes</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">문장 단위로 전송하는 대신 단락 전체를 한 번에 전송하도록 </font><font dir="auto" style="vertical-align: inherit;">값을 설정하세요 .</font></font></td>
+    </tr>
+    <tr>
+      <td><code class="hl-orange notranslate" translate="no">#playInPopup:</code></td>
+      <td>
+        <code translate="no" class="notranslate">yes</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">팝업 대화 상자에서 소리를 재생합니다(엄격한 보안 정책이 적용되는 페이지에서는 이 설정과 관계없이 필수로 사용됩니다). </font></font><code translate="no" class="notranslate">no</code><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">대신 별도의 탭을 엽니다. 이 탭은 소리를 재생하기 위해 한 번 포커스를 받아야 하지만, 브라우저에 의해 최대 절전 모드로 전환될 수 있습니다.
+      </font></font></td>
+    </tr>
+  </tbody></table>
+  
+  </div>

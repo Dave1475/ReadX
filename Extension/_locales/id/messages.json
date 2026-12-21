@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "Suara Saat Ini"
+  },
+  "speed": {
+    "message": "Kecepatan"
+  },
+  "add_voice_tooltip": {
+    "message": "Tambah suara ke daftar"
+  },
+  "edit_voice_tooltip": {
+    "message": "Edit suara yang dipilih"
+  },
+  "remove_voice_tooltip": {
+    "message": "Hapus suara yang dipilih"
+  },
+  "drag_to_read": {
+    "message": "Seret untuk membaca"
+  },
+  "rescan_page_on_read": {
+    "message": "Pindai ulang halaman saat membaca"
+  },
+  "highlight_current_word": {
+    "message": "Sorot kata saat ini"
+  },
+  "keyboard_play_pause": {
+    "message": "Pintasan putar/jeda"
+  },
+  "click_to_read": {
+    "message": "Klik untuk membaca"
+  },
+  "single_click": {
+    "message": "Klik sekali"
+  },
+  "double_click": {
+    "message": "Klik dua kali"
+  },
+  "hold_shift": {
+    "message": "Tahan Shift"
+  },
+  "speed_label": {
+    "message": "Kecepatan:"
+  },
+  "voices_label": {
+    "message": "Suara:"
+  },
+  "drag_to_read_label": {
+    "message": "Seret untuk membaca"
+  },
+  "rescan_page_on_read_label": {
+    "message": "Pindai ulang halaman saat membaca"
+  },
+  "highlight_current_word_label": {
+    "message": "Sorot kata saat ini"
+  },
+  "auto_scroll": {
+    "message": "Gulir otomatis"
+  },
+  "voice_name_label": {
+    "message": "Nama Suara:"
+  },
+  "voice_name_placeholder": {
+    "message": "Masukkan nama suara"
+  },
+  "server_label": {
+    "message": "Server:"
+  },
+  "server_placeholder": {
+    "message": "https://server-anda.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "Parameter:"
+  },
+  "parameters_placeholder": {
+    "message": "mis., &voice=nova atau string JSON"
+  },
+  "auth_key_label": {
+    "message": "Kunci Otorisasi:"
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "Baca:"
+  },
+  "read_sentences_option": {
+    "message": "Kalimat per Kalimat"
+  },
+  "read_paragraphs_option": {
+    "message": "Paragraf Penuh"
+  },
+  "addvoicecaption": {
+    "message": "Tambah Suara"
+  },
+  "onnx_path_label": {
+    "message": "Jalur File ONNX:"
+  },
+  "onnx_path_placeholder": {
+    "message": "Masukkan jalur ONNX"
+  },
+  "json_path_label": {
+    "message": "Jalur File JSON:"
+  },
+  "json_path_placeholder": {
+    "message": "Masukkan jalur JSON"
+  },
+  "chunk_size_label": {
+    "message": "Ukuran Potongan:"
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "Bahasa/varian:"
+  },
+  "language_variant_placeholder": {
+    "message": "id-id"
+  },
+  "piper_tab_btn": {
+    "message": "Suara Piper"
+  },
+  "remote_tts_tab_btn": {
+    "message": "Server TTS"
+  },
+  "replace_placeholder": {
+    "message": "Ganti kata yang diucapkan.\n\nContoh:\nJan.=>Januari\nProf.=>Profesor\n\nAtau dengan RegEx\nRegEx=>\\bJan\\.=>Januari=>gu\nRegEx=>\\bProf\\.=>Profesor=>gu"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "cancel": {
+    "message": "Batal"
+  },
+  "select_the": {
+    "message": "Pilih "
+  },
+  "select": {
+    "message": "Pilih"
+  },
+  "page_element": {
+    "message": "[Elemen Halaman]"
+  },
+  "next_page": {
+    "message": "[Halaman Berikutnya]"
+  },
+  "for_spacebar_to_play": {
+    "message": " agar Spasi memutar secara default:"
+  },
+  "for_auto_play_to_press": {
+    "message": " agar Putar Otomatis menekan, setelah meninggalkan "
+  },
+  "colon": {
+    "message": ":"
+  },
+  "add": {
+    "message": "Tambahkan "
+  },
+  "web_pages": {
+    "message": "[Halaman Web]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": " yang tidak memuat ekstensi ini:"
+  },
+  "yes": {
+    "message": "Ya"
+  },
+  "no": {
+    "message": "Tidak"
+  },
+  "download_voice": {
+    "message": "Unduh Suara"
+  },
+  "download_selected_voice": {
+    "message": "Apakah Anda ingin mengunduh suara yang dipilih?"
+  },
+  "delete_voice": {
+    "message": "Hapus suara"
+  },
+  "confirm_delete_voice": {
+    "message": "Apakah Anda yakin ingin menghapus "
+  },
+  "add_blacklist": {
+    "message": "Tambah ke daftar hitam"
+  },
+  "main": {
+    "message": "Utama"
+  },
+  "auto": {
+    "message": "Otomatis"
+  },
+  "blacklist": {
+    "message": "Daftar hitam"
+  },
+  "extra": {
+    "message": "Ekstra"
+  },
+  "player": {
+    "message": "Pemutar"
+  },
+  "description": {
+    "message": "Ekstensi Teks ke Suara"
+  }
+}

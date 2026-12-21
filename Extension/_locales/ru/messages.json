@@ -1,0 +1,203 @@
+{
+  "current_voice": {
+    "message": "Текущий голос"
+  },
+  "speed": {
+    "message": "Скорость"
+  },
+  "add_voice_tooltip": {
+    "message": "Добавить голос в список"
+  },
+  "edit_voice_tooltip": {
+    "message": "Изменить выбранный голос"
+  },
+  "remove_voice_tooltip": {
+    "message": "Удалить выбранный голос"
+  },
+  "drag_to_read": {
+    "message": "Перетащить для чтения"
+  },
+  "rescan_page_on_read": {
+    "message": "Пересканировать страницу при чтении"
+  },
+  "highlight_current_word": {
+    "message": "Подсветить по слову"
+  },
+  "keyboard_play_pause": {
+    "message": "Горячая клавиша воспроизведения/паузы"
+  },
+  "click_to_read": {
+    "message": "Клик для чтения"
+  },
+  "single_click": {
+    "message": "Одиночный клик"
+  },
+  "double_click": {
+    "message": "Двойной клик"
+  },
+  "hold_shift": {
+    "message": "Удерживать Shift"
+  },
+  "speed_label": {
+    "message": "Скорость:"
+  },
+  "voices_label": {
+    "message": "Голоса:"
+  },
+  "drag_to_read_label": {
+    "message": "Перетащить для чтения"
+  },
+  "rescan_page_on_read_label": {
+    "message": "Пересканировать страницу при чтении"
+  },
+  "highlight_current_word_label": {
+    "message": "Выделить текущее слово"
+  },
+  "auto_scroll": {
+    "message": "Автопрокрутка"
+  },
+  "voice_name_label": {
+    "message": "Название голоса:"
+  },
+  "voice_name_placeholder": {
+    "message": "Введите название голоса"
+  },
+  "server_label": {
+    "message": "Сервер:"
+  },
+  "server_placeholder": {
+    "message": "https://ваш-сервер.com/endpoint"
+  },
+  "parameters_label": {
+    "message": "Параметры:"
+  },
+  "parameters_placeholder": {
+    "message": "например, &voice=nova или JSON"
+  },
+  "auth_key_label": {
+    "message": "Ключ авторизации:"
+  },
+  "auth_key_placeholder": {
+    "message": "Bearer ..."
+  },
+  "read_label": {
+    "message": "Читать:"
+  },
+  "read_sentences_option": {
+    "message": "Предложение за предложением"
+  },
+  "read_paragraphs_option": {
+    "message": "Весь абзац"
+  },
+  "addvoicecaption": {
+    "message": "Добавить голос"
+  },
+  "onnx_path_label": {
+    "message": "Путь к файлу ONNX:"
+  },
+  "onnx_path_placeholder": {
+    "message": "Введите путь ONNX"
+  },
+  "json_path_label": {
+    "message": "Путь к файлу JSON:"
+  },
+  "json_path_placeholder": {
+    "message": "Введите путь JSON"
+  },
+  "chunk_size_label": {
+    "message": "Размер фрагмента:"
+  },
+  "chunk_size_placeholder": {
+    "message": "1"
+  },
+  "language_variant_label": {
+    "message": "Язык/вариант:"
+  },
+  "language_variant_placeholder": {
+    "message": "ru-ru"
+  },
+  "piper_tab_btn": {
+    "message": "Голос Piper"
+  },
+  "remote_tts_tab_btn": {
+    "message": "TTS Сервер"
+  },
+  "replace_placeholder": {
+    "message": "Замена произносимых слов.\n\nПример:\nянв.=>январь\nт.е.=>то есть\n\nИли с RegEx\nRegEx=>\\bянв\\.=>январь=>gu\nRegEx=>\\bт\\.е\\.=>то есть=>gu"
+  },
+  "ok": {
+    "message": "ОК"
+  },
+  "cancel": {
+    "message": "Отмена"
+  },
+  "select_the": {
+    "message": "Выберите "
+  },
+  "select": {
+    "message": "Выбрать"
+  },
+  "page_element": {
+    "message": "[Элемент страницы]"
+  },
+  "next_page": {
+    "message": "[Следующая страница]"
+  },
+  "for_spacebar_to_play": {
+    "message": " чтобы пробел начал играть с этого места:"
+  },
+  "for_auto_play_to_press": {
+    "message": " чтобы автозапуск нажал после выхода с :"
+  },
+  "colon": {
+    "message": ":"
+  },
+  "add": {
+    "message": "Добавьте "
+  },
+  "web_pages": {
+    "message": "[Веб-страницы]"
+  },
+  "on_which_extension_not_loaded": {
+    "message": " на которых это расширение не загружено:"
+  },
+  "yes": {
+    "message": "Да"
+  },
+  "no": {
+    "message": "Нет"
+  },
+  "download_voice": {
+    "message": "Скачать голос"
+  },
+  "download_selected_voice": {
+    "message": "Хотите скачать выбранный голос?"
+  },
+  "delete_voice": {
+    "message": "Удалить голос"
+  },
+  "confirm_delete_voice": {
+    "message": "Вы уверены, что хотите удалить "
+  },
+  "add_blacklist": {
+    "message": "Добавить в чёрный список"
+  },
+  "main": {
+    "message": "Главное"
+  },
+  "auto": {
+    "message": "Авто"
+  },
+  "blacklist": {
+    "message": "Чёрный список"
+  },
+  "extra": {
+    "message": "Доп"
+  },
+  "player": {
+    "message": "Плеер"
+  },
+  "description": {
+    "message": "Расширение текст-в-речь"
+  }
+}
