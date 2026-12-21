@@ -103,4 +103,4 @@ The content script's source code lives in `src/`. Make your changes there rather
 
 ## Third-party licenses
 
-See [LICENSE-espeak.txt](LICENSE-espeak.txt), [LICENSE-kokoro.txt](LICENSE-kokoro.txt) and [LICENSE-piper.md](LICENSE-piper.md).
+See [LICENSE-espeak.txt](Extension/LICENSE-espeak.txt), [LICENSE-kokoro.txt](Extension/LICENSE-kokoro.txt) and [LICENSE-piper.md](Extension/LICENSE-piper.md).
