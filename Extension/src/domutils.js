@@ -12,7 +12,7 @@ export function isItHidden(x, deepscan = true) {
     }
 
     // Only compute styles if we haven't already bailed out
-    if( deepScan ){
+    if( deepscan ){
       const style = window.getComputedStyle(x);
       return style.display === "none" || style.visibility === "hidden";
     }

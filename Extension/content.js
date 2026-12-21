@@ -4075,7 +4075,7 @@
       if (G.readAriaHidden === false && x.getAttribute("aria-hidden") === "true") {
         return true;
       }
-      if (deepScan) {
+      if (deepscan) {
         const style = window.getComputedStyle(x);
         return style.display === "none" || style.visibility === "hidden";
       }
