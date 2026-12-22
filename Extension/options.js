@@ -582,7 +582,6 @@ function loadItems(items) {
   document.getElementById("dragsize").value = items.dragsizeValue;
 
   document.getElementById("replace").placeholder = "Replace spoken words.\n\nExample:\nthat're=>that are\nJan.=>January\n\nOr with RegEx\nRegEx=>that[\\u2018\\u2019']re=>that are\nRegEx=>\\bJan\\.\=>January";
-  //document.getElementById("replace").value = items.replaceStr;
 
   CodeMirror.defineInitHook(function (cm) {
     //cm.on("cursorActivity", function(){ processChange(); } );
