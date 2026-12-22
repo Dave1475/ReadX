@@ -8,6 +8,8 @@ import {
   selectVoice
 } from './voices.js'
 
+import { voices } from './contentstate.js';
+
 
 function checkDomain(eachLine, checkIt) {
   let website = G._currentURL;

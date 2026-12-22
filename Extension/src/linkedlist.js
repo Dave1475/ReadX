@@ -114,7 +114,7 @@ export class LinkedList {
       lastExtra = current.next.extra;
     }
 
-    for (var i = 0; i < myLength; i++) {
+    for (i = 0; i < myLength; i++) {
       if (i + 1 == myLength) {
         //lastIndex = current.next.realIndex;
         if (current.next.lastIndex != null) {
@@ -130,7 +130,7 @@ export class LinkedList {
     }
 
     var myStringArray = Array.from(newString);
-    for (var i = 0; i < myStringArray.length; i++) {
+    for (i = 0; i < myStringArray.length; i++) {
       const node = new LinkNode(myStringArray[i], firstIndex);
       if (myStringArray.length == 1) {
         node.realIndex = firstIndex;
@@ -241,7 +241,7 @@ export function processKeyValuesForReplace(key, data, linkedList, OriginalStr) {
           }
       }
 
-      let newstr = "";
+      let newstr;
       let success;
       if (mykey === "\\s+" || mykey === "\\s{2,}") {
           const word_regexp = /\n/;

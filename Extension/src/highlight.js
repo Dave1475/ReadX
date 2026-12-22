@@ -113,9 +113,9 @@ export function updateDocBasedOnIndex( myIndx, itterator = 0 ){
   }
 
   for( var i = 0; i < G.docInecies.length; i++){
-    lookingfor = docNodeIndex + itterator 
+    let lookingfor = docNodeIndex + itterator 
     if(G.docInecies[i].id == lookingfor){
-      //G.lastHilight=lookingfor;
+
       G.lastDoc = st.allSelectedNodes[i].dom;
       return lookingfor;
     }
@@ -426,9 +426,9 @@ export function needsHighlighting() {
 
 export function highlight(scroll = G.autoscroll, offset, lastoffset, beforelastoffset) {
 
-  var offset = offset ?? G.offset;
-  var lastoffset = lastoffset ?? G.lastoffset;
-  var beforelastoffset = beforelastoffset ?? G.beforelastoffset;
+  offset = offset ?? G.offset;
+  lastoffset = lastoffset ?? G.lastoffset;
+  beforelastoffset = beforelastoffset ?? G.beforelastoffset;
   debugOutput( "highlight() ", offset + " : " + lastoffset + " : " + beforelastoffset );
 
 
@@ -500,7 +500,7 @@ export function highlight(scroll = G.autoscroll, offset, lastoffset, beforelasto
     }
 
     var otterrance = G.x.substring(G.beforelastoffset, G.offset);
-    var tmpOffset = 0;
+    tmpOffset = 0;
     if (otterrance.charAt(0) == "\n" || otterrance.charAt(0) == " ") {
       tmpOffset++;
     }
@@ -622,9 +622,9 @@ export function highlight(scroll = G.autoscroll, offset, lastoffset, beforelasto
 
 export function needsHighlightTest( offset, lastoffset, beforelastoffset) {
 
-  var offset = offset ?? G.offset;
-  var lastoffset = lastoffset ?? G.lastoffset;
-  var beforelastoffset = beforelastoffset ?? G.beforelastoffset;
+  offset = offset ?? G.offset;
+  lastoffset = lastoffset ?? G.lastoffset;
+  beforelastoffset = beforelastoffset ?? G.beforelastoffset;
 
   if( G.x == null ){
     return;

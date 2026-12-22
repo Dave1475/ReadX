@@ -1,5 +1,8 @@
 import { G } from './globalvars.js';
 
+import { voices, refreshVoices } from './contentstate.js';
+
+
 import {
  regexEscape, erase
 } from './helpers.js';
@@ -19,7 +22,7 @@ export function shouldApplyVoiceChange(voiceChange, msgStr) {
 
   let f1 = msgStr.indexOf(findMe);
   let f2 = msgStr.indexOf(findMe2);
-  let lpad = 0;
+  let lpad;
   if (f1 >= 0) {
     lpad = f1;
   } else {
@@ -140,7 +143,7 @@ export function updatevoices(){
     return;
   }
 
-  voices = speechSynthesis.getVoices();
+  refreshVoices();
 }
 
 //function names aside this checks whether to read whole paragraphs or not, default is to read paragraphs separated by newline
@@ -168,13 +171,8 @@ export function isItGoogle(){
   
 }
 
-
 var interval = setInterval(function () {
-  /*console.log("voices");*/
-  voices = speechSynthesis.getVoices();
-
-  if (voices.length) clearInterval(interval);
-  else return;
+  if (refreshVoices().length) clearInterval(interval);
 }, 100);
 
 setTimeout(() => clearInterval(interval), 10000);

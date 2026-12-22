@@ -300,7 +300,7 @@ export function speakMessage() {
   if( G.serverAddress && G.serverAddress.trim().length > 0 ){
     G.lastHilight = myRes.i;
   }else{
-    ot = whatIsTheCurrentNode(null, false, {
+    let ot = whatIsTheCurrentNode(null, false, {
       i: myRes.i,
       set: true,
     });
@@ -344,7 +344,7 @@ export function speakMessage() {
   SpeechSynthesisMessage.rate = G.speechRate;
 
   let currentDetectedLang = langDetector(msgStr);
-  values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
+  let values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
   currentDetectedLang = values.voiceChange;
   msgStr = values.msgStr;
 

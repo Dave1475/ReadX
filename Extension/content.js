@@ -1,7 +1,11 @@
 (() => {
   // src/contentstate.js
   var SpeechSynthesisMessage = new SpeechSynthesisUtterance();
-  var voices2 = speechSynthesis.getVoices();
+  var voices = speechSynthesis.getVoices();
+  function refreshVoices() {
+    voices = speechSynthesis.getVoices();
+    return voices;
+  }
   var updating = 0;
   var st = {
     repeatOffender: -1,
@@ -409,7 +413,7 @@
     let findMe2 = "ApplyVoiceChange:o ";
     let f1 = msgStr.indexOf(findMe);
     let f2 = msgStr.indexOf(findMe2);
-    let lpad = 0;
+    let lpad;
     if (f1 >= 0) {
       lpad = f1;
     } else {
@@ -486,14 +490,14 @@
     autoDetected = -1;
     return G.currentVoice;
   }
-  function selectVoice(strMatch, current2) {
+  function selectVoice(strMatch, current) {
     var i;
     for (i = 0; i < voices.length; i++) {
       if (voices[i].name.match(strMatch)) {
         return i;
       }
     }
-    return current2;
+    return current;
   }
   function updatevoices() {
     updatevoices.callCount = (updatevoices.callCount || 0) + 1;
@@ -501,7 +505,7 @@
       speechSynthesis.onvoiceschanged = null;
       return;
     }
-    voices = speechSynthesis.getVoices();
+    refreshVoices();
   }
   function isKokoroTTS() {
     if (!G.readWholeParagraphs) {
@@ -521,9 +525,7 @@
     return false;
   }
   var interval = setInterval(function() {
-    voices = speechSynthesis.getVoices();
-    if (voices.length) clearInterval(interval);
-    else return;
+    if (refreshVoices().length) clearInterval(interval);
   }, 100);
   setTimeout(() => clearInterval(interval), 1e4);
 
@@ -1753,43 +1755,43 @@
       this.size++;
     }*/
     giveMeTheString() {
-      var current2 = this;
+      var current = this;
       var str = "";
-      while (current2.next != null) {
-        str += current2.next.data;
-        current2 = current2.next;
+      while (current.next != null) {
+        str += current.next.data;
+        current = current.next;
       }
       return str;
     }
     giveMeTheStringAndIndex() {
-      var current2 = this;
+      var current = this;
       var str = "";
-      while (current2.next != null) {
-        str += "|" + current2.next.realIndex + "|";
-        str += current2.next.data;
-        current2 = current2.next;
+      while (current.next != null) {
+        str += "|" + current.next.realIndex + "|";
+        str += current.next.data;
+        current = current.next;
       }
       return str;
     }
     removeAndReplaceFromIndex(myStart, myLength, newString) {
-      var current2 = this;
+      var current = this;
       if (this.size < myStart + myLength) {
         return false;
       }
       var i = 0;
       if (this.resumeFrom && myStart > this.resumeFrom) {
         i = this.resumeFrom;
-        current2 = this.resumeNode;
+        current = this.resumeNode;
       }
-      for (; current2.next != null && i < myStart; i++) {
-        current2 = current2.next;
+      for (; current.next != null && i < myStart; i++) {
+        current = current.next;
       }
       this.resumeFrom = i;
-      this.resumeNode = current2;
-      if (current2.next != null) {
-        var firstIndex = current2.next.realIndex;
-        var extra = current2.next.extra;
-        var lastExtra = current2.next.extra;
+      this.resumeNode = current;
+      if (current.next != null) {
+        var firstIndex = current.next.realIndex;
+        var extra = current.next.extra;
+        var lastExtra = current.next.extra;
       } else {
         firstIndex = myLength * -1;
         extra = { nodeIndex: -1 };
@@ -1797,27 +1799,27 @@
       }
       var lastIndex = 0;
       if (myLength == 0) {
-        if (current2.next.lastIndex != null) {
-          lastIndex = current2.next.lastIndex;
+        if (current.next.lastIndex != null) {
+          lastIndex = current.next.lastIndex;
         } else {
-          lastIndex = current2.next.realIndex;
+          lastIndex = current.next.realIndex;
         }
-        lastExtra = current2.next.extra;
+        lastExtra = current.next.extra;
       }
-      for (var i = 0; i < myLength; i++) {
+      for (i = 0; i < myLength; i++) {
         if (i + 1 == myLength) {
-          if (current2.next.lastIndex != null) {
-            lastIndex = current2.next.lastIndex;
+          if (current.next.lastIndex != null) {
+            lastIndex = current.next.lastIndex;
           } else {
-            lastIndex = current2.next.realIndex;
+            lastIndex = current.next.realIndex;
           }
-          lastExtra = current2.next.extra;
+          lastExtra = current.next.extra;
         }
-        current2.next = current2.next.next;
+        current.next = current.next.next;
         this.size--;
       }
       var myStringArray = Array.from(newString);
-      for (var i = 0; i < myStringArray.length; i++) {
+      for (i = 0; i < myStringArray.length; i++) {
         const node = new LinkNode(myStringArray[i], firstIndex);
         if (myStringArray.length == 1) {
           node.realIndex = firstIndex;
@@ -1835,9 +1837,9 @@
           node.extra = extra;
         }
         node.lastIndex = lastIndex;
-        node.next = current2.next;
-        current2.next = node;
-        current2 = current2.next;
+        node.next = current.next;
+        current.next = node;
+        current = current.next;
         this.size++;
       }
       return true;
@@ -1909,7 +1911,7 @@
           }
         }
       }
-      let newstr = "";
+      let newstr;
       let success;
       if (mykey === "\\s+" || mykey === "\\s{2,}") {
         const word_regexp = /\n/;
@@ -2224,12 +2226,12 @@
     "CAPTION"
   ]);
   function findNearestBlockContainer(element) {
-    let current2 = element;
-    while (current2 && current2.parentElement) {
-      if (BLOCK_CONTAINERS.has(current2.parentElement.tagName)) {
-        return current2.parentElement;
+    let current = element;
+    while (current && current.parentElement) {
+      if (BLOCK_CONTAINERS.has(current.parentElement.tagName)) {
+        return current.parentElement;
       }
-      current2 = current2.parentElement;
+      current = current.parentElement;
     }
     return null;
   }
@@ -2665,24 +2667,24 @@
   }
   function recreateArray(start, end, myArray, myRes) {
     let startLoc = start;
-    var current2 = G._globalLinkedListChildren[myRes.i];
-    if (current2 == null || current2 == void 0) {
+    var current = G._globalLinkedListChildren[myRes.i];
+    if (current == null || current == void 0) {
       console.log(G._globalLinkedListChildren);
       console.log(myRes.i);
       return;
     }
     for (let i = 0; i < startLoc; i++) {
-      if (!current2 || !current2.next) {
+      if (!current || !current.next) {
         break;
       }
-      current2 = current2.next;
+      current = current.next;
     }
-    if (current2 != null && current2.data == "\n") {
-      current2 = current2.next;
+    if (current != null && current.data == "\n") {
+      current = current.next;
     }
-    while (current2 != null && start < end) {
-      myArray.push(current2);
-      current2 = current2.next;
+    while (current != null && start < end) {
+      myArray.push(current);
+      current = current.next;
       start++;
     }
   }
@@ -2971,7 +2973,7 @@
         targetIndex = G._ultra_index;
       }
       if (targetIndex >= 0) {
-        values = traverseTargets(targetIndex);
+        let values = traverseTargets(targetIndex);
         if (values[1] != null) {
           G._ultra_index = values[1];
         }
@@ -3049,7 +3051,7 @@
     return [null, null, null];
   }
   function newlineSpaceOrNothign(el2, commit) {
-    let str = "";
+    let str;
     const regxMatch = /\btext\b|\bbdi\b|\bspan\b|\bfont\b|\bbasefont\b|\bstrong\b|\bem\b|\bsup\b|\bi\b|\bcode\b|\ba\b|\bb\b|\btime\b|\bkbd\b|\bmark\b|\bsamp\b|\bsub\b|\bu\b|\bwbr\b|\bvar\b|\bli\b/gi;
     if (el2.parentNode.tagName.match(regxMatch)) {
       var parent = findNearestBlockContainer(el2) ?? findTopParent(el2, regxMatch);
@@ -3066,19 +3068,19 @@
     return str;
   }
   function checkID(id, value) {
-    if (id && id.length > 0 && id.indexOf(value)) {
+    if (id && id.length > 0 && id.startsWith(value)) {
       return true;
     }
     return false;
   }
   function checkElementAttributes(element) {
-    el = element.parentNode;
-    while (el instanceof HTMLElement && (checkID(el.getAttribute("id"), "ttsh") || checkID(el.getAttribute("id"), "ttshmyHighlight") || checkID(el.getAttribute("id"), "mycustomreadxhspan"))) {
-      el = el.parentNode;
+    let el2 = element.parentNode;
+    while (el2 instanceof HTMLElement && (checkID(el2.getAttribute("id"), "ttsh") || checkID(el2.getAttribute("id"), "mycustomreadxhspan"))) {
+      el2 = el2.parentNode;
     }
-    if (el instanceof HTMLElement) {
-      if (G.attributeValue && G.attributeName && G.attributeValue.trim().length > 0 && el.getAttribute(G.attributeName)) {
-        if (el.getAttribute(G.attributeName).toLowerCase().indexOf(G.attributeValue) >= 0) {
+    if (el2 instanceof HTMLElement) {
+      if (G.attributeValue && G.attributeName && G.attributeValue.trim().length > 0 && el2.getAttribute(G.attributeName)) {
+        if (el2.getAttribute(G.attributeName).toLowerCase().indexOf(G.attributeValue) >= 0) {
           return true;
         }
       }
@@ -3113,9 +3115,9 @@
   }
   function isCurrentItemFollowedByANewLine() {
     if (G._ultra_index > 0) {
-      var values2 = traverseTargets(G._ultra_index, false);
-      if (values2 && values2[2] != null) {
-        return values2[2] == "\n";
+      var values = traverseTargets(G._ultra_index, false);
+      if (values && values[2] != null) {
+        return values[2] == "\n";
       } else {
         return true;
       }
@@ -3124,9 +3126,9 @@
   }
   function areThereMoreElements() {
     if (G._ultra_index > 0) {
-      var values2 = traverseTargets(G._ultra_index, false);
-      if (values2 && values2[2] != null) {
-        return { hasMore: true, values: values2 };
+      var values = traverseTargets(G._ultra_index, false);
+      if (values && values[2] != null) {
+        return { hasMore: true, values };
       } else {
         return { hasMore: false, values: null };
       }
@@ -3265,22 +3267,22 @@
     G.alldescendantsToSpanid = Array(G.alldescendants.length).fill(-1);
     G.wordsToNodes = [];
     G.nodesToWords = [];
-    var current2 = G._globalLinkedList?.next;
+    var current = G._globalLinkedList?.next;
     var nodeIndex = -1;
     let mapIndexOffset = 0;
-    while (current2 != null) {
+    while (current != null) {
       G.nodesToWords[curLength] = curLength;
       G.wordsToNodes[curLength] = curLength;
-      if (current2?.extra?.nodeIndex != nodeIndex) {
+      if (current?.extra?.nodeIndex != nodeIndex) {
         G.spanxLocations.push(curLength);
         let nu = mapIndexOffset;
         mapIndexOffset++;
-        G._globalLinkedListChildren[nu] = current2;
-        G.spanidOfAlldescendants[nu] = current2?.extra?.nodeIndex;
-        G.alldescendantsToSpanid[current2?.extra?.nodeIndex] = nu;
+        G._globalLinkedListChildren[nu] = current;
+        G.spanidOfAlldescendants[nu] = current?.extra?.nodeIndex;
+        G.alldescendantsToSpanid[current?.extra?.nodeIndex] = nu;
       }
-      nodeIndex = current2?.extra?.nodeIndex;
-      current2 = current2.next;
+      nodeIndex = current?.extra?.nodeIndex;
+      current = current.next;
       curLength++;
     }
     G.nodesToWords[curLength] = curLength;
@@ -3288,7 +3290,7 @@
     G.spanxLocations.push(curLength);
   }
   function isNotEmpty(str) {
-    return trimmer(isItAWord(eraseWords(str), voices2[G.currentVoice].name)).length > 0;
+    return trimmer(isItAWord(eraseWords(str), voices[G.currentVoice].name)).length > 0;
   }
   function callReplace(tmpStr) {
     tmpStr = MapForReplace(tmpStr).giveMeTheString();
@@ -3865,7 +3867,7 @@
   }
   function hasWords() {
     const chunk = G.x.substring(G.lastoffset, G.offset).replace(new RegExp(G.spaceAlternative, "g"), "");
-    const voiceName = voices2[langDetector(chunk)]?.name;
+    const voiceName = voices[langDetector(chunk)]?.name;
     return trimmer(isItAWord(chunk, voiceName)).length > 0;
   }
   function getNextIndexThatIsNotEmpty() {
@@ -4385,8 +4387,8 @@
         indexedArray: []
       },
       function(data) {
-        urlArray = data.storedUrlArray;
-        indexedArray = data.indexedArray;
+        let urlArray = data.storedUrlArray;
+        let indexedArray = data.indexedArray;
         indexedArray = pushKey(indexedArray, key, urlArray);
         urlArray[key] = value;
         chrome.storage.local.set({
@@ -4396,20 +4398,20 @@
       }
     );
   }
-  function pushKey(indexedArray2, key, urlArray2) {
+  function pushKey(indexedArray, key, urlArray) {
     var newArray = [];
     var j = 0;
-    for (let i = 0; indexedArray2 != null && i < indexedArray2.length; i++) {
-      if (indexedArray2[i] == key) {
+    for (let i = 0; indexedArray != null && i < indexedArray.length; i++) {
+      if (indexedArray[i] == key) {
       } else {
-        newArray[j] = indexedArray2[i];
+        newArray[j] = indexedArray[i];
         j++;
       }
     }
     newArray.push(key);
     if (newArray.length > 250) {
       const firstElement = newArray.shift();
-      delete urlArray2[firstElement];
+      delete urlArray[firstElement];
     }
     return newArray;
   }
@@ -4419,7 +4421,7 @@
         storedUrlArray: {}
       },
       function(data) {
-        urlArray = data.storedUrlArray;
+        let urlArray = data.storedUrlArray;
         G.bookmarkString = urlArray[key];
         changeSpeechCircleColor();
       }
@@ -4714,7 +4716,7 @@
           G.speechRate = mySpeed.innerHTML;
           if (G.Mydialog.returnValue !== "") {
             G.currentVoice = G.Mydialog.returnValue;
-            G.voiceName = regexEscape(voices2[G.Mydialog.returnValue].name);
+            G.voiceName = regexEscape(voices[G.Mydialog.returnValue].name);
           }
           if (G.serverAddress == "piper") {
             G.serverAddress = "";
@@ -4723,11 +4725,11 @@
           savePresets();
         }
       });
-      for (var i = 0; i < voices2.length; i++) {
+      for (var i = 0; i < voices.length; i++) {
         G.currentVoice = selectVoice(G.voiceName, 0);
         var option = document.createElement("option");
         option.setAttribute("value", i);
-        option.text = voices2[i].name;
+        option.text = voices[i].name;
         selectList.appendChild(option);
         if (i == G.currentVoice) {
           option.selected = "true";
@@ -6892,11 +6894,11 @@
     if (G.ocr.autoFlow) {
       G.x = determineRemainder(G.x);
     }
-    var current2 = G._globalLinkedList?.next;
+    var current = G._globalLinkedList?.next;
     OCRLinkListArray = [];
-    while (current2 != null) {
-      OCRLinkListArray.push(current2);
-      current2 = current2.next;
+    while (current != null) {
+      OCRLinkListArray.push(current);
+      current = current.next;
     }
     if (objPointer.OCRx != "" && (objPointer.OCRx ?? "").trim() === (G.x ?? "").trim()) {
       objPointer.OCRx = "";
@@ -6946,7 +6948,6 @@
     G.ocr?.updateCloseBtn();
     G._globalLinkedList = null;
     G.spanidOfAlldescendants = null;
-    current = null;
     G.richCaretIndex = 0;
     G.spanxLocations = [];
     if (objPointer) {
@@ -7174,10 +7175,10 @@
     const raw = color.slice(color.indexOf("(") + 1, -1).trim();
     let [main, alphaPart] = raw.split("/");
     let alpha = parseAlpha(alphaPart);
-    let values2;
+    let values;
     if (format === "rgb" || format === "rgba") {
       const parts = main.includes(",") ? main.split(",").map((s) => s.trim()) : main.trim().split(/\s+/);
-      values2 = parts.slice(0, 3).map((v) => {
+      values = parts.slice(0, 3).map((v) => {
         if (v === "none") return 0;
         return v.endsWith("%") ? parseFloat(v) / 100 * 255 : parseFloat(v);
       });
@@ -7186,10 +7187,10 @@
       }
     } else if (format === "oklab") {
       const parts = main.trim().split(/\s+/).filter(Boolean).map(parseOrZero);
-      values2 = oklabToRGB(parts[0], parts[1], parts[2]);
+      values = oklabToRGB(parts[0], parts[1], parts[2]);
     } else if (format === "oklch") {
       const parts = main.trim().split(/\s+/).filter(Boolean).map(parseOrZero);
-      values2 = oklchToRGB(parts[0], parts[1], parts[2]);
+      values = oklchToRGB(parts[0], parts[1], parts[2]);
     } else {
       if (color.length > 1024) {
         throw new Error(`Color input too large: length=${color.length}`);
@@ -7197,7 +7198,7 @@
       return toCanvasColor(color);
     }
     return {
-      rgb: values2.map((v) => Math.round(clamp(v, 0, 255))),
+      rgb: values.map((v) => Math.round(clamp(v, 0, 255))),
       alpha
     };
   }
@@ -7327,7 +7328,7 @@
       docNodeIndex = chosenNodeList()[myIndx].extra?.nodeIndex;
     }
     for (var i = 0; i < G.docInecies.length; i++) {
-      lookingfor = docNodeIndex + itterator;
+      let lookingfor = docNodeIndex + itterator;
       if (G.docInecies[i].id == lookingfor) {
         G.lastDoc = st.allSelectedNodes[i].dom;
         return lookingfor;
@@ -7578,9 +7579,9 @@
     return needsHighlightTest() != st.lastPos || st.zerothDescendant !== G.alldescendants[0];
   }
   function highlight(scroll = G.autoscroll, offset, lastoffset, beforelastoffset) {
-    var offset = offset ?? G.offset;
-    var lastoffset = lastoffset ?? G.lastoffset;
-    var beforelastoffset = beforelastoffset ?? G.beforelastoffset;
+    offset = offset ?? G.offset;
+    lastoffset = lastoffset ?? G.lastoffset;
+    beforelastoffset = beforelastoffset ?? G.beforelastoffset;
     debugOutput("highlight() ", offset + " : " + lastoffset + " : " + beforelastoffset);
     var set = false;
     var i = 0;
@@ -7633,7 +7634,7 @@
         }
       }
       var otterrance = G.x.substring(G.beforelastoffset, G.offset);
-      var tmpOffset = 0;
+      tmpOffset = 0;
       if (otterrance.charAt(0) == "\n" || otterrance.charAt(0) == " ") {
         tmpOffset++;
       }
@@ -7732,9 +7733,9 @@
     }
   }
   function needsHighlightTest(offset, lastoffset, beforelastoffset) {
-    var offset = offset ?? G.offset;
-    var lastoffset = lastoffset ?? G.lastoffset;
-    var beforelastoffset = beforelastoffset ?? G.beforelastoffset;
+    offset = offset ?? G.offset;
+    lastoffset = lastoffset ?? G.lastoffset;
+    beforelastoffset = beforelastoffset ?? G.beforelastoffset;
     if (G.x == null) {
       return;
     }
@@ -7865,7 +7866,7 @@
     return readingFromOCRlastBoundary.start === start && readingFromOCRlastBoundary.end === end;
   }
   function myOnBoundary(event) {
-    if (SpeechSynthesisMessage?.voice?.name != null && voices2?.[G.currentVoice]?.name != null && SpeechSynthesisMessage.voice?.name === voices2[G.currentVoice].name) {
+    if (SpeechSynthesisMessage?.voice?.name != null && voices?.[G.currentVoice]?.name != null && SpeechSynthesisMessage.voice?.name === voices[G.currentVoice].name) {
       G.hasGoogleOrMobileWordBoundaryData = true;
     }
     if (G.readingFromOCR) {
@@ -7897,10 +7898,10 @@
   }
   function removeOverflowElments() {
     for (let i = 0; st.overflowElements && i < st.overflowElements.length; i++) {
-      var values2 = st.overflowElements[i];
-      values2.myHilightSpan.remove();
-      values2.myHilightSpan = null;
-      values2.docsFirstChild.nodeValue = values2.childsNodeValue;
+      var values = st.overflowElements[i];
+      values.myHilightSpan.remove();
+      values.myHilightSpan = null;
+      values.docsFirstChild.nodeValue = values.childsNodeValue;
     }
     st.overflowElements = [];
   }
@@ -8224,12 +8225,12 @@
                 spanBefore = styleNodesString2();
                 let firstPart = G.originalHtml.substring(0, tmpCharIndex);
                 let HilighlitedWordIsAt = firstPart.split(" ").length;
-                let values2 = measureChild(G.docsFirstChild, G.myHilightSpan, HilighlitedWordIsAt - 1);
-                start = values2[0];
+                let values = measureChild(G.docsFirstChild, G.myHilightSpan, HilighlitedWordIsAt - 1);
+                start = values[0];
                 if (start > tmpCharIndex) {
                   start = tmpCharIndex;
                 }
-                let tmPend = values2[1];
+                let tmPend = values[1];
                 end = tmPend < 0 ? end : tmPend;
                 if (end < tmpCharIndex + ev_CharLength) {
                   end = G.originalHtml.length;
@@ -8846,24 +8847,24 @@
   }
   function playPauseAudioToggle() {
     const [first, second] = G._audio;
-    let current2 = null;
+    let current = null;
     if (first?.audio != null && first?.played && !second?.played) {
-      current2 = first.audio;
+      current = first.audio;
     } else if (second?.audio != null && !first?.played && second?.played) {
-      current2 = second.audio;
+      current = second.audio;
     } else {
       if (first?.played && second?.played) {
-        current2 = first?.audio == null ? second.audio : first.audio;
+        current = first?.audio == null ? second.audio : first.audio;
       } else {
-        current2 = null;
+        current = null;
       }
     }
-    const isPlaying = current2 && current2.paused;
-    if (current2?.src && current2.readyState > 0) {
-      current2.paused ? current2.play().catch(() => {
-      }) : current2.pause();
+    const isPlaying = current && current.paused;
+    if (current?.src && current.readyState > 0) {
+      current.paused ? current.play().catch(() => {
+      }) : current.pause();
     }
-    return { isPlaying: isPlaying && current2 };
+    return { isPlaying: isPlaying && current };
   }
 
   // src/reading.js
@@ -9004,13 +9005,13 @@
     }
     var myRes;
     myRes = getLocationByIndex(0);
-    var current2 = G._globalLinkedListChildren[myRes.i];
+    var current = G._globalLinkedListChildren[myRes.i];
     var iter = 0;
     var StartedReadingAt = G.spanxLocations[myRes.i];
     if (G.serverAddress && G.serverAddress.trim().length > 0) {
       G.lastHilight = myRes.i;
     } else {
-      ot = whatIsTheCurrentNode(null, false, {
+      let ot = whatIsTheCurrentNode(null, false, {
         i: myRes.i,
         set: true
       });
@@ -9018,11 +9019,11 @@
     var tmpCharIndex = computeCharIndexAndLength(0, 0, false);
     updateEmergency_rescan_obj(tmpCharIndex);
     for (let i = 0; i < tmpCharIndex; i++) {
-      current2 = current2.next;
+      current = current.next;
     }
-    while (current2 != null && iter < G.offset - G.lastoffset) {
-      G.LinkListArray.push(current2);
-      current2 = current2.next;
+    while (current != null && iter < G.offset - G.lastoffset) {
+      G.LinkListArray.push(current);
+      current = current.next;
       iter++;
     }
     try {
@@ -9040,7 +9041,7 @@
     SpeechSynthesisMessage.volume = 1;
     SpeechSynthesisMessage.rate = G.speechRate;
     let currentDetectedLang = langDetector(msgStr);
-    values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
+    let values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
     currentDetectedLang = values.voiceChange;
     msgStr = values.msgStr;
     if (msgStr.replace("...", " ").trim().length == 0) {
@@ -9058,9 +9059,9 @@
     }
     SpeechSynthesisMessage.pitch = 1;
     SpeechSynthesisMessage.text = msgStr;
-    var selectedVoice = voices2[currentDetectedLang];
+    var selectedVoice = voices[currentDetectedLang];
     if (selectedVoice) {
-      SpeechSynthesisMessage.voice = voices2[currentDetectedLang];
+      SpeechSynthesisMessage.voice = voices[currentDetectedLang];
       SpeechSynthesisMessage.voiceURI = selectedVoice.voiceURI;
       SpeechSynthesisMessage.lang = selectedVoice.lang;
     }
@@ -9086,14 +9087,14 @@
       G.lastoffset = 0;
       G.beforelastoffset = 0;
       G.richCaretIndex = 0;
-      let values2 = areThereMoreElements();
-      moreElements = values2.hasMore;
-      if (empty == false && G.constantlyChangingContent && values2.hasMore && values2.values) {
+      let values = areThereMoreElements();
+      moreElements = values.hasMore;
+      if (empty == false && G.constantlyChangingContent && values.hasMore && values.values) {
         G.alldescendants = [];
         G.nodesToWords = [];
         G.wordsToNodes = [];
         G.fromEnd = true;
-        let curentTarget = values2.values[0];
+        let curentTarget = values.values[0];
         G._curentTarget = curentTarget;
         Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0].parent);
       }

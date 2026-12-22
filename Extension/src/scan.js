@@ -185,7 +185,7 @@ export function getNextTarget(_curentTarget) {
     }
 
     if (targetIndex >= 0) {
-      values = traverseTargets(targetIndex);
+      let values = traverseTargets(targetIndex);
       if (values[1] != null) {
         G._ultra_index = values[1]; // update the index!!!!
       }
@@ -294,7 +294,7 @@ export function getRangesFromLocation(c1, start, end) {
 }
 
 export function newlineSpaceOrNothign(el, commit) {
-  let str = "";
+  let str;
   const regxMatch = /\btext\b|\bbdi\b|\bspan\b|\bfont\b|\bbasefont\b|\bstrong\b|\bem\b|\bsup\b|\bi\b|\bcode\b|\ba\b|\bb\b|\btime\b|\bkbd\b|\bmark\b|\bsamp\b|\bsub\b|\bu\b|\bwbr\b|\bvar\b|\bli\b/gi;
   if (el.parentNode.tagName.match(regxMatch)) {
     
@@ -388,18 +388,18 @@ export function countSpaces(elval, commit) {
 }
 
 export function checkID(id, value) {
-  if (id && id.length > 0 && id.indexOf(value)) {
+  if (id && id.length > 0 && id.startsWith(value)) {
     return true;
   }
   return false;
 }
 
 export function checkElementAttributes(element) {
-  el = element.parentNode;
+  let el = element.parentNode;
 
   while (
     el instanceof HTMLElement &&
-    (checkID(el.getAttribute("id"), "ttsh") || checkID(el.getAttribute("id"), "ttshmyHighlight") || checkID(el.getAttribute("id"), "mycustomreadxhspan"))
+    (checkID(el.getAttribute("id"), "ttsh") || checkID(el.getAttribute("id"), "mycustomreadxhspan"))
   ) {
     el = el.parentNode;
   }

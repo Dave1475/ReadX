@@ -2403,7 +2403,6 @@ export function resetOCR( objPointer ){
   G._globalLinkedList = null;
 
   G.spanidOfAlldescendants = null;
-  current = null;
   G.richCaretIndex = 0;
   G.spanxLocations = [];
   if (objPointer) {

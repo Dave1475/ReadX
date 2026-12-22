@@ -2,6 +2,11 @@ export var SpeechSynthesisMessage = new SpeechSynthesisUtterance();
 
 export var voices = speechSynthesis.getVoices();
 
+export function refreshVoices() {
+  voices = speechSynthesis.getVoices();
+  return voices;
+}
+
 export var elements;
 
 export var updating = 0;

@@ -31,8 +31,8 @@ export function saveBookmarkToStorage(key, value) {
       indexedArray: [],
     },
     function (data) {
-      urlArray = data.storedUrlArray;
-      indexedArray = data.indexedArray;
+      let urlArray = data.storedUrlArray;
+      let indexedArray = data.indexedArray;
       indexedArray = pushKey(indexedArray, key, urlArray);
       urlArray[key] = value;
       chrome.storage.local.set({
@@ -69,7 +69,7 @@ export function getBookmarkFromStorage(key) {
       storedUrlArray: {},
     },
     function (data) {
-      urlArray = data.storedUrlArray;
+      let urlArray = data.storedUrlArray;
       G.bookmarkString = urlArray[key];
       changeSpeechCircleColor();
     }
