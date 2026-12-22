@@ -1,5 +1,8 @@
 import { G } from './globalvars.js';
 
+import {
+ regexEscape, erase
+} from './helpers.js';
 
 export function langDetector(msgStr) {
   G.currentVoice = selectVoice(G.voiceName, 0);

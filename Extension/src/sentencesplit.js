@@ -4,8 +4,8 @@ import { G } from './globalvars.js';
 import { isKokoroTTS, isItGoogle, langDetector } from './voices.js';
 import { isItAWord } from './delimiterallignment.js';
 import { trimmer } from './helpers.js';
-
-// NOTE: `replaceGlobally` and `voices` are not imported; they are expected to be globals.
+import { replaceGlobally } from './scan.js';
+import {voices } from './contentstate.js';
 
 // Sentence break: punctuation + space + a non-lowercase/non-digit (ignored after
 // short capitalized words such as "Mr."), or a bare .", ?, ! or newline.

@@ -291,11 +291,7 @@ export function speakMessage() {
   var myRes;
   myRes = getLocationByIndex(0);
 
-  //would have to use G.spanxLocations[G.lastHilight]; to figure out where to start from
-  //then copy the whole thing to an array
-  //highlighting should be simpler after that, because it should match the string and index 1 to 1
 
-  //var tmp_MylinkedList = new LinkedList();
   var current = G._globalLinkedListChildren[myRes.i];
   var iter = 0;
 

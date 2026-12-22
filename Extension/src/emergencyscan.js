@@ -8,23 +8,27 @@ import {
     isKokoroTTS
 } from './voices.js';
 
-var setTargetBufferVariables;
-var filterByAttributeNameAndValue;
-var removeMultipleNodeHilights;
-var mapIndexForHighlight;
-var getLocationByIndex;
-var highlight;
-var ResetZerothDescendantLastPos;
+import {
+  LinkedList
+} from './linkedlist.js';
+
+var mySetTargetBufferVariables;
+var myFilterByAttributeNameAndValue;
+var myRemoveMultipleNodeHilights;
+var myMapIndexForHighlight;
+var myGetLocationByIndex;
+var myHighlight;
+var MyResetZerothDescendantLastPos;
 
 
 export function setObserverCallback( _setTargetBufferVariables, _filterByAttributeNameAndValue, _removeMultipleNodeHilights, _mapIndexForHighlight, _getLocationByIndex, _highlight, _ResetZerothDescendantLastPos ){
-    setTargetBufferVariables = _setTargetBufferVariables;
-    filterByAttributeNameAndValue = _filterByAttributeNameAndValue;
-    removeMultipleNodeHilights = _removeMultipleNodeHilights;
-    mapIndexForHighlight = _mapIndexForHighlight;
-    getLocationByIndex = _getLocationByIndex;
-    highlight = _highlight;
-    ResetZerothDescendantLastPos = _ResetZerothDescendantLastPos;
+    mySetTargetBufferVariables = _setTargetBufferVariables;
+    myFilterByAttributeNameAndValue = _filterByAttributeNameAndValue;
+    myRemoveMultipleNodeHilights = _removeMultipleNodeHilights;
+    myMapIndexForHighlight = _mapIndexForHighlight;
+    myGetLocationByIndex = _getLocationByIndex;
+    myHighlight = _highlight;
+    MyResetZerothDescendantLastPos = _ResetZerothDescendantLastPos;
 }
 
 
@@ -178,8 +182,8 @@ function runDelayedEmergencyRescan(){
 
   G.alldescendants = [];
 
-  removeMultipleNodeHilights();
-  setTargetBufferVariables();
+  myRemoveMultipleNodeHilights();
+  mySetTargetBufferVariables();
 
   
   G._ultra_index = 0;
@@ -188,11 +192,11 @@ function runDelayedEmergencyRescan(){
   if( val.istrue ){
 
 
-    ResetZerothDescendantLastPos();
+    MyResetZerothDescendantLastPos();
 
     let tmp_lastValue = emergency_rescan_obj.lastValue;
     let tmp = emergency_rescan_obj.richCaretIndex;
-    mapIndexForHighlight();
+    myMapIndexForHighlight();
     emergency_rescan_obj.lastValue = tmp_lastValue;
     emergency_rescan_obj.richCaretIndex = tmp;
 
@@ -221,7 +225,7 @@ function runDelayedEmergencyRescan(){
     }
 
     G.LinkListArray = [];
-    let myRes = getLocationByIndex(0, searchLocation);
+    let myRes = myGetLocationByIndex(0, searchLocation);
     if( myRes.i == 0 ){
       recreateArray( start+adjust+midString, end+adjust+midString , G.LinkListArray, myRes );
     }else{
@@ -232,7 +236,7 @@ function runDelayedEmergencyRescan(){
     debugOutput( "LinkListArray Highlight", end+local_beforelastoffset+val.index + " " + start+local_beforelastoffset+val.index + " " + local_beforelastoffset+val.index );
 
     if( !G.serverAddress || G.serverAddress.trim().length == 0 ){
-      highlight( G.autoscroll, end+local_beforelastoffset+val.index+midString, start+local_beforelastoffset+val.index+midString, local_beforelastoffset+val.index ); 
+      myHighlight( G.autoscroll, end+local_beforelastoffset+val.index+midString, start+local_beforelastoffset+val.index+midString, local_beforelastoffset+val.index ); 
     }
     
     if( G.serverAddress && G.serverAddress.trim().length > 0 ){
@@ -260,7 +264,7 @@ function runDelayedEmergencyRescan(){
       G.LastLinkListArray = [];
       let local_start;
       let local_end;
-      let myRes = getLocationByIndex(0, searchLocation);
+      let myRes = myGetLocationByIndex(0, searchLocation);
       if( myRes.i == 0 ){
         recreateArray( start+adjust+midString, end+adjust+midString, G.LastLinkListArray, myRes );
         local_start = start+adjust+midString;
@@ -281,8 +285,8 @@ function runDelayedEmergencyRescan(){
 
 
       let end2 = myObj.interVal - myObj.lastValue; 
-      highlight( G.autoscroll, local_end, local_start, myObj.lastValue+val.index ); 
-      //highlight( G.autoscroll, myObj.interVal, 0, 0 ); //push it. values don't matter, the index gets reset to zero
+      myHighlight( G.autoscroll, local_end, local_start, myObj.lastValue+val.index ); 
+
     }  
     return true;
   }
@@ -309,7 +313,7 @@ export function emergencyRescan( delay = 400 ){
 
 function recreateArray( start, end , myArray, myRes ){
 
-  //let myRes = getLocationByIndex(0, val.index+offsetVar); //adjusting for if reading from middle of the paragraph
+  //let myRes = myGetLocationByIndex(0, val.index+offsetVar); //adjusting for if reading from middle of the paragraph
   let startLoc = start;
   var current = G._globalLinkedListChildren[myRes.i];
 
@@ -361,7 +365,7 @@ function findTargetForEmergencyRescan() {
   let nodePositions = [];
 
   for (let i = 0; i < G._ultra_descendants.length; i++) {
-    if (G._ultra_descendants[i].nodeValue != null && !filterByAttributeNameAndValue( G._ultra_descendants[i] ) ) {
+    if (G._ultra_descendants[i].nodeValue != null && !myFilterByAttributeNameAndValue( G._ultra_descendants[i] ) ) {
       let textNodes = {
         index: i,
         text: G._ultra_descendants[i].nodeValue.replace(/[\s.]/g, ""),

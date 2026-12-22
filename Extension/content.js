@@ -233,7 +233,7 @@
   };
 
   // src/helpers.js
-  function regexEscape2(str) {
+  function regexEscape(str) {
     return str.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
   }
   function stopOrPauseSynthesis() {
@@ -267,11 +267,11 @@
   }
   function eraseWords(str) {
     for (const [key, value] of Object.entries(G.eraseDictionary)) {
-      str = erase2(key, value, str);
+      str = erase(key, value, str);
     }
     return str;
   }
-  function erase2(key, value, OriginalStr) {
+  function erase(key, value, OriginalStr) {
     try {
       var mykey = key;
       value = value.replace(/[^gmisuyd]/gi, "");
@@ -395,6 +395,138 @@
     return [document.getElementsByClassName(value)[0]];
   }
 
+  // src/voices.js
+  function langDetector(msgStr) {
+    G.currentVoice = selectVoice(G.voiceName, 0);
+    var currentDetectedLang = detectLanguage(msgStr);
+    if (currentDetectedLang == null || currentDetectedLang < 0) {
+      currentDetectedLang = 0;
+    }
+    return currentDetectedLang;
+  }
+  function shouldApplyVoiceChange(voiceChange, msgStr) {
+    let findMe = "ApplyVoiceChange:x ";
+    let findMe2 = "ApplyVoiceChange:o ";
+    let f1 = msgStr.indexOf(findMe);
+    let f2 = msgStr.indexOf(findMe2);
+    let lpad = 0;
+    if (f1 >= 0) {
+      lpad = f1;
+    } else {
+      lpad = f2;
+    }
+    if (f1 >= 0 || f2 >= 0) {
+      pupulateEnglishVoices();
+      let nextSpace = msgStr.substring(lpad + findMe.length).indexOf(" ...");
+      let HashEnd = nextSpace;
+      if (nextSpace == -1) {
+        nextSpace = msgStr.substring(lpad + findMe.length).indexOf(" ");
+        HashEnd = nextSpace;
+        if (f2 >= 0) {
+          nextSpace = msgStr.substring(lpad + findMe.length).length;
+        }
+      }
+      if (nextSpace == -1) {
+        nextSpace = msgStr.length - findMe.length - lpad;
+      }
+      var myHash = getHash(msgStr.substring(lpad + findMe.length, findMe.length + HashEnd));
+      if (G.EngVoicesArr.length == 1) {
+        voiceChange = G.EngVoicesArr[0];
+        G.voiceName = regexEscape(voices[voiceChange].name);
+      } else if (G.EngVoicesArr.length > 1) {
+        voiceChange = G.EngVoicesArr[myHash % G.EngVoicesArr.length];
+        G.voiceName = regexEscape(voices[voiceChange].name);
+      }
+      if (f1 >= 0) {
+        msgStr = erase(regexEscape(msgStr.substring(lpad, findMe.length + lpad)), "g", msgStr);
+      } else {
+        msgStr = erase(regexEscape(msgStr.substring(lpad, nextSpace + findMe.length + lpad)), "g", msgStr);
+      }
+      msgStr = msgStr.replace(/\.\.\./, "   ");
+      G.pitch = myHash;
+    }
+    return { msgStr, voiceChange };
+  }
+  function pupulateEnglishVoices() {
+    if (G.EngVoicesArr.length > 0) {
+      return;
+    }
+    for (let i2 = 1; i2 < voices.length; i2++) {
+      const LoVreg = new RegExp(G.listOfVoices, "ig");
+      const LoLreg = new RegExp(G.listOfLocales, "ig");
+      if (voices[i2].name.match(LoVreg) && voices[i2].name.match(LoLreg)) {
+        G.EngVoicesArr.push(i2);
+      }
+    }
+  }
+  function getHash(input) {
+    var hash = 0, len = input.length;
+    for (var i2 = 0; i2 < len; i2++) {
+      hash = (hash << 5) - hash + input.charCodeAt(i2);
+      hash++;
+      hash |= 0;
+    }
+    return Math.abs(hash);
+  }
+  var autoDetected = -1;
+  function detectLanguage(msgStr) {
+    if (G.voiceName.match(/russian/gi) != null) {
+      autoDetected = -1;
+    }
+    if (msgStr.match(/[а-я]+/gi) != null && msgStr.match(/[a-z]+/gi) == null && G.voiceName.match(/russian/gi) == null) {
+      var sv = selectVoice(/русский|russian/gi, G.currentVoice);
+      autoDetected = sv;
+      return sv;
+    }
+    if (autoDetected >= 0) {
+      if (msgStr.match(/[a-z]+/gi) == null) {
+        return autoDetected;
+      }
+    }
+    autoDetected = -1;
+    return G.currentVoice;
+  }
+  function selectVoice(strMatch, current2) {
+    var i2;
+    for (i2 = 0; i2 < voices.length; i2++) {
+      if (voices[i2].name.match(strMatch)) {
+        return i2;
+      }
+    }
+    return current2;
+  }
+  function updatevoices() {
+    updatevoices.callCount = (updatevoices.callCount || 0) + 1;
+    if (updatevoices.callCount > 20) {
+      speechSynthesis.onvoiceschanged = null;
+      return;
+    }
+    voices = speechSynthesis.getVoices();
+  }
+  function isKokoroTTS() {
+    if (!G.readWholeParagraphs) {
+      return true;
+    }
+    return false;
+  }
+  function isItGoogle() {
+    if (G.serverAddress?.trim() == "" && !G.hasGoogleOrMobileWordBoundaryData) {
+      if (G.voiceName.match(/google/gi) != null) {
+        return true;
+      }
+      if (navigator.userAgentData && navigator.userAgentData.mobile) {
+        return true;
+      }
+    }
+    return false;
+  }
+  var interval = setInterval(function() {
+    voices = speechSynthesis.getVoices();
+    if (voices.length) clearInterval(interval);
+    else return;
+  }, 100);
+  setTimeout(() => clearInterval(interval), 1e4);
+
   // src/presetparsers.js
   function checkDomain(eachLine, checkIt2) {
     let website = G._currentURL;
@@ -455,9 +587,9 @@
     }
     options = eachLine.split("#voice:");
     if (options.length == 2) {
-      G.voiceName = regexEscape2(options[1].trim());
+      G.voiceName = regexEscape(options[1].trim());
       G.currentVoice = selectVoice(G.voiceName, 0);
-      G.voiceName = regexEscape2(voices[G.currentVoice].name);
+      G.voiceName = regexEscape(voices[G.currentVoice].name);
     }
     options = caseInsensitiveSplit(eachLine, "#dynamiccontent:");
     if (options.length == 2) {
@@ -465,11 +597,11 @@
     }
     options = caseInsensitiveSplit(eachLine, "#listofvoices:");
     if (options.length == 2) {
-      G.listOfVoices = regexEscape2(options[1].trim()).replace(/, ?/g, "|");
+      G.listOfVoices = regexEscape(options[1].trim()).replace(/, ?/g, "|");
     }
     options = caseInsensitiveSplit(eachLine, "#listoflocales:");
     if (options.length == 2) {
-      G.listOfLocales = regexEscape2(options[1].trim()).replace(/, ?/g, "|");
+      G.listOfLocales = regexEscape(options[1].trim()).replace(/, ?/g, "|");
     }
     options = caseInsensitiveSplit(eachLine, "#outputoriginaltext:");
     if (options.length == 2) {
@@ -593,7 +725,7 @@
             G.replaceDictionary[key] = { value: fx(value), params };
           }
         } else {
-          let key = regexEscape2(eachLine[0]);
+          let key = regexEscape(eachLine[0]);
           let value = eachLine[1];
           G.replaceDictionary[key] = fx(value);
         }
@@ -1560,7 +1692,7 @@
       this.next = next;
     }
   };
-  var LinkedList2 = class {
+  var LinkedList = class {
     constructor() {
       this.next = null;
       this.size = 0;
@@ -1832,6 +1964,3008 @@
         return romanToInt(match);
       }
     );
+  }
+
+  // src/ocrgate.js
+  var isAllowedHost = null;
+  function checkIfShouldLoadOCR() {
+    if (!G.ocr) {
+      if (isAllowedHost == null) {
+        const allowedHosts = [
+          "read.amazon.com",
+          "read.amazon.co.uk",
+          "lesen.amazon.de",
+          "read.amazon.de",
+          "lire.amazon.fr",
+          "read.amazon.fr",
+          "leggi.amazon.it",
+          "read.amazon.it",
+          "read.amazon.es",
+          "leer.amazon.es",
+          "read.amazon.in",
+          "read.amazon.ca",
+          "lezen.amazon.nl",
+          "read.amazon.nl",
+          "leer.amazon.com.mx",
+          "read.amazon.com.mx",
+          "read.amazon.com.au",
+          "ler.amazon.com.br",
+          "read.amazon.com.br",
+          "read.amazon.co.jp"
+        ];
+        isAllowedHost = allowedHosts.includes(location.hostname);
+      }
+      const isBookPage = location.pathname === "/" && location.search.length > 0;
+      if (isAllowedHost && isBookPage) {
+        chrome.storage.local.get({ ocrAutoOpen: true }).then(({ ocrAutoOpen }) => {
+          if (ocrAutoOpen) {
+            showOCRreader();
+          }
+        });
+      }
+    }
+  }
+  function getIsAllowedHost() {
+    return isAllowedHost;
+  }
+  function showOCRreader(fromMobile = false) {
+    if (inIframe()) {
+      return;
+    }
+    if (isAllowedHost) {
+      chrome.storage.local.set({ ocrAutoOpen: true });
+    }
+    if (!G.ocr) G.ocr = new OCRSelector({ readText, playPauseAudioToggle, clearAlldescendants, getIsAllowedHost });
+    G.ocr.toggle(fromMobile);
+  }
+
+  // src/utils.js
+  function randomNumber() {
+    return Math.floor(Math.random() * 999) + 1e3;
+  }
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+  function objToString(obj) {
+    if (obj instanceof Object == false) {
+      return obj;
+    }
+    let str = "";
+    for (const [key, value] of Object.entries(obj)) {
+      str += `${key} ${objToString(value)}`;
+    }
+    return str;
+  }
+
+  // src/shortcuts.js
+  function checkShortcutKey(keyToCheck, e) {
+    const parts = keyToCheck?.split("+");
+    if (!parts || parts.length === 0) return false;
+    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
+    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
+    const key = parts[parts.length - 1]?.trim();
+    if (keyToCheck && key?.length >= 1 && checkForAlt === e.altKey && checkForCtrl === e.ctrlKey && (e.key === key || e.code.toLowerCase() == key.toLowerCase())) {
+      return true;
+    }
+    return false;
+  }
+  function validatePlayPause(keyToCheck) {
+    const parts = keyToCheck?.split("+");
+    if (!parts || parts.length === 0) return false;
+    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
+    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
+    const key = parts[parts.length - 1]?.trim();
+    if (checkForAlt || checkForCtrl) {
+      return true;
+    }
+  }
+  var MODIFIERS = ["Ctrl", "Shift", "Alt", "Meta"];
+  function normalizeKey(code) {
+    if (code === "ControlLeft" || code === "ControlRight") return "Ctrl";
+    if (code === "ShiftLeft" || code === "ShiftRight") return "Shift";
+    if (code === "AltLeft" || code === "AltRight") return "Alt";
+    if (code === "MetaLeft" || code === "MetaRight") return "Meta";
+    return (code || "").replace("Key", "").replace("Digit", "");
+  }
+  function parseShortcut(shortcutString) {
+    const cleanKey = shortcutString.slice(0, -1);
+    const parts = cleanKey.split(" + ").map((p) => p.trim());
+    const ctrl = parts.includes("Ctrl") || parts.includes("Meta");
+    const shift = parts.includes("Shift");
+    const alt = parts.includes("Alt");
+    const mainKey = parts.find((p) => !MODIFIERS.includes(p));
+    return { ctrl, shift, alt, mainKey, hasModifier: ctrl || shift || alt };
+  }
+  function matchesShortcut(parsed, e) {
+    const hasCtrl = e.ctrlKey || e.metaKey;
+    return hasCtrl === parsed.ctrl && e.shiftKey === parsed.shift && e.altKey === parsed.alt && parsed.mainKey === normalizeKey(e.code);
+  }
+
+  // src/domutils.js
+  function isItHidden(x, deepscan = true) {
+    try {
+      if (x.nodeName === "BR") return false;
+      if (x.nodeType === Node.COMMENT_NODE) return true;
+      if (!(x instanceof HTMLElement)) return false;
+      if (G.readAriaHidden === false && x.getAttribute("aria-hidden") === "true") {
+        return true;
+      }
+      if (deepscan) {
+        const style = window.getComputedStyle(x);
+        return style.display === "none" || style.visibility === "hidden";
+      }
+    } catch (E) {
+    }
+    return false;
+  }
+  var prohibitedWithoutSVG = /* @__PURE__ */ new Set(["select", "noscript", "script", "option", "input", "title"]);
+  var prohibitedWithSVG = /* @__PURE__ */ new Set(["select", "noscript", "script", "option", "input", "title", "svg"]);
+  function checker(value) {
+    return !(G.allowSVG ? prohibitedWithSVG : prohibitedWithoutSVG).has(value);
+  }
+  function checkAllParents(el2) {
+    if (G.allowSVG) {
+      let isSVG = traverseTagName(el2.parentNode, /\bsvg\b/gi);
+      if (isSVG && el2.parentNode.tagName.match(/\bstyle\b/gi)) {
+        return true;
+      }
+    }
+    while (el2 != null) {
+      if (el2 instanceof ShadowRoot) {
+        el2 = el2.host;
+        continue;
+      }
+      if (isItHidden(el2) === true || el2.tagName && checker(el2.tagName.toLowerCase()) === false) {
+        return true;
+      }
+      el2 = el2.parentNode;
+    }
+    return false;
+  }
+  function filterByAttributeNameAndValue(el2) {
+    if (!G.filterValues || !G.filterValues.length) {
+      return false;
+    }
+    let currentEl = el2;
+    while (currentEl) {
+      for (let i2 = 0; currentEl instanceof HTMLElement && i2 < G.filterValues.length; i2++) {
+        const filter = G.filterValues[i2];
+        if (currentEl.hasAttribute(filter.attributeName)) {
+          const elValue = currentEl.getAttribute(filter.attributeName);
+          const filterValueParts = filter.attributeValue.split(" ");
+          const elValueParts = elValue.toLowerCase().split(" ");
+          let allValuesMatch = true;
+          for (let j = 0; j < filterValueParts.length; j++) {
+            if (!elValueParts.includes(filterValueParts[j])) {
+              allValuesMatch = false;
+              break;
+            }
+          }
+          if (allValuesMatch) {
+            return true;
+          }
+        }
+      }
+      currentEl = currentEl.parentElement;
+    }
+    return false;
+  }
+  function traverseTagName(node, regxMatch) {
+    while (node != null && node != void 0) {
+      if (node.tagName && node.tagName.match(regxMatch)) {
+        return true;
+      }
+      node = node?.parentNode;
+    }
+    return false;
+  }
+  var BLOCK_CONTAINERS = /* @__PURE__ */ new Set([
+    "DIV",
+    "P",
+    "ARTICLE",
+    "SECTION",
+    "MAIN",
+    "HEADER",
+    "FOOTER",
+    "ASIDE",
+    "NAV",
+    "BLOCKQUOTE",
+    "PRE",
+    "FIGURE",
+    "UL",
+    "LI",
+    "OL",
+    "DL",
+    "TABLE",
+    "FORM",
+    "FIELDSET",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "HR",
+    "ADDRESS",
+    "DETAILS",
+    "SUMMARY",
+    "DIALOG",
+    "CANVAS",
+    "VIDEO",
+    "AUDIO",
+    "TD",
+    "TH",
+    "CAPTION"
+  ]);
+  function findNearestBlockContainer(element) {
+    let current2 = element;
+    while (current2 && current2.parentElement) {
+      if (BLOCK_CONTAINERS.has(current2.parentElement.tagName)) {
+        return current2.parentElement;
+      }
+      current2 = current2.parentElement;
+    }
+    return null;
+  }
+  var isDescendant = function(parent, child) {
+    if (!parent || !child) return true;
+    if (!child.isConnected) return true;
+    return parent.contains(child);
+  };
+  function insideCur(red, cur) {
+    let p = 0;
+    while (red !== null && p < 200) {
+      if (red === cur) {
+        return true;
+      }
+      p++;
+      red = red.parentNode;
+    }
+    return false;
+  }
+  var pointInRect = (x1, y1, x2, y2, x, y) => x > x1 && x < x2 && y > y1 && y < y2;
+  function theSame(rectA, rectB) {
+    if (rectA.top == rectB.top) {
+      return true;
+    }
+    if (rectA.top < rectB.top) {
+      return checkIt(rectA, rectB);
+    } else {
+      return checkIt(rectB, rectA);
+    }
+  }
+  function checkIt(rectA, rectB) {
+    if (rectA.top < 0 || rectB.top < 0) {
+      return false;
+    }
+    return rectA.top + rectA.height / 2 >= rectB.top;
+  }
+  function hasWhiteSpaceStyle(my_node) {
+    return false;
+    try {
+      const WSMatch = /\bpre\b|\bpre-wrap\b|\bpre-line\b|\break-spaces\b/gi;
+      let whiteSpace = window.getComputedStyle(my_node.parentNode).whiteSpace;
+      if (whiteSpace.match(WSMatch)) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (Ex) {
+    }
+    return false;
+  }
+  function wrap(el2, wrapper) {
+    try {
+      el2.parentNode.insertBefore(wrapper, el2);
+      wrapper.appendChild(el2);
+    } catch (Ex) {
+      G.lastDoc = null;
+      G.doc = null;
+      console.log(Ex);
+    }
+  }
+  function insertAfter(referenceNode, newNode) {
+    referenceNode.parentNode.insertBefore(newNode, referenceNode.nextSibling);
+  }
+  function createSpan(spanid) {
+    var wrapper = document.createElement("customreadxspan");
+    wrapper.setAttribute("id", "ttsh" + G.spanid);
+    setInheritColor(wrapper);
+    return wrapper;
+  }
+  function setInheritColor(e) {
+    try {
+      e.style.color = "inherit";
+    } catch (E) {
+    }
+  }
+  function partialNode(wrapper, myString, spanid, alldescendants) {
+    let wrapper2 = createSpan(spanid);
+    var cn = alldescendants.cloneNode(false);
+    cn.nodeValue = myString;
+    wrapper2.appendChild(cn);
+    insertAfter(wrapper, wrapper2);
+    return wrapper2;
+  }
+  function isEditable(element) {
+    if (!element || !element.nodeType || element.nodeType !== Node.ELEMENT_NODE) {
+      return false;
+    }
+    const tag = element.tagName.toUpperCase();
+    if (isCursorInEditableField()) {
+      return true;
+    }
+    if (tag === "INPUT") {
+      const type = (element.getAttribute("type") || "").toLowerCase();
+      const nonEditableTypes = [
+        "button",
+        "checkbox",
+        "file",
+        "hidden",
+        "image",
+        "radio",
+        "reset",
+        "submit",
+        "range"
+      ];
+      return !nonEditableTypes.includes(type) && !element.disabled && !element.readOnly;
+    }
+    if (tag === "TEXTAREA" || tag === "SELECT") {
+      return !element.disabled && !element.readOnly;
+    }
+    if (element.isContentEditable || element.getAttribute("contenteditable") === "true" || element.getAttribute("contenteditable") === "") {
+      return true;
+    }
+    const editableRoles = ["textbox", "searchbox", "combobox", "spinbutton"];
+    const role = element.getAttribute("role");
+    const ariaReadonly = element.getAttribute("aria-readonly");
+    if (role && editableRoles.includes(role.toLowerCase()) && ariaReadonly !== "true") {
+      return true;
+    }
+    if (element.ownerDocument && element.ownerDocument.designMode === "on") {
+      return true;
+    }
+    if (tag === "IFRAME") {
+      try {
+        if (element.contentDocument && element.contentDocument.designMode === "on") {
+          return true;
+        }
+      } catch (e) {
+      }
+    }
+    try {
+      const style = window.getComputedStyle(element);
+      const hasEditableStyle = style.cursor === "text" || style.userModify === "read-write" || style.webkitUserModify === "read-write";
+      if (hasEditableStyle) {
+        const editorIndicators = [
+          { type: "class", value: "ProseMirror" },
+          // ProseMirror
+          { type: "class", value: "ql-editor" },
+          // Quill
+          { type: "class", value: "CodeMirror-line" },
+          // CodeMirror
+          { type: "class", value: "ace_content" },
+          // Ace Editor
+          { type: "class", value: "jodit-wysiwyg" },
+          // Jodit
+          { type: "class", value: "cke_editable" },
+          // CKEditor
+          { type: "class", value: "mce-content-body" },
+          // TinyMCE
+          { type: "attr", name: "data-gramm" },
+          // Grammarly
+          { type: "attr", name: "data-medium-editor-element" },
+          // Medium Editor
+          { type: "attr", name: "role", value: "textbox" }
+          // Generic role
+        ];
+        for (const indicator of editorIndicators) {
+          if (indicator.type === "class" && element.classList.contains(indicator.value)) {
+            return true;
+          } else if (indicator.type === "attr" && indicator.value) {
+            if (element.getAttribute(indicator.name) === indicator.value) {
+              return true;
+            }
+          } else if (indicator.type === "attr" && element.hasAttribute(indicator.name)) {
+            return true;
+          }
+        }
+        let parent = element.parentElement;
+        while (parent) {
+          if (parent.isContentEditable) {
+            return true;
+          }
+          parent = parent.parentElement;
+        }
+      }
+    } catch (e) {
+    }
+    return false;
+  }
+  function isCursorInEditableField(el2 = document.activeElement) {
+    if (!el2) return false;
+    while (el2.shadowRoot?.activeElement) {
+      el2 = el2.shadowRoot.activeElement;
+    }
+    const tag = el2.tagName?.toUpperCase();
+    if (tag === "INPUT") {
+      const type = (el2.getAttribute("type") || "text").toLowerCase();
+      const nonEditableTypes = ["button", "checkbox", "file", "hidden", "image", "radio", "reset", "submit", "range"];
+      return !nonEditableTypes.includes(type) && !el2.disabled && !el2.readOnly;
+    }
+    if (tag === "TEXTAREA") return !el2.disabled && !el2.readOnly;
+    if (el2.isContentEditable) return true;
+    return false;
+  }
+  function traverseIsEditable(curNode) {
+    var loopCount = 0;
+    while (curNode) {
+      var tag = curNode.tagName;
+      var lcTag = "";
+      tag && (lcTag = tag.toLowerCase());
+      loopCount++;
+      if (loopCount >= 10 || lcTag === "body" || lcTag === "html") {
+        break;
+      }
+      if (isEditable(curNode)) {
+        return true;
+      }
+      if (curNode) curNode = curNode.parentNode;
+    }
+    return false;
+  }
+
+  // src/emergencyscan.js
+  var mySetTargetBufferVariables;
+  var myFilterByAttributeNameAndValue;
+  var myRemoveMultipleNodeHilights;
+  var myMapIndexForHighlight;
+  var myGetLocationByIndex;
+  var myHighlight;
+  var MyResetZerothDescendantLastPos;
+  function setObserverCallback(_setTargetBufferVariables, _filterByAttributeNameAndValue, _removeMultipleNodeHilights, _mapIndexForHighlight, _getLocationByIndex, _highlight, _ResetZerothDescendantLastPos) {
+    mySetTargetBufferVariables = _setTargetBufferVariables;
+    myFilterByAttributeNameAndValue = _filterByAttributeNameAndValue;
+    myRemoveMultipleNodeHilights = _removeMultipleNodeHilights;
+    myMapIndexForHighlight = _mapIndexForHighlight;
+    myGetLocationByIndex = _getLocationByIndex;
+    myHighlight = _highlight;
+    MyResetZerothDescendantLastPos = _ResetZerothDescendantLastPos;
+  }
+  var emergency_rescan_count = 0;
+  function getEmergency_rescan_count() {
+    return emergency_rescan_count;
+  }
+  function setEmergency_rescan_count(value) {
+    emergency_rescan_count = value;
+  }
+  var emergency_rescan;
+  var emergency_rescan_contents;
+  function setEmergency_rescan_contents(str) {
+    emergency_rescan_contents = str;
+    emergency_rescan = emergency_rescan_contents.replace(/[\s.]/g, "");
+  }
+  var emergencyRescanBackup = null;
+  var scannedOriginalText = false;
+  function setScannedOriginalText(bln) {
+    scannedOriginalText = bln;
+  }
+  var emergency_rescan_obj = { richCaretIndex: 0, lastValue: 0, index: 0 };
+  var holdOffOnScanning = false;
+  function resetEmergencyRescanState() {
+    emergency_rescan_obj.richCaretIndex = 0;
+    emergency_rescan_obj.lastValue = 0;
+  }
+  function updateEmergency_rescan_obj(tmpCharIndex) {
+    emergency_rescan_obj.lastTmpCharIndex = emergency_rescan_obj.tmpCharIndex;
+    emergency_rescan_obj.tmpCharIndex = tmpCharIndex;
+  }
+  var contentObserver = new MutationObserver((mutations) => {
+    var subtractor;
+    var canRunThisTrun;
+    const contentChanges = mutations.filter((mutation) => {
+      if (mutation.target.nodeType !== Node.ELEMENT_NODE) {
+        if (mutation.target.parentElement) {
+          return !mutation.target.parentElement.closest(".overlay, .tooltip, .modal");
+        }
+        return true;
+      }
+      return !mutation.target.closest(".overlay, .tooltip, .modal");
+    });
+    if (contentChanges.length > 0) {
+      subtractor = 1;
+      canRunThisTrun = true;
+      for (const mutation of contentChanges) {
+        let lookingFor = mutation?.target?.parentNode;
+        let readxid = mutation?.target?.id;
+        if (readxid && readxid.trim().length > 0 && (readxid.includes("ttsh") || readxid.includes("readx"))) {
+          continue;
+        } else if (mutation.target.nodeType === Node.TEXT_NODE) {
+          let id = mutation?.target?.parentNode?.id;
+          if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
+            continue;
+          } else {
+            canRunThisTrun && somethingChanged(mutation);
+            subtractor = 0;
+            canRunThisTrun = false;
+          }
+        } else if (lookingFor?.nodeName === "LI") {
+          let txt2 = lookingFor?.innerText ?? "";
+          let id = lookingFor?.parentNode?.id;
+          if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
+            continue;
+          }
+          if (txt2.trim() != "") {
+            canRunThisTrun && somethingChanged(mutation);
+            subtractor = 0;
+            canRunThisTrun = false;
+          }
+        } else if (mutation?.target?.nodeName === "P") {
+          let lookingFor2 = mutation?.target;
+          let txt2 = lookingFor2?.innerText ?? "";
+          let id = lookingFor2?.id;
+          if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
+            continue;
+          }
+          if (txt2.trim() != "") {
+            canRunThisTrun && somethingChanged(mutation);
+            subtractor = 0;
+            canRunThisTrun = false;
+          }
+        } else {
+        }
+      }
+    }
+    function somethingChanged(mutation) {
+      if (G.ignorechanges > 0) {
+        G.ignorechanges -= subtractor;
+      } else {
+        debugOutput("somethingChanged", "**** CHANGES *****");
+        G.somethingHasChanged = true;
+      }
+    }
+  });
+  function scanOnChange() {
+    debugOutput("scanOnChange()", "SCANNING");
+    if (G.somethingHasChanged == true && holdOffOnScanning == false) {
+      G.somethingHasChanged = false;
+      emergency_rescan_count = 0;
+      debugOutput("scanOnChange()", "SOMETHING HAS CHANGED");
+      emergencyRescan();
+    }
+  }
+  function runDelayedEmergencyRescan() {
+    let backup = backupGlobalVariables();
+    G.alldescendants = [];
+    myRemoveMultipleNodeHilights();
+    mySetTargetBufferVariables();
+    G._ultra_index = 0;
+    let val = findTargetForEmergencyRescan();
+    if (val.istrue) {
+      MyResetZerothDescendantLastPos();
+      let tmp_lastValue = emergency_rescan_obj.lastValue;
+      let tmp = emergency_rescan_obj.richCaretIndex;
+      myMapIndexForHighlight();
+      emergency_rescan_obj.lastValue = tmp_lastValue;
+      emergency_rescan_obj.richCaretIndex = tmp;
+      let local_beforelastoffset = G.offsetsArray?.[0]?.beforelastoffset ?? G.beforelastoffset;
+      let myObj = emergency_rescan_obj;
+      let adjust = 0;
+      let start = myObj.start;
+      let end = myObj.end;
+      val.index = emergency_rescan_obj.index;
+      if (isKokoroTTS()) {
+        start = myObj.interVal;
+        end = myObj.end + start;
+      }
+      if (myObj.richCaretIndex > 0 || val.index > 0) {
+        adjust = myObj.richCaretIndex + val.index;
+      }
+      let midString = 0;
+      let searchLocation = local_beforelastoffset + adjust + 1;
+      if (isKokoroTTS()) {
+        searchLocation = 0;
+      } else {
+        midString = myObj.tmpCharIndex;
+      }
+      G.LinkListArray = [];
+      let myRes = myGetLocationByIndex(0, searchLocation);
+      if (myRes.i == 0) {
+        recreateArray(start + adjust + midString, end + adjust + midString, G.LinkListArray, myRes);
+      } else {
+        recreateArray(start + midString, end + midString, G.LinkListArray, myRes);
+      }
+      debugOutput("LinkListArray", G.LinkListArray);
+      debugOutput("LinkListArray Highlight", end + local_beforelastoffset + val.index + " " + start + local_beforelastoffset + val.index + " " + local_beforelastoffset + val.index);
+      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
+        myHighlight(G.autoscroll, end + local_beforelastoffset + val.index + midString, start + local_beforelastoffset + val.index + midString, local_beforelastoffset + val.index);
+      }
+      if (G.serverAddress && G.serverAddress.trim().length > 0) {
+        let adjust2 = 0;
+        let start2 = myObj.start;
+        let end2 = myObj.interVal;
+        val.index = emergency_rescan_obj.index;
+        if (isKokoroTTS()) {
+          start2 = myObj.lastValue;
+        }
+        if (myObj.richCaretIndex > 0 || val.index > 0) {
+          adjust2 = myObj.richCaretIndex + val.index;
+        }
+        let midString2 = 0;
+        let searchLocation2 = myObj.lastValue + adjust2 + 1;
+        if (isKokoroTTS()) {
+          searchLocation2 = 0;
+        } else {
+          midString2 = myObj.lastTmpCharIndex;
+        }
+        G.LastLinkListArray = [];
+        let local_start;
+        let local_end;
+        let myRes2 = myGetLocationByIndex(0, searchLocation2);
+        if (myRes2.i == 0) {
+          recreateArray(start2 + adjust2 + midString2, end2 + adjust2 + midString2, G.LastLinkListArray, myRes2);
+          local_start = start2 + adjust2 + midString2;
+          local_end = end2 + adjust2 + midString2;
+        } else {
+          recreateArray(start2 + midString2, myObj.interVal - myObj.lastValue + midString2, G.LastLinkListArray, myRes2);
+          local_start = myObj.lastValue + adjust2 + 1 + midString2;
+          local_end = myObj.interVal + midString2;
+        }
+        debugOutput("LastLinkListArray", G.LastLinkListArray);
+        debugOutput("LastLinkList Highlight", local_end + " " + local_start + " " + myObj.lastValue + val.index);
+        if (G.debugOutputVar) {
+          let clone = { ...myObj };
+          debugOutput("myObj", clone);
+        }
+        let end22 = myObj.interVal - myObj.lastValue;
+        myHighlight(G.autoscroll, local_end, local_start, myObj.lastValue + val.index);
+      }
+      return true;
+    }
+    G.somethingHasChanged = true;
+    restoreGlobalVariables(backup);
+    return false;
+  }
+  function emergencyRescan(delay = 400) {
+    if (emergency_rescan_count > 0) {
+      return;
+    }
+    emergency_rescan_count++;
+    setTimeout(() => {
+      let result = runDelayedEmergencyRescan();
+      if (result == false) {
+      }
+    }, delay);
+  }
+  function recreateArray(start, end, myArray, myRes) {
+    let startLoc = start;
+    var current2 = G._globalLinkedListChildren[myRes.i];
+    if (current2 == null || current2 == void 0) {
+      console.log(G._globalLinkedListChildren);
+      console.log(myRes.i);
+      return;
+    }
+    for (let i2 = 0; i2 < startLoc; i2++) {
+      if (!current2 || !current2.next) {
+        break;
+      }
+      current2 = current2.next;
+    }
+    if (current2 != null && current2.data == "\n") {
+      current2 = current2.next;
+    }
+    while (current2 != null && start < end) {
+      myArray.push(current2);
+      current2 = current2.next;
+      start++;
+    }
+  }
+  function findTargetForEmergencyRescan() {
+    const escapeRegExp = (string) => {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    };
+    if (emergency_rescan.length > 0) {
+      emergency_rescan = emergency_rescan.substring(0, emergency_rescan.length - emergency_rescan.length / 3);
+    }
+    let escapedSearchText = escapeRegExp(emergency_rescan);
+    let reg = new RegExp(escapedSearchText, "ig");
+    let concatenatedText = "";
+    let nodePositions = [];
+    for (let i2 = 0; i2 < G._ultra_descendants.length; i2++) {
+      if (G._ultra_descendants[i2].nodeValue != null && !myFilterByAttributeNameAndValue(G._ultra_descendants[i2])) {
+        let textNodes = {
+          index: i2,
+          text: G._ultra_descendants[i2].nodeValue.replace(/[\s.]/g, ""),
+          originalText: G._ultra_descendants[i2].nodeValue
+        };
+        nodePositions.push({
+          originalIndex: textNodes.index,
+          startPos: concatenatedText.length,
+          originalText: textNodes.originalText
+        });
+        concatenatedText += textNodes.text;
+      }
+    }
+    let matches = [];
+    let match;
+    while ((match = reg.exec(concatenatedText)) !== null) {
+      matches.push(match);
+      if (matches.length >= 2) {
+        debugOutput("Duplicate matches found.");
+        return { istrue: false };
+      }
+    }
+    if (matches.length === 1) {
+      match = matches[0];
+      let matchIndex = match.index;
+      for (let i2 = 0; i2 < nodePositions.length; i2++) {
+        let currentStart = nodePositions[i2].startPos;
+        let nextStart = i2 < nodePositions.length - 1 ? nodePositions[i2 + 1].startPos : concatenatedText.length;
+        if (matchIndex >= currentStart && matchIndex < nextStart) {
+          let originalNodeIndex = nodePositions[i2].originalIndex;
+          G._curentTarget = G._ultra_descendants[originalNodeIndex];
+          let substring = emergency_rescan_contents.substring(0, 10);
+          debugOutput("SUBSTR:" + emergency_rescan_contents.substring(0, 10), nodePositions[i2].originalText);
+          let original = nodePositions[i2].originalText.replace(/\s{2,}/, " ");
+          let index = original.indexOf(substring);
+          if (index >= 0) {
+            G.lastoffset = G.lastoffset + index;
+            if (G.offsetsArray && G.offsetsArray.length > 0) {
+              G.offsetsArray[0].lastoffset += index;
+              G.offsetsArray[0].beforelastoffset += index;
+              G.offsetsArray[0].offset += index;
+            }
+            if (index > 0 || G.sendClickCalled == 0) {
+              emergency_rescan_obj.index = index;
+            }
+          } else {
+            index = 0;
+          }
+          debugOutput(`Match starts in node ${originalNodeIndex} at G.offset ${matchIndex - currentStart} with an adjusted alignment of ${index} index`);
+          return { istrue: true, index };
+        }
+      }
+    } else {
+      debugOutput("No match found for the given text.");
+      return { istrue: false };
+    }
+    return { istrue: false };
+  }
+  function backupGlobalVariables() {
+    const backup = {
+      alldescendants: [...G.alldescendants],
+      _ultra_descendants: [...G._ultra_descendants],
+      _ultra_index: G._ultra_index,
+      _ultra_xLength: G._ultra_xLength,
+      _ultra_xLengthRead: G._ultra_xLengthRead,
+      _mapping_xLength: G._mapping_xLength,
+      _ultra_xLengthBuffer: G._ultra_xLengthBuffer,
+      _ultra_lastRect: G._ultra_lastRect,
+      _ultra_lastRectNode: G._ultra_lastRectNode,
+      totalReadStrLen: G.totalReadStrLen,
+      lastReadstr: G.lastReadstr,
+      fromEnd: G.fromEnd,
+      nodesToWords: [...G.nodesToWords],
+      wordsToNodes: [...G.wordsToNodes],
+      _ultra_Xstr: G._ultra_Xstr,
+      _globalLinkedListChildren: [...G._globalLinkedListChildren],
+      _allDescendantsCounter: G._allDescendantsCounter,
+      // Store a reference to the current linked list's first node
+      _savedLinkedListFirstNode: G._globalLinkedList.next,
+      _savedLinkedListSize: G._globalLinkedList.size,
+      _savedLinkedListTail: G._globalLinkedList.tail,
+      _savedLinkedListResumeFrom: G._globalLinkedList.resumeFrom,
+      _savedLinkedListResumeNode: G._globalLinkedList.resumeNode
+    };
+    return backup;
+  }
+  function restoreGlobalVariables(backup) {
+    G.alldescendants = [...backup.G.alldescendants];
+    G._ultra_descendants = [...backup._ultra_descendants];
+    G._ultra_index = backup._ultra_index;
+    G._ultra_xLength = backup._ultra_xLength;
+    G._ultra_xLengthRead = backup._ultra_xLengthRead;
+    G._mapping_xLength = backup._mapping_xLength;
+    G._ultra_xLengthBuffer = backup._ultra_xLengthBuffer;
+    G._ultra_lastRect = backup._ultra_lastRect;
+    G._ultra_lastRectNode = backup._ultra_lastRectNode;
+    G.totalReadStrLen = backup.totalReadStrLen;
+    G.lastReadstr = backup.lastReadstr;
+    G.fromEnd = backup.fromEnd;
+    G.nodesToWords = [...backup.nodesToWords];
+    G.wordsToNodes = [...backup.wordsToNodes];
+    G._ultra_Xstr = backup._ultra_Xstr;
+    G._globalLinkedListChildren = [...backup._globalLinkedListChildren];
+    G._allDescendantsCounter = backup._allDescendantsCounter;
+    G._globalLinkedList = new LinkedList();
+    G._globalLinkedList.next = backup._savedLinkedListFirstNode;
+    G._globalLinkedList.size = backup._savedLinkedListSize;
+    G._globalLinkedList.tail = backup._savedLinkedListTail;
+    G._globalLinkedList.resumeFrom = backup._savedLinkedListResumeFrom;
+    G._globalLinkedList.resumeNode = backup._savedLinkedListResumeNode;
+  }
+  function backupEmergencyRescan() {
+    emergencyRescanBackup = {
+      start: emergency_rescan_obj.start,
+      lastValue: emergency_rescan_obj.lastValue,
+      interVal: emergency_rescan_obj.interVal,
+      end: emergency_rescan_obj.end,
+      sendClickCalled: G.sendClickCalled,
+      lastTmpCharIndex: emergency_rescan_obj.lastTmpCharIndex,
+      tmpCharIndex: emergency_rescan_obj.tmpCharIndex
+    };
+    return emergencyRescanBackup;
+  }
+  function restoreEmergencyRescan() {
+    emergency_rescan_obj.start = emergencyRescanBackup.start;
+    emergency_rescan_obj.lastValue = emergencyRescanBackup.lastValue;
+    emergency_rescan_obj.interVal = emergencyRescanBackup.interVal;
+    emergency_rescan_obj.end = emergencyRescanBackup.end;
+    emergency_rescan_obj.tmpCharIndex = emergencyRescanBackup.tmpCharIndex;
+    emergency_rescan_obj.lastTmpCharIndex = emergencyRescanBackup.lastTmpCharIndex;
+    G.sendClickCalled = emergencyRescanBackup.sendClickCalled;
+  }
+  function resetObjValues() {
+    emergency_rescan_obj.richCaretIndex = 0;
+    emergency_rescan_obj.lastValue = 0;
+    emergency_rescan_obj.end = 0;
+    emergency_rescan_obj.interVal = 0;
+    emergency_rescan_obj.index = 0;
+    emergency_rescan_obj.tmpCharIndex = 0;
+    emergency_rescan_obj.lastTmpCharIndex = 0;
+  }
+  function updateObjData() {
+    G.debugSelectionVar === 1 && (G.somethingHasChanged = true);
+    holdOffOnScanning = false;
+    if (scannedOriginalText) {
+      emergency_rescan_obj.richCaretIndex = 0;
+      emergency_rescan_obj.lastValue = 0;
+      emergency_rescan_obj.end = 0;
+      emergency_rescan_obj.interVal = 0;
+      holdOffOnScanning = true;
+      scannedOriginalText = false;
+      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
+        G.sendClickCalled = 1;
+        emergencyRescanBackup.sendClickCalled = 1;
+      } else {
+        G.sendClickCalled = 2;
+        emergencyRescanBackup.sendClickCalled = 2;
+      }
+    }
+    if (G.FirstSentenceSendClickCalled > 0) {
+      if (G.FirstSentenceSendClickCalled == 2) {
+        emergency_rescan_obj.richCaretIndex = 0;
+      }
+      G.FirstSentenceSendClickCalled--;
+    } else {
+      emergency_rescan_obj.richCaretIndex = 0;
+    }
+    if (G.sendClickCalled > 0) {
+      holdOffOnScanning = true;
+      G.sendClickCalled--;
+    }
+    emergency_rescan_obj.start = 0;
+    emergency_rescan_obj.lastValue = emergency_rescan_obj.interVal;
+    emergency_rescan_obj.interVal = G.lastoffset;
+    emergency_rescan_obj.end = G.offset - G.lastoffset;
+  }
+
+  // src/scan.js
+  function MapForReplace(OriginalStr) {
+    const linkedList = new LinkedList();
+    for (var i2 = 0; i2 < OriginalStr.length; i2++) {
+      linkedList.insertToTail(OriginalStr.substring(i2, i2 + 1), i2);
+    }
+    replaceValuesInList(linkedList);
+    return linkedList;
+  }
+  function replaceGlobally(original, searchTxt, replaceTxt) {
+    const regex2 = new RegExp(searchTxt, "gi");
+    return original.replace(regex2, replaceTxt);
+  }
+  function addXLength(tmpLength) {
+    if (G._mapping_xLength) {
+      G._ultra_xLength += tmpLength;
+    }
+  }
+  function recurseAndAdd(el2, descendants, fromshadow = false, findshadow = false) {
+    var children = el2.childNodes;
+    var tmpLength = 0;
+    if (children == null || children.length == 0) {
+      if (!findshadow && (st.allowBR && (el2.nodeName === "BR" || el2.nodeName === "P") || el2.nodeValue != null && (tmpLength = trimmer(el2.nodeValue).length) > 0)) {
+        addXLength(tmpLength);
+        !findshadow && descendants.push(el2);
+      }
+    } else {
+      if (isItHidden(el2) == false) {
+        for (let i2 = 0; i2 < children.length; i2++) {
+          if (children[i2].shadowRoot) {
+            recurseAndAdd(children[i2].shadowRoot, descendants, true, findshadow);
+            findshadow && descendants.push(children[i2]);
+          }
+          recurseAndAdd(children[i2], descendants, fromshadow, findshadow);
+        }
+      }
+    }
+  }
+  function findShadowChild(el2, selection2) {
+    let recursed = false;
+    if (G.shadow_descendants.length == 0) {
+      recurseAndAdd(el2, G.shadow_descendants, false, true);
+      recursed = true;
+    }
+    for (let j = 0; j < 2; j++) {
+      for (let i2 = 0; i2 < G.shadow_descendants.length; i2++) {
+        if (G.shadow_descendants[i2].shadowRoot) {
+          let sel = G.shadow_descendants[i2].shadowRoot.getSelection();
+          if (sel?.anchorNode?.nodeValue != null) {
+            return sel;
+          }
+        }
+      }
+      if (recursed) {
+        break;
+      }
+      G.shadow_descendants = [];
+      recurseAndAdd(el2, G.shadow_descendants, false, true);
+      recursed = true;
+    }
+    return selection2;
+  }
+  function mapNodesFromRootVal(t, descendants) {
+    if (document && document.body && document.body.children) {
+      for (let i2 = 0; i2 < t.length; i2++) {
+        var tmpNode;
+        if (t[i2].shadowRoot) {
+          tmpNode = t[i2].shadowRoot;
+          recurseAndAdd(tmpNode, descendants, true);
+        }
+        tmpNode = t[i2];
+        if (isItHidden(tmpNode, false) == false && checker(tmpNode.tagName.toLowerCase())) {
+          recurseAndAdd(tmpNode, descendants);
+        }
+      }
+    }
+  }
+  function getNextTarget(_curentTarget) {
+    let i2 = G._ultra_index;
+    if (G.resumeFromTarget > 0) {
+      i2 = G.resumeFromTarget;
+      G.resumeFromTarget = 0;
+    }
+    for (; i2 < G._ultra_descendants.length; i2++) {
+      var targetIndex = -1;
+      if (G._ultra_index == 0) {
+        if (_curentTarget == G._ultra_descendants[i2].parentNode || _curentTarget == G._ultra_descendants[i2] || isBookMark(G._ultra_descendants[i2])) {
+          targetIndex = i2;
+        } else {
+          G._ultra_xLengthRead += trimmer(G._ultra_descendants[i2].nodeValue).length;
+        }
+      } else {
+        targetIndex = G._ultra_index;
+      }
+      if (targetIndex >= 0) {
+        values = traverseTargets(targetIndex);
+        if (values[1] != null) {
+          G._ultra_index = values[1];
+        }
+        return values;
+      }
+    }
+    return null;
+  }
+  function traverseTargets(targetIndex, commit = true) {
+    var ultraNode = G._ultra_descendants;
+    for (var j = targetIndex; j < ultraNode.length; j++) {
+      if (checkAllParents(ultraNode[j]) || filterByAttributeNameAndValue(ultraNode[j])) {
+        continue;
+      }
+      try {
+        if (ultraNode[j].nodeName.match(/\bp\b/gi)) {
+          let tmpBR = "\n";
+          if (commit) {
+            G.constantlyChangingContent && (G._ultra_Xstr += tmpBR);
+            insertListToTail(tmpBR);
+          }
+          return [ultraNode[j], j + 1, tmpBR];
+        } else if (ultraNode[j].nodeName.match(/\bbr\b/gi)) {
+          let tmpBR = "\n";
+          const style = window.getComputedStyle(ultraNode[j]);
+          if (style.display === "none" || style.visibility === "hidden") {
+            tmpBR = "";
+          }
+          if (commit) {
+            G.constantlyChangingContent && (G._ultra_Xstr += tmpBR);
+            insertListToTail(tmpBR);
+          }
+          return [ultraNode[j], j + 1, tmpBR];
+        } else if (ultraNode[j] && ultraNode[j].nodeValue) {
+          var tmpStr = ultraNode[j].nodeValue;
+          var voiceChange = "";
+          commit && (voiceChange = nodeReplace(tmpStr, ultraNode[j]).added);
+          if (!hasWhiteSpaceStyle(ultraNode[j])) {
+            tmpStr = replaceGlobally(tmpStr, "\n", " ");
+          }
+          if (trimmer(tmpStr).length > 0) {
+            var NewLineOrSpaceOrNothing = "";
+            if (tmpStr != " " && (trimmer(tmpStr, true).length > 0 || areThereDelimiters(tmpStr))) {
+              if (tmpStr.replace(/\s{2,}/, " ") != " ") {
+                NewLineOrSpaceOrNothing = newlineSpaceOrNothign(ultraNode[j], commit);
+              }
+              if (commit) {
+                G.constantlyChangingContent && (G._ultra_Xstr += callReplace(NewLineOrSpaceOrNothing + tmpStr));
+                if (NewLineOrSpaceOrNothing.length > 0) {
+                  insertListToTail(NewLineOrSpaceOrNothing);
+                }
+                if (G.attributeName && G.attributeValue && voiceChange.length > 0) {
+                  insertListToTail(voiceChange + tmpStr + " ...", voiceChange.length * -1);
+                } else {
+                  insertListToTail(tmpStr);
+                }
+              }
+            } else {
+              if (commit) {
+                G.constantlyChangingContent && (G._ultra_Xstr += tmpStr);
+                insertListToTail(tmpStr);
+              }
+            }
+            if (commit) {
+              addBuffer(trimmer(ultraNode[j].nodeValue).length);
+            }
+            tmpStr = callReplace(tmpStr);
+            commit && (tmpStr = nodeReplace(tmpStr, ultraNode[j]).tmpStr);
+            return [ultraNode[j], j + 1, NewLineOrSpaceOrNothing, tmpStr];
+          }
+        }
+      } catch (Ex) {
+      }
+    }
+    return [null, null, null];
+  }
+  function newlineSpaceOrNothign(el2, commit) {
+    let str = "";
+    const regxMatch = /\btext\b|\bbdi\b|\bspan\b|\bfont\b|\bbasefont\b|\bstrong\b|\bem\b|\bsup\b|\bi\b|\bcode\b|\ba\b|\bb\b|\btime\b|\bkbd\b|\bmark\b|\bsamp\b|\bsub\b|\bu\b|\bwbr\b|\bvar\b|\bli\b/gi;
+    if (el2.parentNode.tagName.match(regxMatch)) {
+      var parent = findNearestBlockContainer(el2) ?? findTopParent(el2, regxMatch);
+      str = whatToAdd(parent, commit);
+      if (el2.parentNode.tagName.match(/\ba\b/gi)) {
+        str += " ";
+      }
+      if (G.treatSpanAsDiv == true && str != "\n" && el2.parentNode.tagName.match(/\bspan\b/gi)) {
+        str += " ";
+      }
+    } else {
+      str = whatToAdd(el2, commit);
+    }
+    return str;
+  }
+  function checkID(id, value) {
+    if (id && id.length > 0 && id.indexOf(value)) {
+      return true;
+    }
+    return false;
+  }
+  function checkElementAttributes(element) {
+    el = element.parentNode;
+    while (el instanceof HTMLElement && (checkID(el.getAttribute("id"), "ttsh") || checkID(el.getAttribute("id"), "ttshmyHighlight") || checkID(el.getAttribute("id"), "mycustomreadxhspan"))) {
+      el = el.parentNode;
+    }
+    if (el instanceof HTMLElement) {
+      if (G.attributeValue && G.attributeName && G.attributeValue.trim().length > 0 && el.getAttribute(G.attributeName)) {
+        if (el.getAttribute(G.attributeName).toLowerCase().indexOf(G.attributeValue) >= 0) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function nodeReplace(tmpStr, element) {
+    if (checkElementAttributes(element) == true) {
+      let css_before = window.getComputedStyle(element.parentNode, ":before").content;
+      let remove = "x";
+      if (G.removeNickNames) {
+        remove = "o";
+      }
+      let before = "";
+      if (css_before && css_before.match(/@/g)) {
+        return { tmpStr, added: "" };
+      }
+      tmpStr = "ApplyVoiceChange:" + remove + " " + before + tmpStr + " ...";
+      let str = "ApplyVoiceChange:" + remove + " ";
+      return { tmpStr, added: str };
+    }
+    return { tmpStr, added: "" };
+  }
+  function findTopParent(node, regxMatch) {
+    while (node.parentNode.tagName.match(regxMatch)) {
+      node = node.parentNode;
+    }
+    return node;
+  }
+  function addBuffer(BLength) {
+    G._ultra_xLengthBuffer += BLength;
+  }
+  function isCurrentItemFollowedByANewLine() {
+    if (G._ultra_index > 0) {
+      var values2 = traverseTargets(G._ultra_index, false);
+      if (values2 && values2[2] != null) {
+        return values2[2] == "\n";
+      } else {
+        return true;
+      }
+    }
+    return false;
+  }
+  function areThereMoreElements() {
+    if (G._ultra_index > 0) {
+      var values2 = traverseTargets(G._ultra_index, false);
+      if (values2 && values2[2] != null) {
+        return { hasMore: true, values: values2 };
+      } else {
+        return { hasMore: false, values: null };
+      }
+    }
+    return { hasMore: true, values: null };
+  }
+  function whatToAdd(node, commit = true) {
+    var addition = "";
+    var target = node.nodeType === 3 ? node.parentNode : node;
+    var rect = target.getBoundingClientRect();
+    if (G._ultra_lastRect != null) {
+      if (G._ultra_lastRect == rect) {
+        addition = "";
+      } else if (pointInRect(G._ultra_lastRect.left, G._ultra_lastRect.top, G._ultra_lastRect.right, G._ultra_lastRect.bottom, rect.left, rect.top)) {
+        addition = "";
+      } else if (G._ultra_lastRect.bottom == rect.bottom && pointInRect(rect.left, rect.top, rect.right, rect.bottom, G._ultra_lastRect.left, G._ultra_lastRect.top)) {
+        addition = "";
+      } else if (!theSame(G._ultra_lastRect, rect)) {
+        addition = "\n";
+      } else if (G._ultra_lastRect.left == rect.left && G._ultra_lastRect.top == rect.top) {
+        addition = "";
+      } else {
+        addition = " ";
+      }
+      if (addition == "" && target !== G._ultra_lastRectNode) {
+        addition = " ";
+      }
+    }
+    if (commit) {
+      G._ultra_lastRect = rect;
+      G._ultra_lastRectNode = target;
+    }
+    return addition;
+  }
+  function mapIndexForHighlight(shouldAwait = false) {
+    if (G.readMultipleNodes == true) {
+      G.mappingMultipleNodes = true;
+      st.allowBR = true;
+    }
+    G._ultrafast = true;
+    if (document && document.body && document.body.children) {
+      if (G.doc != null) {
+        if (G.serverAddress && G.serverAddress.trim().length > 0) {
+          if (st.lastPos == -1 || shouldIHighlight(st.SIH_offset)) {
+          }
+        } else {
+          removeMyHighlight();
+        }
+      }
+      setTargetBufferVariables();
+      getTargetBuffer();
+      processKeyValuesForReplace("\\s{2,}", { value: " ", params: "ig" }, G._globalLinkedList, G._globalLinkedList.giveMeTheString());
+      if (G.emergencyRescanEnabled) {
+        setEmergency_rescan_contents(
+          G._globalLinkedList.giveMeTheString().replace(/ApplyVoiceChange:.|\.\.\./gm, "")
+        );
+        resetEmergencyRescanState();
+        setScannedOriginalText(true);
+      }
+      replaceValuesInList(G._globalLinkedList);
+      G.x = G._globalLinkedList.giveMeTheString();
+      G.x = removeEmoji(G.x);
+      mapSpanX();
+      if (G.outputOriginalText) {
+        console.log("ORIGINAL TEXT:");
+        console.log(G.x);
+      }
+      G.x = eraseWords(G.x);
+      return;
+    } else {
+      return;
+    }
+  }
+  function setTargetBufferVariables() {
+    if (G.alldescendants.length == 0) {
+      G._ultra_descendants = [];
+      G._ultra_index = 0;
+      G._ultra_xLength = 0;
+      G._ultra_xLengthRead = 0;
+      var t = document.body.children;
+      G._mapping_xLength = true;
+      mapNodesFromRootVal(t, G._ultra_descendants);
+      G._mapping_xLength = false;
+    } else {
+      G._ultra_xLengthRead += G._ultra_xLengthBuffer;
+    }
+    G._ultra_xLengthBuffer = 0;
+    G._ultra_lastRect = null;
+    G.totalReadStrLen = 0;
+    G.lastReadstr = "";
+    G.fromEnd = false;
+    G.alldescendants = [];
+    G.nodesToWords = [];
+    G.wordsToNodes = [];
+    G._ultra_Xstr = "";
+    G._globalLinkedList = new LinkedList();
+    G._globalLinkedListChildren = [];
+    G._allDescendantsCounter = 0;
+  }
+  function getTargetBuffer() {
+    var i2;
+    var nextTarget;
+    for (i2 = 0; G._curentTarget && (nextTarget = getNextTarget(G._curentTarget)) != null; i2++) {
+      if (nextTarget && nextTarget[0]) {
+        if (!nextTarget[0].nodeName.match(/\bbr\b|\bp\b/gi)) {
+          G.alldescendants.push(nextTarget[0]);
+          G._allDescendantsCounter++;
+        }
+      } else {
+        break;
+      }
+      G._ultra_Loops = i2;
+      var readTargetsValues = traverseTargets(G._ultra_index, false);
+      var readTargets = readTargetsValues[0];
+      if (readTargets && (G.richCaretIndex == 0 || !insideCur(readTargets, G._curentTarget)) && readTargets.parentNode !== nextTarget[0].parentNode) {
+        if (G.constantlyChangingContent) {
+          if (nextTarget && nextTarget.length == 4 && readTargets && nextTarget[0].nodeValue !== void 0) {
+            if (isCurrentItemFollowedByANewLine() && isNotEmpty(G._ultra_Xstr)) {
+              break;
+            }
+          }
+        } else if ((G._ultra_xLengthBuffer > 600 || G._ultra_xLengthBuffer > 400 && i2 > 30) && isCurrentItemFollowedByANewLine()) {
+          break;
+        } else if ((G._ultra_xLengthBuffer > 2500 || G._ultra_xLengthBuffer > 1500 && i2 > 40) && isCurrentItemFollowedByANewLine()) {
+          break;
+        }
+      }
+    }
+    G._curentTarget = nextTarget;
+    G._ultra_Loops = i2;
+  }
+  function mapSpanX() {
+    var curLength = 0;
+    G.spanxLocations = [];
+    G.spanidOfAlldescendants = Array(G.alldescendants.length).fill(-1);
+    G.alldescendantsToSpanid = Array(G.alldescendants.length).fill(-1);
+    G.wordsToNodes = [];
+    G.nodesToWords = [];
+    var current2 = G._globalLinkedList?.next;
+    var nodeIndex = -1;
+    let mapIndexOffset = 0;
+    i = 0;
+    while (current2 != null) {
+      G.nodesToWords[curLength] = curLength;
+      G.wordsToNodes[curLength] = curLength;
+      if (current2?.extra?.nodeIndex != nodeIndex) {
+        G.spanxLocations.push(curLength);
+        let nu = mapIndexOffset;
+        mapIndexOffset++;
+        G._globalLinkedListChildren[nu] = current2;
+        G.spanidOfAlldescendants[nu] = current2?.extra?.nodeIndex;
+        G.alldescendantsToSpanid[current2?.extra?.nodeIndex] = nu;
+      }
+      nodeIndex = current2?.extra?.nodeIndex;
+      current2 = current2.next;
+      curLength++;
+    }
+    G.nodesToWords[curLength] = curLength;
+    G.wordsToNodes[curLength] = curLength;
+    G.spanxLocations.push(curLength);
+  }
+  function isNotEmpty(str) {
+    return trimmer(isItAWord(eraseWords(str), voices2[G.currentVoice].name)).length > 0;
+  }
+  function callReplace(tmpStr) {
+    tmpStr = MapForReplace(tmpStr).giveMeTheString();
+    var reg = new RegExp(G.unified_emoji_ranges.join("|"), "g");
+    if (G.readMultipleNodes == true) {
+      tmpStr = tmpStr.replace(reg, G.spaceAlternative);
+    } else {
+      tmpStr = tmpStr.replace(reg, " ");
+    }
+    return tmpStr;
+  }
+  function removeEmoji(tmpStr) {
+    var reg = new RegExp(G.unified_emoji_ranges.join("|"), "g");
+    if (G.readMultipleNodes == true) {
+      tmpStr = tmpStr.replace(reg, G.spaceAlternative);
+    } else {
+      tmpStr = tmpStr.replace(reg, " ");
+    }
+    return tmpStr;
+  }
+  function areThereDelimiters(myTrim) {
+    var word_regexp = /[\.\?\!'"]|[\u2018\u2019\u201A\u201B\u2032\u2035]|[\u201C\u201D\u201E\u201F\u2033\u2036]/;
+    if (myTrim.match(word_regexp)) {
+      return true;
+    }
+    return false;
+  }
+  function isBookMark(ultraNode) {
+    if (G._ultrafast && trimmer(ultraNode.nodeValue).length > 0 && trimmer(G.bookmarkString).length > 0) {
+      if (ultraNode.nodeValue == G.bookmarkString) {
+        G.bookmarkString = "";
+        return true;
+      }
+    }
+    return false;
+  }
+  function update() {
+    if (G.doc != null) {
+      removeMyHighlight();
+    }
+    if (G.resumeFromTarget == 0) {
+      G.alldescendants = [];
+      G.nodesToWords = [];
+      G.wordsToNodes = [];
+    }
+    mapIndexForHighlight();
+    if (!hasSelection() && G.canceled == false) {
+      highlight();
+    } else if (!hasSelection() && G.lastDoc != null && G.supressHighlight == false) {
+      highlight(false);
+    }
+  }
+  function updateIndexes(ms = 2e3, shouldUpdate = false) {
+    update();
+  }
+
+  // src/click.js
+  function delayedClick(btn) {
+    setTimeout(function() {
+      if (G.nodesToWords) {
+        removeMultipleNodeHilights();
+      }
+    }, 500);
+    setTimeout(function() {
+      st.siteBeforeClick = window.location.href;
+      btn.click();
+      readFromUnchangingPage();
+    }, 1e3);
+  }
+  function readFromUnchangingPage() {
+    console.log("auto read");
+    setTimeout(function() {
+      if (st.siteBeforeClick != window.location.href) {
+        G.pressedOnBookmarkOrPlay = false;
+        autoClickToStart(G.urlDataArray[0].website, G.urlDataArray[0].nt, G.urlDataArray[0].text);
+      }
+    }, 3e3);
+  }
+  function IsLink(curNode, isDoubleClick = false) {
+    if (G.canceled == false) {
+      return false;
+    }
+    var loopCount = 0;
+    while (curNode) {
+      var tag = curNode.tagName;
+      var lcTag = "";
+      tag && (lcTag = tag.toLowerCase());
+      loopCount++;
+      if (loopCount >= 10 || lcTag === "body" || lcTag === "html") {
+        break;
+      }
+      if ("textarea" === lcTag || "button" === lcTag || "input" === lcTag || lcTag == "a" || isDoubleClick == false && curNode.nodeType < 3 && curNode.hasAttribute("onclick")) {
+        return true;
+      } else {
+        if (curNode) curNode = curNode.parentNode;
+      }
+    }
+    return false;
+  }
+  function clickHandler(evnt) {
+    if (G.canClick == false || evnt.target == st.speechCircle) {
+      return;
+    }
+    if (Math.abs(evnt.pageX - st.xloc) > 10 || Math.abs(evnt.pageY - st.yloc) > 10) {
+      return;
+    }
+    try {
+      if (G.canceled == false) {
+        if (G.listenForShiftKey && !st.isShiftKeyDown) {
+          return;
+        }
+        if (!G.readingFromOCR) {
+          sendClick(evnt);
+        }
+      } else {
+        chrome.storage.local.get(
+          {
+            onOff: "on",
+            isPlaying: "off"
+          },
+          function(data) {
+            if (data.onOff !== "off" && data.isPlaying == "off") {
+              st.drag?.updateDragged(false);
+              if (G.listenForShiftKey && !st.isShiftKeyDown) {
+                return;
+              }
+              if (evnt.type == "dblclick") {
+                G.allowEditableScan = false;
+                if (IsLink(evnt.target, true) == false) {
+                  if (hasSelection() && getWordClicked() != null) {
+                    sendClick(null, window.getSelection().anchorNode.parentNode);
+                  } else {
+                    sendClick(evnt);
+                  }
+                }
+                G.allowEditableScan = false;
+              } else {
+                if (G.useDoubleClick == false) {
+                  sendClick(evnt);
+                }
+              }
+            }
+          }
+        );
+      }
+    } catch (Ex) {
+      console.log(Ex);
+    }
+  }
+  function fillEventNodes(evnt) {
+    st.allEventNodes = [];
+    var elms = document.elementFromPoint(evnt.x, evnt.y);
+    if (elms) {
+      recurseAndAdd(elms, st.allEventNodes);
+    }
+    elms = document.elementsFromPoint(evnt.x, evnt.y);
+    if (elms && elms.length > 1) {
+      recurseAndAdd(elms[1], st.allEventNodes);
+    }
+    for (var i2 = 0; i2 < evnt.target.childNodes.length; i2++) {
+      recurseAndAdd(evnt.target.childNodes[i2], st.allEventNodes);
+    }
+  }
+  function findTrigger(searchThrough = G.alldescendants) {
+    var trigger2 = -1;
+    if (searchThrough == null || !G.alldescendantsToSpanid) {
+      return trigger2;
+    }
+    loop1: for (var i2 = 0, max = searchThrough.length; i2 < max; i2++) {
+      for (var j = 0, maxyy = st.allEventNodes.length; j < maxyy; j++) {
+        if (st.allEventNodes[j] === searchThrough[i2] && G.alldescendantsToSpanid[i2] != -1) {
+          G.alldescendantsToSpanid[i2] && (trigger2 = G.alldescendantsToSpanid[i2]);
+          !G.alldescendantsToSpanid[i2] && (trigger2 = i2);
+          break loop1;
+        }
+      }
+    }
+    return trigger2;
+  }
+  function shouldDeepScan() {
+    if (G._ultrafast == true && findTrigger(G._ultra_descendants) != -1) {
+      G._ultra_index = 0;
+      G._ultra_xLengthRead = 0;
+      G._ultra_xLengthBuffer = 0;
+      G._ultra_lastRect = null;
+      return false;
+    }
+    return true;
+  }
+  function hasSelection() {
+    if (G.readingFromOCR == true) {
+      resetOCR();
+      return false;
+    }
+    if (st.drag?.wasDragged == true) {
+      return false;
+    }
+    selection = window.getSelection();
+    if (selection && selection.rangeCount > 0 || selection.focusNode != null && selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0) {
+      if (selection.anchorNode != null && Math.abs(selection.getRangeAt(0).startOffset - selection.getRangeAt(0).endOffset) == 0 && selection.anchorNode.nodeValue == null) {
+        if (selection.anchorNode.nodeValue == null) {
+          selection = findShadowChild(selection.anchorNode, selection);
+        }
+        if (!G.myHilightSpan) {
+          return true;
+        }
+      }
+      var range = selection.getRangeAt(0);
+      if (Math.abs(range.endOffset - range.startOffset) > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function compareSelectionPosition(selection2) {
+    let position = selection2.anchorNode.compareDocumentPosition(selection2.focusNode);
+    if (position == 2) {
+      return 1;
+    }
+    return 0;
+  }
+  function getWordClicked() {
+    selection = window.getSelection();
+    if (selection && selection.rangeCount > 0 || selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0) {
+      if (selection.anchorNode.nodeValue == null) {
+        selection = findShadowChild(selection.anchorNode, selection);
+      }
+      var range = selection.getRangeAt(0);
+      var tmpNodex = [selection.anchorNode, selection.focusNode];
+      var node = tmpNodex[compareSelectionPosition(selection)];
+      var startOffset = range.startOffset;
+      st.allEventNodes = [];
+      st.allEventNodes.push(node);
+      if (G.doc != null && isHilightSpan(node) || isHilightSpan(selection.focusNode)) {
+        st.allEventNodes = [];
+        st.allEventNodes.push(G.doc.firstChild);
+        startOffset = 0;
+      }
+      if (node && node.textContent && node.textContent.length > 0) {
+        var totalStr = node.textContent.substring(0, startOffset);
+        var L1 = totalStr.length;
+        totalStr = callReplace(totalStr);
+        var L2 = totalStr.length;
+        startOffset = startOffset - (L1 - L2);
+      }
+      var word_regexp = /\s+/;
+      trigger = findTrigger();
+      if (node.textContent == "" && trigger < 0) {
+        return null;
+      }
+      if (trigger >= 0 && startOffset > 0) {
+        while (trigger >= 0 && startOffset > 0 && !totalStr.charAt(startOffset).match(word_regexp)) {
+          startOffset--;
+        }
+        if (totalStr.charAt(startOffset).match(word_regexp)) {
+          startOffset++;
+        }
+      }
+      G.richCaretIndex = G.spanxLocations[trigger] + startOffset;
+      if (G.readMultipleNodes && G.nodesToWords) {
+        G.richCaretIndex = G.nodesToWords[G.richCaretIndex];
+      }
+      return node;
+    }
+    return null;
+  }
+  function findElementByYCoordinateInsideEventNode(my_py) {
+    try {
+      for (var i2 = 0; i2 < st.allEventNodes.length; i2++) {
+        var textNode = st.allEventNodes[i2];
+        var range = document.createRange();
+        range.selectNodeContents(textNode);
+        var domRect = range.getClientRects();
+        if (domRect.length > 0) {
+          if (domRect[0].bottom > my_py) {
+            var tmp = st.allEventNodes[i2];
+            let evntRect = st.allEventNodes[0].parentNode.getBoundingClientRect();
+            if (evntRect.height != 0 && evntRect.bottom < domRect[0].bottom && st.allEventNodes[0].nodeValue.replace(/\s{2,}/, " ") != " ") {
+              tmp = st.allEventNodes[0];
+            }
+            if (!isItHidden(tmp)) {
+              st.allEventNodes = [];
+              st.allEventNodes.push(tmp);
+              return tmp;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      return void 0;
+    }
+  }
+  function sendClick(evnt, curentTarget = null, attempts = 0) {
+    if (attempts == 0) {
+      if (evnt != null) {
+        if (G.allowEditableScan && traverseIsEditable(evnt.target)) {
+          return;
+        }
+        if (evnt.type != "dblclick" && IsLink(evnt.target)) {
+          return;
+        }
+        fillEventNodes(evnt);
+        curentTarget = findElementByYCoordinateInsideEventNode(evnt.y);
+        if (curentTarget != void 0) {
+          evnt = null;
+          clearSelection();
+        }
+      } else if (curentTarget != null && curentTarget[0] != "bookmark") {
+        if (G.allowEditableScan && traverseIsEditable(curentTarget)) {
+          return;
+        }
+        st.allEventNodes = [];
+        for (var i2 = 0; i2 < curentTarget.length; i2++) {
+          recurseAndAdd(curentTarget[i2], st.allEventNodes);
+        }
+        let tmpTarget = findElementByYCoordinateInsideEventNode(G.py);
+        if (tmpTarget == void 0) {
+          curentTarget = st.allEventNodes[0];
+        } else {
+          curentTarget = tmpTarget;
+        }
+      }
+      if (Array.isArray(curentTarget) && curentTarget[0] == "bookmark") {
+        curentTarget = curentTarget[0];
+      }
+    }
+    if (hasSelection()) {
+      let tar = getWordClicked();
+      tar && (curentTarget = tar);
+    }
+    let trigger2 = findTrigger();
+    if (curentTarget == "bookmark" && G._ultra_descendants && G._ultra_descendants[0] != null) {
+      trigger2 = 0;
+    }
+    if (curentTarget != "bookmark") {
+      G.bookmarkString = "";
+    }
+    if (!curentTarget && evnt != null) {
+      curentTarget = evnt.target;
+    }
+    var match = isHilightSpan(curentTarget);
+    if (G.rescan && attempts == 0 && st.dialogIsOpen == false && G.canceled == true && match == false) {
+      trigger2 = -1;
+    }
+    if (st.dialogIsOpen == false && trigger2 == -1 && G.canceled == true && match == false) {
+      if (attempts == 0 && (curentTarget != null || G.x == null)) {
+        G._curentTarget = curentTarget;
+        Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0]);
+        if (G.rescan || shouldDeepScan()) {
+          updateIndexes(10, true);
+        } else {
+          removeMyHighlight();
+          mapIndexForHighlight();
+        }
+        sendClick(evnt, curentTarget, 1);
+        return;
+      }
+    }
+    if (evnt && curentTarget.id.indexOf("ttsh") >= 0 || match) {
+      togglePlayButton();
+    } else {
+      if (G.canceled == true && !evnt && hasSelection() && getWordClicked()) {
+        togglePlayButton();
+        return;
+      }
+      if (G.canceled == true && trigger2 >= 0) {
+        stopOrPauseSynthesis();
+        clickorendHighlightReset();
+        G.richCaretIndex = G.spanxLocations[trigger2];
+        if (G.readMultipleNodes && G.nodesToWords) {
+          G.richCaretIndex = G.nodesToWords[G.richCaretIndex];
+        }
+        readText();
+        clearSelection();
+      } else if (G.canceled == false) {
+        G.canceled = true;
+        unHilight();
+        stopOrPauseSynthesis();
+        sendMessageToBackground("paused");
+        clickorendHighlightReset();
+        clearSelection();
+        if (G.playingInPopup) {
+          sendMessageToBackground("paused from pause");
+        }
+      }
+    }
+  }
+  function clearSelection() {
+    window.getSelection().removeAllRanges();
+  }
+  function isHilightSpan(curentTarget) {
+    if (G.myHilightSpan && curentTarget && curentTarget.parentNode) {
+      if (curentTarget === G.myHilightSpan || curentTarget.parentNode === G.myHilightSpan || curentTarget.parentNode && curentTarget.parentNode.parentNode === G.myHilightSpan) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function spaceBarWasPressed() {
+    chrome.storage.local.get({ onOff: "on", isPlaying: "off" }, function(data) {
+      st.drag?.updateDragged(false);
+      if (data.onOff !== "off" && data.isPlaying == "off") {
+        if (hasSelection()) {
+          if (G.playPauseShortcutKey.trim().toLowerCase() !== "space") {
+            G.allowEditableScan = false;
+          }
+          sendClick(null, window.getSelection().anchorNode.parentNode);
+          G.allowEditableScan = true;
+        } else if (autoPlayThisSite(false)) {
+          G.allowEditableScan = false;
+          sendClick(null, autoPlayThisSite());
+          G.allowEditableScan = true;
+        } else {
+          togglePlayButton();
+        }
+      }
+    });
+  }
+  function processClickEventFromMessage(i2, toggle) {
+    if (G.canceled == false || toggle && G.lastDoc != null) {
+      togglePlayButton();
+    } else {
+      let target = [];
+      target.push(G._ultra_descendants[i2].parentNode);
+      sendClick(null, target);
+    }
+  }
+
+  // src/sentencesplit.js
+  var SENTENCE_BREAK = /(?<![A-Z][a-z]{1,2})(?:! [^a-z0-9]|\? [^a-z0-9]|\. [^a-z0-9.])|(?:\."|\?|!|\n)/;
+  var ENDS_SENTENCE_BEFORE_NEWLINE = /[!?.](?:[^0-9a-z])?\n/i;
+  function getIndex(str, start) {
+    const requestedStart = start;
+    if (start == 1 && G.lastOffsetTracker != start) {
+      start = 0;
+    }
+    G.lastOffsetTracker = requestedStart;
+    const isCloudVoice = isItGoogle() || isKokoroTTS();
+    if (isCloudVoice) {
+      G._maximumChars = isKokoroTTS() ? 750 : 250;
+      if (G.readMultipleNodes) {
+        return cloudVoiceBreak(str, start);
+      }
+    } else {
+      G._maximumChars = 700;
+    }
+    if (!G.NotOnboundary && G.readMultipleNodes) {
+      return lineBreak(str, start);
+    }
+    return spanBreak(str, start || 0);
+  }
+  function capLength(str, index, start) {
+    const max = G._maximumChars;
+    if (!(index > max)) {
+      return index + start + 1;
+    }
+    const chunk = str.substring(start, start + max);
+    const lastSentenceEnd = [...chunk.matchAll(/[.!?] |\.!?$/gm)].pop();
+    if (lastSentenceEnd && lastSentenceEnd.index > 1) {
+      return start + lastSentenceEnd.index + 1;
+    }
+    let cutOff = Math.max(...[", ", ". ", "! ", "? "].map((mark) => chunk.lastIndexOf(mark)));
+    if (cutOff == -1) {
+      cutOff = chunk.lastIndexOf(" ");
+      if (cutOff > 0) cutOff--;
+    }
+    return cutOff == -1 ? start + max : start + cutOff + 1;
+  }
+  function breakAt(str, index, start) {
+    return adjustForTrailingChar(str, capLength(str, index, start));
+  }
+  function adjustForTrailingChar(str, end) {
+    if (end > 0 && str.charAt(end - 1) == "\n") {
+      return end - 1;
+    }
+    const next = str.charAt(end);
+    const afterNext = str.charAt(end + 1);
+    if (next != " " && /[ \n]/.test(afterNext) && !/[0-9]/.test(next)) {
+      return end + 1;
+    }
+    return end;
+  }
+  function cloudVoiceBreak(str, start) {
+    const text = str.substring(start).replace(/^\n/, " ");
+    let chosen = null;
+    for (const match of text.matchAll(new RegExp(SENTENCE_BREAK, "g"))) {
+      if (chosen && match[0] === "\n") break;
+      chosen = match;
+      if (match.index > 5) break;
+    }
+    return breakAt(str, chosen ? chosen.index : str.length - start, start);
+  }
+  function lineBreak(str, start) {
+    const text = str.substring(start).replace(/^\n/, " ");
+    const newline = text.indexOf("\n");
+    if (newline == -1) {
+      return breakAt(str, str.length - start, start);
+    }
+    const nextParent = nextParentsElement(start - 1, text);
+    const endsSentence = ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, newline + 3));
+    const extend = nextParent && newline + 1 < nextParent && !endsSentence;
+    return breakAt(str, extend ? nextParent : newline, start);
+  }
+  function spanBreak(str, start) {
+    const multiple = G.readMultipleNodes;
+    const mapped = multiple && G.nodesToWords;
+    if (multiple && start > 0 && !isDelimiter(str.charAt(start - 1))) {
+      start--;
+    }
+    let text = str.substring(start, start + G._maximumChars + 100);
+    if (multiple) {
+      text = replaceGlobally(text, G.spaceAlternative, " ");
+    }
+    const match = SENTENCE_BREAK.exec(text);
+    let sentenceEnd = match ? breakAt(str, match.index, start) : -1;
+    let spanEnd = start;
+    const spans = G.spanxLocations;
+    for (let i2 = 0; i2 < spans.length; i2++) {
+      const position = mapped ? G.nodesToWords[spans[i2]] : spans[i2];
+      const skip = mapped && position < 0 || start > position;
+      if (!skip) {
+        if (mapped && sentenceEnd < 0) {
+          sentenceEnd = breakAt(str, str.length - start, start);
+        }
+        spanEnd = capLength(str, position - start - 1, start);
+        break;
+      }
+      if (i2 == spans.length - 1) {
+        return capLength(str, str.length - start - (mapped ? 1 : 0), start);
+      }
+    }
+    if (sentenceEnd != -1 && (multiple || sentenceEnd <= spanEnd)) {
+      return sentenceEnd;
+    }
+    if (isNaN(spanEnd) || mapped) {
+      return capLength(str, str.length - start, start);
+    }
+    return spanEnd;
+  }
+  function isDelimiter(letter) {
+    return [".", "!", "?", "\n"].includes(letter);
+  }
+  function nextParentsElement(indx, text) {
+    const spans = G.spanxLocations;
+    if (spans.length == 0) return null;
+    const offsetOf = (i2) => G.nodesToWords[spans[i2]] - indx - 2;
+    let firstNode = null;
+    for (let i2 = 0; i2 < spans.length - 1; i2++) {
+      if (spans[i2 + 1] - 1 <= G.wordsToNodes[indx]) continue;
+      if (firstNode == null) {
+        firstNode = getNodeByIndx(i2);
+        continue;
+      }
+      const node = getNodeByIndx(i2);
+      if (node == null) continue;
+      if (node.parentNode != firstNode.parentNode) return offsetOf(i2);
+      const offset = offsetOf(i2);
+      if (ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, offset + 3))) return offset;
+    }
+    const rest = G.x.length - indx - 1;
+    G.outputWhatIsBeingRead && console.log(rest);
+    return rest;
+  }
+  function getNodeByIndx(indx) {
+    G.mappingMultipleNodes = true;
+    const id = G.spanidOfAlldescendants[indx];
+    const node = G.alldescendants[id];
+    if (G.lastDoc?.firstChild && G.lastDoc.firstChild === node) {
+      return node.parentNode;
+    }
+    const hasText = id >= 0 && node && trimmer(node.nodeValue).length > 0 && node.nodeValue.trim().length > 0;
+    G.mappingMultipleNodes = false;
+    return hasText ? node : null;
+  }
+  function hasWords() {
+    const chunk = G.x.substring(G.lastoffset, G.offset).replace(new RegExp(G.spaceAlternative, "g"), "");
+    const voiceName = voices2[langDetector(chunk)]?.name;
+    return trimmer(isItAWord(chunk, voiceName)).length > 0;
+  }
+  function getNextIndexThatIsNotEmpty() {
+    let attempts = 0;
+    let found = false;
+    do {
+      G.offset = getIndex(G.x, G.lastoffset + 1);
+      attempts++;
+      found = hasWords();
+      if (!found) {
+        G.lastoffset = G.offset;
+        G.beforelastoffset = G.lastoffset;
+        if (G.x.charAt(G.beforelastoffset) == "\n") {
+          G.beforelastoffset++;
+        }
+      }
+      if (G.lastoffset == G.offset && G.offset > G.x.length) {
+        return false;
+      }
+    } while (!found && !(found = hasWords()) && attempts < 200);
+    return found;
+  }
+  function findSentence(startChar) {
+    if (startChar == null) return null;
+    const text = G.x;
+    const isEndPunct = (c) => /[.!?…]/.test(c);
+    let start = startChar;
+    while (start > 0 && text[start - 1] !== "\n" && !isEndPunct(text[start - 1])) {
+      start--;
+    }
+    let end = startChar;
+    while (end < text.length && text[end] !== "\n") {
+      if (isEndPunct(text[end++])) break;
+    }
+    return { start, end, sentence: text.slice(start, end) };
+  }
+
+  // src/keyboard.js
+  function logKey(e) {
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+      st.isShiftKeyDown = e.type === "keydown";
+      return;
+    }
+    if (e.type === "keyup") {
+      return;
+    }
+    if (G.spacebarValue == false) {
+      return;
+    } else {
+      if (G.playPauseShortcutKey == "") {
+        G.playPauseShortcutKey = "Space";
+      }
+    }
+    if (G.playPauseShortcutKey && G.playPauseShortcutKey.endsWith("\u200B")) {
+      const sc = parseShortcut(G.playPauseShortcutKey);
+      if (isEditable(e.target) && (G.playPauseShortcutKey == "Space\u200B" || sc.hasModifier == false)) {
+        return;
+      }
+      if (matchesShortcut(sc, e)) {
+        if (G.canceled == false) {
+          e.preventDefault();
+          togglePlayButton();
+        } else {
+          if (st.extentionIsOn) {
+            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
+              e.preventDefault();
+            }
+          }
+          spaceBarWasPressed();
+        }
+        return;
+      }
+    } else {
+      if ((G.defaultKey == false && validatePlayPause(G.playPauseShortcutKey) || !isEditable(e.target)) && checkShortcutKey(G.playPauseShortcutKey, e)) {
+        if (G.canceled == false) {
+          e.preventDefault();
+          togglePlayButton();
+        } else {
+          if (st.extentionIsOn) {
+            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
+              e.preventDefault();
+            }
+          }
+          spaceBarWasPressed();
+        }
+      }
+    }
+    if (checkShortcutKey(G.nextParagraphShortcut, e)) {
+      if (G.playingInPopup) {
+        sendMessageToBackground("fastforward-to-end");
+        return;
+      }
+      if (G.canceled == false && (G.currentAudio < 0 || st.audioFetchStatus == 1)) {
+        if (st.audioFetchStatus == 1) {
+          st.audioFetchStatus = -1;
+        }
+        st.supressDialog = true;
+        let tmp_currentAudio = G.currentAudio;
+        if (tmp_currentAudio < 0) {
+          if (G.readingFromOCR) {
+            if (getNextIndexThatIsNotEmpty()) {
+              st.supressDialog = false;
+              window.speechSynthesis.cancel();
+              G.canceled = true;
+              setTimeout(() => {
+                G.canceled = false;
+                G.beforelastoffset = G.lastoffset;
+                if (G.x.charAt(G.beforelastoffset) == "\n") {
+                  G.beforelastoffset++;
+                }
+                speakMessage();
+                G.lastoffset = G.offset;
+                SynthesisSpeakMessage(SpeechSynthesisMessage2, true);
+              }, 250);
+              return;
+            }
+          }
+          togglePlayButton();
+        } else {
+          G.currentlyPlayingAudio?.audio?.pause();
+        }
+        setTimeout(() => {
+          resetCanQuitFlags();
+          G.canceled = false;
+          if (tmp_currentAudio >= 0) {
+            G.currentAudio = tmp_currentAudio;
+            G.currentlyPlayingAudio.audio.onended();
+          } else {
+            myOnEnd(null);
+          }
+          st.supressDialog = false;
+        }, 250);
+      }
+    }
+    if (checkShortcutKey(G.lastParagraphShortcut, e)) {
+      const PreveousPress = () => {
+        if (G.lastParagraphs.length > 1) {
+          G.supressHighlight = true;
+          togglePlayButton();
+          updateIndexes(10, true);
+          let currentTarget = [];
+          G.lastParagraphs.pop();
+          currentTarget.push(G.lastParagraphs.pop());
+          sendClick(null, currentTarget);
+          G.supressHighlight = false;
+        }
+      };
+      if (G.playingInPopup && !G.canceled && G.currentAudio < 0) {
+        if (!st.prevLock) {
+          st.prevLock = true;
+          PreveousPress();
+          setTimeout(() => st.prevLock = false, 500);
+        }
+      } else if (G.canceled == false && (!G.serverAddress || G.serverAddress.trim().length == 0 || st.audioFetchStatus == 1)) {
+        if (st.audioFetchStatus == 1) {
+          st.audioFetchStatus = -1;
+        }
+        PreveousPress();
+      }
+    }
+    if (checkShortcutKey(G.playPauseToggle, e) && G.serverAddress?.trim()) {
+      playPauseAudioToggle();
+    }
+  }
+  function resetShiftKeyState() {
+    st.isShiftKeyDown = false;
+  }
+
+  // src/presets.js
+  function savePresets() {
+    chrome.storage.local.set({
+      voiceIndex: G.currentVoice,
+      voiceName: G.voiceName,
+      voiceSeed: G.speechRate * 100
+    });
+  }
+  function loadDelayedPresets() {
+    var delay = 1e3;
+    if (inIframe()) {
+      delay = 3e3;
+    }
+    var interval2 = setInterval(function() {
+      if (G.ranAtLeastOnce == false) {
+        st.firstCallFromLoaded = true;
+        loadPresets();
+      }
+      clearInterval(interval2);
+    }, delay);
+  }
+  function loadPresets() {
+    if (st.firstCallFromLoaded == false) {
+      return;
+    }
+    G.ranAtLeastOnce = true;
+    var tmpVoiceHolder = "Microsoft Aria Online";
+    if (!G.isEdge) {
+      tmpVoiceHolder = "Google US";
+    }
+    chrome.storage.local.get(
+      {
+        voiceIndex: "10",
+        voiceName: tmpVoiceHolder,
+        voiceSeed: 100,
+        replaceStr: "",
+        blacklist: "",
+        spacetoplay: "",
+        autoplay: "",
+        divhilight: false,
+        yhighlightonly: true,
+        highlightColor: "yellow",
+        myBackgroundColor: "#AECBFA",
+        clickValue: true,
+        slideValue: true,
+        dragsizeValue: "30",
+        continousValue: true,
+        spacebarValue: true,
+        autoscrollValue: true,
+        useDoubleClick: true,
+        rescan: false,
+        listenForShiftKey: false,
+        playPauseShortcutKey: "",
+        onnxVoiceList: [
+          {
+            voiceName: "Onnx - Af heart WASM (beta)",
+            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx",
+            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx.json",
+            region: "en-us",
+            readtype: "readsentences",
+            needsDownload: true,
+            dontRemoveFromList: true
+          },
+          {
+            voiceName: "Onnx - GlaDOS WASM (beta)",
+            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx",
+            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx.json",
+            region: "en-us",
+            readtype: "readsentences",
+            needsDownload: true,
+            dontRemoveFromList: true
+          },
+          {
+            voiceName: "Onnx - Kokoro WebGPU (beta)",
+            onnxPath: "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/main/onnx/model.onnx",
+            jsonPath: `{"voice":"af_heart", "chunkSize":140}`,
+            region: "en-us",
+            readtype: "readsentences",
+            needsDownload: true,
+            dontRemoveFromList: true,
+            oneOfAKind: true
+          }
+        ]
+      },
+      function(items) {
+        processPresetList(items);
+      }
+    );
+  }
+  function processPresetList(items) {
+    G.hasGoogleOrMobileWordBoundaryData = false;
+    var replace = "";
+    var spacetoplay2 = "";
+    var autoplay = "";
+    let blacklist = items.blacklist;
+    let blackListedVar = false;
+    if (isBlacklisted(blacklist.split(/\r?\n/))) {
+      if (G.canceled != true) {
+        pause();
+        removeMultipleNodeHilights();
+      }
+      items.replaceStr = "";
+      items.spacetoplay = "";
+      items.autoplay = "";
+      items.clickValue = false;
+      items.slideValue = false;
+      items.spacebarValue = false;
+      blackListedVar = true;
+    }
+    G.canClick = items.clickValue;
+    G.useDoubleClick = items.useDoubleClick;
+    G.hasspeechCircle = items.slideValue;
+    G.rescan = items.rescan;
+    G.listenForShiftKey = items.listenForShiftKey;
+    items.continousValue = true;
+    if (G.readMultipleNodes != items.continousValue) {
+      if (G.nodesToWords) {
+        removeMultipleNodeHilights();
+      }
+      G.nodesToWords = [];
+      G.wordsToNodes = [];
+      G.alldescendants = [];
+      if (G.x && G.x.length > 0 && G.canceled == false) {
+        G.x = "";
+        pause();
+      }
+      removeMyHighlight();
+      clickorendHighlightReset();
+    }
+    G.readMultipleNodes = items.continousValue;
+    G.autoscroll = items.autoscrollValue;
+    if (!inIframe() && !blackListedVar) {
+      checkIfShouldLoadOCR();
+    }
+    initSpeecCircle(G.hasspeechCircle, items);
+    if (G.touch_capable == false) {
+      if (G.hasspeechCircle) {
+        if (!G.autoHideIndicator) {
+          G.autoHideIndicator = new AutoHideIndicator(".speech-circle", 3e3);
+        }
+        if (G.hasspeechCircle) {
+          G.autoHideIndicator.start();
+        } else {
+          G.autoHideIndicator.stop();
+        }
+      }
+    }
+    G.currentVoice = items.voiceIndex;
+    G.voiceName = items.voiceName;
+    G.speechRate = items.voiceSeed / 100;
+    replace = items.replaceStr;
+    G.highlightColor = items.highlightColor;
+    G.myBackgroundColor = items.myBackgroundColor;
+    spacetoplay2 = items.spacetoplay;
+    autoplay = items.autoplay;
+    G.NotOnboundary = items.divhilight;
+    G.yellowHighlightOnly = items.yhighlightonly;
+    let onnxVoiceList = items.onnxVoiceList;
+    let serverAddressWasSet = false;
+    let lastServerAddress = G.serverAddress;
+    let fixedVoiceName = G.voiceName.replace(/\\/g, "").trim();
+    let lowerVoiceName = fixedVoiceName.toLowerCase();
+    let voiceEntry = onnxVoiceList.find((v) => v.voiceName === fixedVoiceName);
+    let shouldUpdateDictonary = false;
+    if (lowerVoiceName.startsWith("remote -") && voiceEntry) {
+      G.serverAddress = voiceEntry.aiserver;
+      G.speakerId = voiceEntry.aiparams;
+      G.authKey = voiceEntry.aikey;
+      G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
+      serverAddressWasSet = true;
+    }
+    if (!replace.includes(G.numberWordRegex.source)) {
+      delete G.replaceDictionary[G.numberWordRegex.source];
+    }
+    if (lowerVoiceName.startsWith("onnx")) {
+      G.serverAddress = "piper";
+      updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
+      shouldUpdateDictonary = true;
+      st.maxAttempts = 50;
+      if (voiceEntry) {
+        G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
+      }
+      serverAddressWasSet = true;
+    }
+    if (serverAddressWasSet == false) {
+      st.maxAttempts = 25;
+      G.serverAddress = "";
+      G.readWholeParagraphs = true;
+    }
+    if (G.serverAddress.trim() == "" != (lastServerAddress.trim() == "") && G.canceled == false) {
+      let temporary = G.serverAddress;
+      G.serverAddress = lastServerAddress;
+      pause();
+      G.serverAddress = temporary;
+      if (G.readingFromOCR) {
+        resetOCR();
+      }
+    }
+    if (st.replaceLen == null || st.replaceLen != replace) {
+      G.replaceDictionary = {
+        "[\u0300-\u036F]": "",
+        "[\u201C\u201D]": '"'
+      };
+      G.eraseDictionary = {};
+      G.autoPlayList = {};
+      G.domain = "All";
+      G.attributeName = null;
+      G.attributeValue = null;
+      G.removeNickNames = null;
+      G.listOfVoices = "united states|new zealand|canda|united kingdom|australia|south africa";
+      G.listOfLocales = "english";
+      G.EngVoicesArr = [];
+      shouldUpdateDictonary = true;
+      if (serverAddressWasSet == false) {
+        G.serverAddress = "";
+        G.speakerId = "";
+        G.authKey = "";
+      }
+      G.filterValues = [];
+      G.outputOriginalText = false;
+      G.outputWhatIsBeingRead = false;
+      G.defaultKey = true;
+      G.playPauseShortcutKey = "";
+      processLines(replace.split(/\r?\n/));
+      st.directiveShortcutKey = G.playPauseShortcutKey;
+      G.urlDataArray = [];
+      processLines(spacetoplay2.split(/\r?\n/), 0);
+      if (G.urlDataArray.length > 0) {
+        addToAutoPlay(G.urlDataArray[0].website, G.urlDataArray[0].nt);
+      }
+      if (st.replaceLen == null) {
+        G.urlDataArray = [];
+        processLines(autoplay.split(/\r?\n/), 1);
+        if (G.urlDataArray.length > 0) {
+          autoClickToStart(G.urlDataArray[0].website, G.urlDataArray[0].nt, G.urlDataArray[0].text);
+        }
+      }
+      if (shouldUpdateDictonary) {
+        updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
+      }
+      G.replaceDictionary["\\s{2,}"] = " ";
+      if (G.lastReplaceDictionaryStr != objToString(G.replaceDictionary) || G.lastEraseDictionary != objToString(G.eraseDictionary)) {
+        G.alldescendants = [];
+        G._ultra_Xstr = "";
+        G.x = null;
+        if (!G.canceled && G._ultra_index != 0 && G.docsFirstChild) {
+          playAfterOptionsUpdate();
+        }
+      }
+    }
+    G.playPauseShortcutKey = st.directiveShortcutKey || items.playPauseShortcutKey;
+    G.lastReplaceDictionaryStr = objToString(G.replaceDictionary);
+    G.lastEraseDictionary = objToString(G.eraseDictionary);
+    st.replaceLen = replace;
+    if (items.spacebarValue || items.listenForShiftKey) {
+      document.addEventListener("keydown", logKey);
+      if (items.listenForShiftKey) {
+        document.addEventListener("keyup", logKey);
+        window.addEventListener("focus", resetShiftKeyState);
+      }
+    } else {
+      document.removeEventListener("keydown", logKey);
+      document.removeEventListener("keyup", logKey);
+      window.removeEventListener("focus", resetShiftKeyState);
+    }
+    G.spacebarValue = items.spacebarValue;
+  }
+  function updateReplaceDictionary(serverAddress, voiceEntry, replace) {
+    if (serverAddress === "piper" && voiceEntry && voiceEntry?.jsonPath?.startsWith("{")) {
+      G.replaceDictionary[G.numberWordRegex.source] ??= {
+        value: "{replaceNumbers}",
+        params: "igmu"
+      };
+    } else {
+      if (!replace.includes(G.numberWordRegex.source)) {
+        delete G.replaceDictionary[G.numberWordRegex.source];
+      }
+    }
+  }
+  function isBlacklisted(lines) {
+    if (G._currentURL == null) {
+      G._currentURL = window.location.href;
+    }
+    for (var i2 = 0; i2 < lines.length; i2++) {
+      if (lines[i2].trim().length > 4) {
+        const pattern = new RegExp(regexEscape(lines[i2]));
+        if (G._currentURL.match(pattern)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function addToAutoPlay(website, classname) {
+    G.autoPlayList[website] = classname;
+  }
+  function autoClickToStart(website, nt, text) {
+    let currentURL = window.location.href;
+    const pattern = new RegExp(website);
+    if (!inIframe() && currentURL.match(pattern) && G.oncePerPage == false && G.pressedOnBookmarkOrPlay == false) {
+      G.oncePerPage = true;
+      G.nextTrigger = nt;
+      G.nextTriggerText = text;
+      let interval2 = 3e3;
+      setTimeout(function() {
+        if (G.oncePerPage && !inIframe() && !trimmer(G.bookmarkString).length > 0 && G.canceled == true && autoPlayThisSite(false)) {
+          G.autoReadContainer = autoPlayThisSite();
+          G.pressedOnBookmarkOrPlay = false;
+          clearSelection();
+          spaceBarWasPressed();
+        } else {
+        }
+      }, interval2);
+    }
+  }
+  function justLoaded() {
+    chrome.storage.local.get(
+      {
+        onOff: "on"
+      },
+      function(data) {
+        if (data.onOff === "off" && G.canceled == true) {
+          st.extentionIsOn = false;
+        } else {
+          st.extentionIsOn = true;
+          loadDelayedPresets();
+        }
+      }
+    );
+  }
+
+  // src/storage.js
+  function bookmarkPauseLocation() {
+    let passvalue = G.childsNodeValue;
+    if (G.serverAddress?.trim() != "" && (passvalue == null || passvalue == "" || passvalue == void 0)) {
+      passvalue = G.lastDoc?.firstChild?.nodeValue;
+    }
+    if (G.lastDoc) {
+      saveBookmarkToStorage(window.location.href, passvalue);
+    }
+  }
+  function saveBookmarkToStorage(key, value) {
+    if (trimmer(key).length > 2500 || trimmer(value).length > 2500) {
+      return;
+    }
+    chrome.storage.local.get(
+      {
+        storedUrlArray: {},
+        indexedArray: []
+      },
+      function(data) {
+        urlArray = data.storedUrlArray;
+        indexedArray = data.indexedArray;
+        indexedArray = pushKey(indexedArray, key, urlArray);
+        urlArray[key] = value;
+        chrome.storage.local.set({
+          storedUrlArray: urlArray,
+          indexedArray
+        });
+      }
+    );
+  }
+  function pushKey(indexedArray2, key, urlArray2) {
+    var newArray = [];
+    var j = 0;
+    for (let i2 = 0; indexedArray2 != null && i2 < indexedArray2.length; i2++) {
+      if (indexedArray2[i2] == key) {
+      } else {
+        newArray[j] = indexedArray2[i2];
+        j++;
+      }
+    }
+    newArray.push(key);
+    if (newArray.length > 250) {
+      const firstElement = newArray.shift();
+      delete urlArray2[firstElement];
+    }
+    return newArray;
+  }
+  function getBookmarkFromStorage(key) {
+    chrome.storage.local.get(
+      {
+        storedUrlArray: {}
+      },
+      function(data) {
+        urlArray = data.storedUrlArray;
+        G.bookmarkString = urlArray[key];
+        changeSpeechCircleColor();
+      }
+    );
+  }
+
+  // src/dragula.js
+  var DragElement = class {
+    constructor({ hasSelection: hasSelection2, showOCRreader: showOCRreader2, sendClick: sendClick2, togglePlayButton: togglePlayButton2 }) {
+      this.wasDragged = false;
+      this.hasSelection = hasSelection2;
+      this.showOCRreader = showOCRreader2;
+      this.sendClick = sendClick2;
+      this.togglePlayButton = togglePlayButton2;
+      this.onDragElementContextMenu = this.onDragElementContextMenu.bind(this);
+    }
+    updateDragged(bln) {
+      this.wasDragged = bln;
+    }
+    onDragElementContextMenu(e) {
+      e.preventDefault();
+      if (!inIframe()) {
+        this.showOCRreader();
+      }
+    }
+    dragElement(elmnt) {
+      this.elmnt = elmnt;
+      const self = this;
+      elmnt.removeEventListener("contextmenu", this.onDragElementContextMenu);
+      elmnt.addEventListener("contextmenu", this.onDragElementContextMenu);
+      function is_touch_device() {
+        try {
+          document.createEvent("TouchEvent");
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+      var currentTarget = [];
+      var clickXpos;
+      var clickYpos;
+      var startPosX, startPosY;
+      G.touch_capable = is_touch_device();
+      var wasPressed = false;
+      elmnt.ontouchstart = dragMouseDown;
+      elmnt.onmousedown = dragMouseDown;
+      function dragMouseDown(e) {
+        const isTouch = e.touches && e.touches.length > 0;
+        if (!isTouch && e.button !== 0) {
+          document.onmouseup = null;
+          document.onmousemove = null;
+          return;
+        }
+        wasPressed = true;
+        elmnt.style.transition = null;
+        e.preventDefault();
+        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
+        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
+        pos3 = clientX;
+        pos4 = clientY;
+        startPosX = clientX;
+        startPosY = clientY;
+        document.ontouchend = closeDragElement;
+        document.addEventListener("touchmove", elementDrag, { passive: false });
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+      }
+      function elementDrag(e) {
+        e.preventDefault();
+        const isTouch = e.touches && e.touches.length > 0;
+        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
+        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
+        pos1 = pos3 - clientX;
+        pos2 = pos4 - clientY;
+        pos3 = clientX;
+        pos4 = clientY;
+        if (elmnt.style.left && elmnt.style.top) {
+          clickXpos = parseInt(elmnt.style.left) - 3;
+          clickYpos = parseInt(elmnt.style.top);
+        }
+        elmnt.style.top = elmnt.offsetTop - pos2 + "px";
+        elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+      }
+      function closeDragElement() {
+        document.ontouchend = null;
+        document.removeEventListener("touchmove", elementDrag, {
+          passive: false
+        });
+        document.onmouseup = null;
+        document.onmousemove = null;
+        elmnt.style.bottom = G.circlebottom;
+        elmnt.style.right = G.circleright;
+        elmnt.style.left = G.circleleft;
+        elmnt.style.top = G.circletop;
+        if (clickXpos == void 0 || clickYpos == void 0) {
+          clickXpos = pos3;
+          clickYpos = pos4;
+        }
+        temporarilyHideSpeechCircle();
+        if (self.hasSelection() && wasDragged(startPosX, pos3, startPosY, pos4) == false || G.canceled == false && wasDragged(startPosX, pos3, startPosY, pos4) == false) {
+          clickXpos = pos3;
+          clickYpos = pos4;
+          trigger2(true);
+        } else if (clickXpos && clickYpos && wasPressed) {
+          wasPressed = false;
+          currentTarget = [];
+          var elms = document.elementFromPoint(
+            clickXpos + G.dragsizeValue / 2,
+            clickYpos + G.dragsizeValue / 2
+          );
+          if (elms) {
+            currentTarget.push(elms);
+          }
+          elms = document.elementsFromPoint(
+            clickXpos + G.dragsizeValue / 2,
+            clickYpos + G.dragsizeValue / 2
+          );
+          if (elms && elms.length > 1) {
+            currentTarget.push(
+              document.elementsFromPoint(
+                clickXpos + G.dragsizeValue / 2,
+                clickYpos + G.dragsizeValue / 2
+              )[1]
+            );
+          }
+          if (wasDragged(startPosX, pos3, startPosY, pos4) == false) {
+            if (G._ultrafast && G.pressedOnBookmarkOrPlay == false && trimmer(G.bookmarkString).length > 0) {
+              if (autoPlayThisSite(false)) {
+                G.autoReadContainer = autoPlayThisSite();
+              }
+              G.pressedOnBookmarkOrPlay = true;
+              currentTarget = [];
+              currentTarget.push("bookmark");
+              trigger2(false);
+              return;
+            }
+            trigger2(true);
+            return;
+          }
+          G.px = clickXpos + G.dragsizeValue / 2;
+          G.py = clickYpos + G.dragsizeValue / 2;
+          if (currentTarget && currentTarget.length > 0) {
+            trigger2();
+          }
+        }
+      }
+      function wasDragged(x1, x2, y1, y2) {
+        if (x1 && x2 && y1 && y2 && Math.abs(x1 - x2) < 10 && Math.abs(y1 - y2) < 10) {
+          self.updateDragged(false);
+          return false;
+        }
+        self.updateDragged(true);
+        return true;
+      }
+      function trigger2(toggle = false) {
+        if (G.canceled == false) {
+          if (toggle) {
+            self.togglePlayButton();
+          } else {
+            G.allowEditableScan = false;
+            self.sendClick(null, currentTarget);
+            G.allowEditableScan = true;
+          }
+        } else {
+          chrome.storage.local.get(
+            {
+              onOff: "on",
+              isPlaying: "off"
+            },
+            function(data) {
+              if (data.onOff !== "off" && data.isPlaying == "off") {
+                if (toggle) {
+                  if (self.hasSelection()) {
+                    G.allowEditableScan = false;
+                    self.sendClick(null, window.getSelection().anchorNode.parentNode);
+                    G.allowEditableScan = true;
+                  } else {
+                    if (G.x == null) {
+                      sendMessageToBackground("play-selection");
+                    }
+                    self.togglePlayButton();
+                  }
+                } else {
+                  G.allowEditableScan = false;
+                  self.sendClick(null, currentTarget);
+                  G.allowEditableScan = true;
+                }
+              }
+            }
+          );
+        }
+      }
+      function temporarilyHideSpeechCircle() {
+        if ((G.circletop == "10px" || G.x == null) && self.hasSelection() == false && wasDragged(startPosX, pos3, startPosY, pos4) == false && G.canceled == true && (trimmer(G.bookmarkString).length == 0 || G.pressedOnBookmarkOrPlay == true)) {
+          G.oncePerPage = false;
+          moveCircle(null, "100px");
+          unhideAfterDelay();
+        }
+      }
+      function unhideAfterDelay() {
+        var interval2 = setInterval(function() {
+          moveCircle(null, "10px");
+          clearInterval(interval2);
+        }, 2e3);
+      }
+      function moveCircle(left, right) {
+        let speechCircle = self.elmnt;
+        if (speechCircle && speechCircle.style) {
+          speechCircle.style.transition = "all .5s ease-in-out";
+          speechCircle.style.left = left;
+          speechCircle.style.right = right;
+        }
+      }
+    }
+  };
+
+  // src/circle.js
+  function changeSpeechCircleColor() {
+    try {
+      if (st.speechCircle && st.speechCircle.style) {
+        if (st.speechCircle.style.backgroundColor == "rgb(27, 73, 228)" || !G.readMultipleNodes) {
+          st.speechCircle.style.backgroundColor = "#2196F3";
+        } else if (G.pressedOnBookmarkOrPlay == false && trimmer(G.bookmarkString).length > 0) {
+          st.speechCircle.style.backgroundColor = "#1B49E4";
+        }
+      }
+      if (!inIframe() && G.oncePerPage && G.pressedOnBookmarkOrPlay == false && !trimmer(G.bookmarkString).length > 0) {
+        st.speechCircle.style.backgroundColor = "green";
+        setTimeout(function() {
+          animateCountdown(3e3 / 1e3 - 0.15);
+        }, 150);
+      }
+    } catch (Ex) {
+      console.log(Ex);
+    }
+  }
+  function addDialogToNode(node) {
+    if (st.supressDialog || !(node instanceof HTMLElement)) {
+      return;
+    }
+    try {
+      var MySettingsbutton = document.createElement("BUTTON");
+      MySettingsbutton.innerHTML = "...";
+      MySettingsbutton.addEventListener("click", openDialog);
+      node.appendChild(MySettingsbutton);
+      G.Mydialog = document.createElement("DIALOG");
+      var form = document.createElement("form");
+      var Mylabel = document.createTextNode("Change Voice");
+      var para = document.createElement("P");
+      var selectList = document.createElement("select");
+      var myMenu = document.createElement("MENU");
+      var MyOKbutton = document.createElement("BUTTON");
+      var MyCancelbutton = document.createElement("BUTTON");
+      var mySpeed = document.createElement("span");
+      var myInput = document.createElement("input");
+      form.setAttribute("method", "dialog");
+      para.innerText = "";
+      G.Mydialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
+      myMenu.setAttribute("style", "text-align: right");
+      MyOKbutton.innerHTML = "OK";
+      MyOKbutton.value = G.currentVoice;
+      MyCancelbutton.innerHTML = "Cancel";
+      MyCancelbutton.value = "cancel";
+      mySpeed.innerText = G.speechRate;
+      myInput.type = "range";
+      myInput.min = "50";
+      myInput.max = "200";
+      myInput.value = G.speechRate * 100;
+      myInput.step = "10";
+      G.Mydialog.appendChild(form);
+      form.appendChild(Mylabel);
+      form.appendChild(para);
+      form.appendChild(selectList);
+      form.appendChild(para.cloneNode());
+      form.appendChild(myInput);
+      form.appendChild(mySpeed);
+      myMenu.appendChild(MyOKbutton);
+      myMenu.appendChild(document.createTextNode(" "));
+      myMenu.appendChild(MyCancelbutton);
+      form.appendChild(myMenu);
+      node.appendChild(G.Mydialog);
+      myInput.addEventListener("input", function() {
+        mySpeed.innerHTML = this.value / 100;
+      });
+      selectList.addEventListener("change", function onSelect(e) {
+        MyOKbutton.value = selectList.value;
+      });
+      G.Mydialog.addEventListener("close", function onClose() {
+        st.dialogIsOpen = false;
+        if (G.Mydialog.returnValue != "cancel") {
+          G.speechRate = mySpeed.innerHTML;
+          if (G.Mydialog.returnValue !== "") {
+            G.currentVoice = G.Mydialog.returnValue;
+            G.voiceName = regexEscape(voices2[G.Mydialog.returnValue].name);
+          }
+          if (G.serverAddress == "piper") {
+            G.serverAddress = "";
+          }
+          chrome.runtime.sendMessage({ type: "setCondition", value: false });
+          savePresets();
+        }
+      });
+      for (var i2 = 0; i2 < voices2.length; i2++) {
+        G.currentVoice = selectVoice(G.voiceName, 0);
+        var option = document.createElement("option");
+        option.setAttribute("value", i2);
+        option.text = voices2[i2].name;
+        selectList.appendChild(option);
+        if (i2 == G.currentVoice) {
+          option.selected = "true";
+        }
+      }
+    } catch (ex) {
+      console.log(ex);
+    }
+  }
+  function openDialog(e) {
+    e.preventDefault();
+    if (G.Mydialog != null) {
+      st.dialogIsOpen = true;
+      e.target.blur();
+      G.Mydialog.showModal();
+    }
+  }
+  function showElement(element) {
+    if (element && element.style) {
+      element.style.visibility = "visible";
+      document.body.append(element);
+      newDrag();
+      st.drag?.dragElement(st.speechCircle);
+    }
+  }
+  function showOCRElement() {
+    if (!inIframe() && G.ocr && G.ocr.visible == false && G.ocr.wasHidden) {
+      G.ocr.toggle();
+    }
+  }
+  function hideElement(element) {
+    if (element && element.style) {
+      element.style.visibility = "hidden";
+      if (document.body.contains(element)) {
+        document.body.removeChild(element);
+      }
+    }
+  }
+  function hideOCRElement() {
+    if (!inIframe() && G.ocr && G.ocr.visible == true) {
+      G.ocr.hide();
+    }
+  }
+  var AutoHideIndicator = class {
+    constructor(selector, timeout = 3e3) {
+      this.speechCircle = st.speechCircle;
+      this.timeout = timeout;
+      this.timeoutId = null;
+      this.isHidden = false;
+      this.isInIframe = inIframe();
+      this.peaked = false;
+      this.speechCircleMoved = false;
+      this.buffer = 50;
+      this.lastCheckTime = 0;
+      this.throttleInterval = 250;
+      this.handleMouseMove = this.handleMouseMove.bind(this);
+    }
+    hideIndicator() {
+      if (this.speechCircle && !this.isHidden) {
+        this.fadeOut(this.speechCircle, 0.5, "0");
+        this.speechCircle.style.pointerEvents = "none";
+        this.isHidden = true;
+      }
+    }
+    checkIfOn() {
+      chrome.storage.local.get({ onOff: "on" }, (data) => {
+        if (data.onOff === "on") {
+          if (st.speechCircle) {
+            this.showIndicator();
+          }
+        }
+      });
+    }
+    fadeOut(element, duration, opacity) {
+      element.style.transition = "opacity " + duration + "s ease-in-out";
+      element.style.opacity = opacity;
+      setTimeout(() => {
+        element.style.transition = "";
+        this.speechCircle.style.opacity = "0";
+        this.isHidden = true;
+      }, 600);
+    }
+    fadeIn(element, duration, opacity) {
+      element.style.transition = "opacity " + duration + "s ease-in-out";
+      element.style.opacity = opacity;
+    }
+    showIndicator() {
+      if (this.speechCircle) {
+        if (this.isHidden) {
+          if (this.isInIframe) {
+            this.fadeIn(this.speechCircle, 0.5, "0.1");
+          } else {
+            this.fadeIn(this.speechCircle, 0.5, "0.5");
+          }
+          this.speechCircle.style.pointerEvents = "auto";
+          this.isHidden = false;
+        }
+        this.resetTimer();
+      }
+    }
+    resetTimer() {
+      clearTimeout(this.timeoutId);
+      this.timeoutId = setTimeout(() => this.hideIndicator(), this.timeout);
+    }
+    handleMouseMove(event) {
+      const now = performance.now();
+      if (now - this.lastCheckTime < this.throttleInterval) {
+        return;
+      }
+      this.lastCheckTime = now;
+      if (this.isInIframe && (this.peaked == false || this.speechCircleMoved == true)) {
+        this.peaked = true;
+        this.showIndicator();
+        return;
+      }
+      const rect = this.speechCircle.getBoundingClientRect();
+      const { clientX: mouseX, clientY: mouseY } = event;
+      if (mouseX >= rect.left - this.buffer && mouseX <= rect.right + this.buffer && mouseY >= rect.top - this.buffer && mouseY <= rect.bottom + this.buffer) {
+        this.showIndicator();
+      }
+    }
+    start() {
+      this.checkIfOn();
+      document.addEventListener("mousemove", this.handleMouseMove, { passive: true });
+      this.resetTimer();
+    }
+    stop() {
+      document.removeEventListener("mousemove", this.handleMouseMove);
+      clearTimeout(this.timeoutId);
+    }
+  };
+  function getIframeSize() {
+    try {
+      if (!inIframe()) return null;
+      return {
+        width: window.innerWidth || 0,
+        height: window.innerHeight || 0
+      };
+    } catch {
+      return null;
+    }
+  }
+  function initSpeecCircle(hasspeechCircle, items) {
+    G.hasspeechCircle = hasspeechCircle;
+    if (!items) {
+      items = st.local_items;
+      items.slideValue = hasspeechCircle;
+    } else {
+      st.local_items = items;
+    }
+    if (st.speechCircle && hasspeechCircle && st.speechCircle.style) {
+      st.speechCircle.style.visibility = "visible";
+      st.speechCircle.style.lineHeight = items.dragsizeValue + "px";
+      st.speechCircle.style.height = items.dragsizeValue + "px";
+      st.speechCircle.style.width = items.dragsizeValue + "px";
+      G.dragsizeValue = parseInt(items.dragsizeValue);
+      if (!inIframe() || inIframe() && document.body && document.body.children.length > 1) {
+        document.body.appendChild(st.speechCircle);
+      }
+    }
+    if (st.speechCircle && G.loaded) {
+      !hasspeechCircle && hideElement(st.speechCircle, !hasspeechCircle);
+      hasspeechCircle && checkIfOn();
+    }
+    if (!G.loaded && items.slideValue == true) {
+      G.loaded = true;
+      st.speechCircle = createSpeechCircle(items);
+      if (!inIframe()) {
+        document.body.appendChild(st.speechCircle);
+      } else if (inIframe() && document.body && document.body.children.length > 1) {
+        const size = getIframeSize();
+        if (size && size.width > G.miniFrameWidth || size.height > G.miniFrameHeight) {
+          document.body.appendChild(st.speechCircle);
+        }
+      }
+      getBookmarkFromStorage(window.location.href);
+      newDrag();
+      st.drag?.dragElement(st.speechCircle);
+      checkIfOn();
+    }
+  }
+  function newDrag() {
+    if (st.drag == null) {
+      st.drag = new DragElement({ hasSelection, showOCRreader, sendClick, togglePlayButton });
+    }
+  }
+  function setImportantStyles(element, styles) {
+    for (const [prop, value] of Object.entries(styles)) {
+      if (value !== null && value !== void 0) {
+        element.style.setProperty(prop, value, "important");
+      }
+    }
+  }
+  function createSpeechCircle(items) {
+    const speechCircle = document.createElement("div");
+    G.circletop = null;
+    G.circlebottom = null;
+    G.circleleft = null;
+    G.circleright = null;
+    if (inIframe()) {
+      G.circletop = "10px";
+      G.circlebottom = null;
+      G.circleleft = null;
+      G.circleright = "10px";
+      speechCircle.style.opacity = "0.1";
+    } else {
+      G.circlebottom = "10px";
+      G.circleright = "10px";
+      G.circletop = null;
+      G.circleleft = null;
+      speechCircle.style.opacity = "0.5";
+    }
+    speechCircle.innerText = " ";
+    setImportantStyles(speechCircle, {
+      position: "fixed",
+      "z-index": "1000000",
+      "background-color": "#2196F3",
+      "text-align": "center",
+      border: "1px solid #d3d3d3",
+      bottom: G.circlebottom,
+      right: G.circleright,
+      left: G.circleleft,
+      top: G.circletop,
+      "line-height": items.dragsizeValue + "px",
+      height: items.dragsizeValue + "px",
+      width: items.dragsizeValue + "px",
+      "border-radius": "25%",
+      display: "inline-block",
+      cursor: "default",
+      padding: "initial"
+    });
+    G.dragsizeValue = parseInt(items.dragsizeValue);
+    const centerPoint = document.createElement("div");
+    setImportantStyles(centerPoint, {
+      position: "absolute",
+      top: "50%",
+      left: "50%",
+      transform: "translate(-50%, -50%)",
+      width: "4px",
+      height: "4px",
+      "border-radius": "50%",
+      "background-color": "white"
+    });
+    centerPoint.id = "mytexttospeechdivinner";
+    speechCircle.appendChild(centerPoint);
+    speechCircle.id = "mytexttospeechdiv";
+    return speechCircle;
+  }
+  function animateCountdown(interval2) {
+    if (st.speechCircle && st.speechCircle.style) {
+      st.speechCircle.style.transition = "all " + interval2 + "s ease-in-out";
+      st.speechCircle.style.backgroundColor = "#2196F3";
+    }
+  }
+  function checkIfOn() {
+    chrome.storage.local.get({ onOff: "on" }, function(data) {
+      if (data.onOff === "off" && G.canceled == true) {
+        if (st.speechCircle) {
+          hideElement(st.speechCircle);
+        }
+        hideOCRElement();
+      }
+    });
   }
 
   // src/ocr.js
@@ -3723,7 +6857,7 @@
     text = text.replace(/\n(?!\n)/g, " ");
     text = text.replace(/\n\n/g, "\n");
     originalOCRText = text;
-    G._globalLinkedList = new LinkedList2();
+    G._globalLinkedList = new LinkedList();
     insertListToTail(OCRremainder, OCRremainder.length * -1);
     OCRremainder = "";
     insertListToTail(text);
@@ -3934,907 +7068,6 @@
     return `rgba(${r},${g},${b},${alpha})`;
   }
 
-  // src/voices.js
-  function langDetector(msgStr) {
-    G.currentVoice = selectVoice2(G.voiceName, 0);
-    var currentDetectedLang = detectLanguage(msgStr);
-    if (currentDetectedLang == null || currentDetectedLang < 0) {
-      currentDetectedLang = 0;
-    }
-    return currentDetectedLang;
-  }
-  function shouldApplyVoiceChange(voiceChange, msgStr) {
-    let findMe = "ApplyVoiceChange:x ";
-    let findMe2 = "ApplyVoiceChange:o ";
-    let f1 = msgStr.indexOf(findMe);
-    let f2 = msgStr.indexOf(findMe2);
-    let lpad = 0;
-    if (f1 >= 0) {
-      lpad = f1;
-    } else {
-      lpad = f2;
-    }
-    if (f1 >= 0 || f2 >= 0) {
-      pupulateEnglishVoices();
-      let nextSpace = msgStr.substring(lpad + findMe.length).indexOf(" ...");
-      let HashEnd = nextSpace;
-      if (nextSpace == -1) {
-        nextSpace = msgStr.substring(lpad + findMe.length).indexOf(" ");
-        HashEnd = nextSpace;
-        if (f2 >= 0) {
-          nextSpace = msgStr.substring(lpad + findMe.length).length;
-        }
-      }
-      if (nextSpace == -1) {
-        nextSpace = msgStr.length - findMe.length - lpad;
-      }
-      var myHash = getHash(msgStr.substring(lpad + findMe.length, findMe.length + HashEnd));
-      if (G.EngVoicesArr.length == 1) {
-        voiceChange = G.EngVoicesArr[0];
-        G.voiceName = regexEscape(voices[voiceChange].name);
-      } else if (G.EngVoicesArr.length > 1) {
-        voiceChange = G.EngVoicesArr[myHash % G.EngVoicesArr.length];
-        G.voiceName = regexEscape(voices[voiceChange].name);
-      }
-      if (f1 >= 0) {
-        msgStr = erase(regexEscape(msgStr.substring(lpad, findMe.length + lpad)), "g", msgStr);
-      } else {
-        msgStr = erase(regexEscape(msgStr.substring(lpad, nextSpace + findMe.length + lpad)), "g", msgStr);
-      }
-      msgStr = msgStr.replace(/\.\.\./, "   ");
-      G.pitch = myHash;
-    }
-    return { msgStr, voiceChange };
-  }
-  function pupulateEnglishVoices() {
-    if (G.EngVoicesArr.length > 0) {
-      return;
-    }
-    for (let i2 = 1; i2 < voices.length; i2++) {
-      const LoVreg = new RegExp(G.listOfVoices, "ig");
-      const LoLreg = new RegExp(G.listOfLocales, "ig");
-      if (voices[i2].name.match(LoVreg) && voices[i2].name.match(LoLreg)) {
-        G.EngVoicesArr.push(i2);
-      }
-    }
-  }
-  function getHash(input) {
-    var hash = 0, len = input.length;
-    for (var i2 = 0; i2 < len; i2++) {
-      hash = (hash << 5) - hash + input.charCodeAt(i2);
-      hash++;
-      hash |= 0;
-    }
-    return Math.abs(hash);
-  }
-  var autoDetected = -1;
-  function detectLanguage(msgStr) {
-    if (G.voiceName.match(/russian/gi) != null) {
-      autoDetected = -1;
-    }
-    if (msgStr.match(/[а-я]+/gi) != null && msgStr.match(/[a-z]+/gi) == null && G.voiceName.match(/russian/gi) == null) {
-      var sv = selectVoice2(/русский|russian/gi, G.currentVoice);
-      autoDetected = sv;
-      return sv;
-    }
-    if (autoDetected >= 0) {
-      if (msgStr.match(/[a-z]+/gi) == null) {
-        return autoDetected;
-      }
-    }
-    autoDetected = -1;
-    return G.currentVoice;
-  }
-  function selectVoice2(strMatch, current2) {
-    var i2;
-    for (i2 = 0; i2 < voices.length; i2++) {
-      if (voices[i2].name.match(strMatch)) {
-        return i2;
-      }
-    }
-    return current2;
-  }
-  function updatevoices() {
-    updatevoices.callCount = (updatevoices.callCount || 0) + 1;
-    if (updatevoices.callCount > 20) {
-      speechSynthesis.onvoiceschanged = null;
-      return;
-    }
-    voices = speechSynthesis.getVoices();
-  }
-  function isKokoroTTS() {
-    if (!G.readWholeParagraphs) {
-      return true;
-    }
-    return false;
-  }
-  function isItGoogle() {
-    if (G.serverAddress?.trim() == "" && !G.hasGoogleOrMobileWordBoundaryData) {
-      if (G.voiceName.match(/google/gi) != null) {
-        return true;
-      }
-      if (navigator.userAgentData && navigator.userAgentData.mobile) {
-        return true;
-      }
-    }
-    return false;
-  }
-  var interval = setInterval(function() {
-    voices = speechSynthesis.getVoices();
-    if (voices.length) clearInterval(interval);
-    else return;
-  }, 100);
-  setTimeout(() => clearInterval(interval), 1e4);
-
-  // src/domutils.js
-  function isItHidden(x, deepscan = true) {
-    try {
-      if (x.nodeName === "BR") return false;
-      if (x.nodeType === Node.COMMENT_NODE) return true;
-      if (!(x instanceof HTMLElement)) return false;
-      if (G.readAriaHidden === false && x.getAttribute("aria-hidden") === "true") {
-        return true;
-      }
-      if (deepscan) {
-        const style = window.getComputedStyle(x);
-        return style.display === "none" || style.visibility === "hidden";
-      }
-    } catch (E) {
-    }
-    return false;
-  }
-  var prohibitedWithoutSVG = /* @__PURE__ */ new Set(["select", "noscript", "script", "option", "input", "title"]);
-  var prohibitedWithSVG = /* @__PURE__ */ new Set(["select", "noscript", "script", "option", "input", "title", "svg"]);
-  function checker(value) {
-    return !(G.allowSVG ? prohibitedWithSVG : prohibitedWithoutSVG).has(value);
-  }
-  function checkAllParents(el2) {
-    if (G.allowSVG) {
-      let isSVG = traverseTagName(el2.parentNode, /\bsvg\b/gi);
-      if (isSVG && el2.parentNode.tagName.match(/\bstyle\b/gi)) {
-        return true;
-      }
-    }
-    while (el2 != null) {
-      if (el2 instanceof ShadowRoot) {
-        el2 = el2.host;
-        continue;
-      }
-      if (isItHidden(el2) === true || el2.tagName && checker(el2.tagName.toLowerCase()) === false) {
-        return true;
-      }
-      el2 = el2.parentNode;
-    }
-    return false;
-  }
-  function filterByAttributeNameAndValue(el2) {
-    if (!G.filterValues || !G.filterValues.length) {
-      return false;
-    }
-    let currentEl = el2;
-    while (currentEl) {
-      for (let i2 = 0; currentEl instanceof HTMLElement && i2 < G.filterValues.length; i2++) {
-        const filter = G.filterValues[i2];
-        if (currentEl.hasAttribute(filter.attributeName)) {
-          const elValue = currentEl.getAttribute(filter.attributeName);
-          const filterValueParts = filter.attributeValue.split(" ");
-          const elValueParts = elValue.toLowerCase().split(" ");
-          let allValuesMatch = true;
-          for (let j = 0; j < filterValueParts.length; j++) {
-            if (!elValueParts.includes(filterValueParts[j])) {
-              allValuesMatch = false;
-              break;
-            }
-          }
-          if (allValuesMatch) {
-            return true;
-          }
-        }
-      }
-      currentEl = currentEl.parentElement;
-    }
-    return false;
-  }
-  function traverseTagName(node, regxMatch) {
-    while (node != null && node != void 0) {
-      if (node.tagName && node.tagName.match(regxMatch)) {
-        return true;
-      }
-      node = node?.parentNode;
-    }
-    return false;
-  }
-  var BLOCK_CONTAINERS = /* @__PURE__ */ new Set([
-    "DIV",
-    "P",
-    "ARTICLE",
-    "SECTION",
-    "MAIN",
-    "HEADER",
-    "FOOTER",
-    "ASIDE",
-    "NAV",
-    "BLOCKQUOTE",
-    "PRE",
-    "FIGURE",
-    "UL",
-    "LI",
-    "OL",
-    "DL",
-    "TABLE",
-    "FORM",
-    "FIELDSET",
-    "H1",
-    "H2",
-    "H3",
-    "H4",
-    "H5",
-    "H6",
-    "HR",
-    "ADDRESS",
-    "DETAILS",
-    "SUMMARY",
-    "DIALOG",
-    "CANVAS",
-    "VIDEO",
-    "AUDIO",
-    "TD",
-    "TH",
-    "CAPTION"
-  ]);
-  function findNearestBlockContainer(element) {
-    let current2 = element;
-    while (current2 && current2.parentElement) {
-      if (BLOCK_CONTAINERS.has(current2.parentElement.tagName)) {
-        return current2.parentElement;
-      }
-      current2 = current2.parentElement;
-    }
-    return null;
-  }
-  var isDescendant = function(parent, child) {
-    if (!parent || !child) return true;
-    if (!child.isConnected) return true;
-    return parent.contains(child);
-  };
-  function insideCur(red, cur) {
-    let p = 0;
-    while (red !== null && p < 200) {
-      if (red === cur) {
-        return true;
-      }
-      p++;
-      red = red.parentNode;
-    }
-    return false;
-  }
-  var pointInRect = (x1, y1, x2, y2, x, y) => x > x1 && x < x2 && y > y1 && y < y2;
-  function theSame(rectA, rectB) {
-    if (rectA.top == rectB.top) {
-      return true;
-    }
-    if (rectA.top < rectB.top) {
-      return checkIt(rectA, rectB);
-    } else {
-      return checkIt(rectB, rectA);
-    }
-  }
-  function checkIt(rectA, rectB) {
-    if (rectA.top < 0 || rectB.top < 0) {
-      return false;
-    }
-    return rectA.top + rectA.height / 2 >= rectB.top;
-  }
-  function hasWhiteSpaceStyle(my_node) {
-    return false;
-    try {
-      const WSMatch = /\bpre\b|\bpre-wrap\b|\bpre-line\b|\break-spaces\b/gi;
-      let whiteSpace = window.getComputedStyle(my_node.parentNode).whiteSpace;
-      if (whiteSpace.match(WSMatch)) {
-        return true;
-      } else {
-        return false;
-      }
-    } catch (Ex) {
-    }
-    return false;
-  }
-  function wrap(el2, wrapper) {
-    try {
-      el2.parentNode.insertBefore(wrapper, el2);
-      wrapper.appendChild(el2);
-    } catch (Ex) {
-      G.lastDoc = null;
-      G.doc = null;
-      console.log(Ex);
-    }
-  }
-  function insertAfter(referenceNode, newNode) {
-    referenceNode.parentNode.insertBefore(newNode, referenceNode.nextSibling);
-  }
-  function createSpan(spanid) {
-    var wrapper = document.createElement("customreadxspan");
-    wrapper.setAttribute("id", "ttsh" + G.spanid);
-    setInheritColor(wrapper);
-    return wrapper;
-  }
-  function setInheritColor(e) {
-    try {
-      e.style.color = "inherit";
-    } catch (E) {
-    }
-  }
-  function partialNode(wrapper, myString, spanid, alldescendants) {
-    let wrapper2 = createSpan(spanid);
-    var cn = alldescendants.cloneNode(false);
-    cn.nodeValue = myString;
-    wrapper2.appendChild(cn);
-    insertAfter(wrapper, wrapper2);
-    return wrapper2;
-  }
-  function isEditable(element) {
-    if (!element || !element.nodeType || element.nodeType !== Node.ELEMENT_NODE) {
-      return false;
-    }
-    const tag = element.tagName.toUpperCase();
-    if (isCursorInEditableField()) {
-      return true;
-    }
-    if (tag === "INPUT") {
-      const type = (element.getAttribute("type") || "").toLowerCase();
-      const nonEditableTypes = [
-        "button",
-        "checkbox",
-        "file",
-        "hidden",
-        "image",
-        "radio",
-        "reset",
-        "submit",
-        "range"
-      ];
-      return !nonEditableTypes.includes(type) && !element.disabled && !element.readOnly;
-    }
-    if (tag === "TEXTAREA" || tag === "SELECT") {
-      return !element.disabled && !element.readOnly;
-    }
-    if (element.isContentEditable || element.getAttribute("contenteditable") === "true" || element.getAttribute("contenteditable") === "") {
-      return true;
-    }
-    const editableRoles = ["textbox", "searchbox", "combobox", "spinbutton"];
-    const role = element.getAttribute("role");
-    const ariaReadonly = element.getAttribute("aria-readonly");
-    if (role && editableRoles.includes(role.toLowerCase()) && ariaReadonly !== "true") {
-      return true;
-    }
-    if (element.ownerDocument && element.ownerDocument.designMode === "on") {
-      return true;
-    }
-    if (tag === "IFRAME") {
-      try {
-        if (element.contentDocument && element.contentDocument.designMode === "on") {
-          return true;
-        }
-      } catch (e) {
-      }
-    }
-    try {
-      const style = window.getComputedStyle(element);
-      const hasEditableStyle = style.cursor === "text" || style.userModify === "read-write" || style.webkitUserModify === "read-write";
-      if (hasEditableStyle) {
-        const editorIndicators = [
-          { type: "class", value: "ProseMirror" },
-          // ProseMirror
-          { type: "class", value: "ql-editor" },
-          // Quill
-          { type: "class", value: "CodeMirror-line" },
-          // CodeMirror
-          { type: "class", value: "ace_content" },
-          // Ace Editor
-          { type: "class", value: "jodit-wysiwyg" },
-          // Jodit
-          { type: "class", value: "cke_editable" },
-          // CKEditor
-          { type: "class", value: "mce-content-body" },
-          // TinyMCE
-          { type: "attr", name: "data-gramm" },
-          // Grammarly
-          { type: "attr", name: "data-medium-editor-element" },
-          // Medium Editor
-          { type: "attr", name: "role", value: "textbox" }
-          // Generic role
-        ];
-        for (const indicator of editorIndicators) {
-          if (indicator.type === "class" && element.classList.contains(indicator.value)) {
-            return true;
-          } else if (indicator.type === "attr" && indicator.value) {
-            if (element.getAttribute(indicator.name) === indicator.value) {
-              return true;
-            }
-          } else if (indicator.type === "attr" && element.hasAttribute(indicator.name)) {
-            return true;
-          }
-        }
-        let parent = element.parentElement;
-        while (parent) {
-          if (parent.isContentEditable) {
-            return true;
-          }
-          parent = parent.parentElement;
-        }
-      }
-    } catch (e) {
-    }
-    return false;
-  }
-  function isCursorInEditableField(el2 = document.activeElement) {
-    if (!el2) return false;
-    while (el2.shadowRoot?.activeElement) {
-      el2 = el2.shadowRoot.activeElement;
-    }
-    const tag = el2.tagName?.toUpperCase();
-    if (tag === "INPUT") {
-      const type = (el2.getAttribute("type") || "text").toLowerCase();
-      const nonEditableTypes = ["button", "checkbox", "file", "hidden", "image", "radio", "reset", "submit", "range"];
-      return !nonEditableTypes.includes(type) && !el2.disabled && !el2.readOnly;
-    }
-    if (tag === "TEXTAREA") return !el2.disabled && !el2.readOnly;
-    if (el2.isContentEditable) return true;
-    return false;
-  }
-  function traverseIsEditable(curNode) {
-    var loopCount = 0;
-    while (curNode) {
-      var tag = curNode.tagName;
-      var lcTag = "";
-      tag && (lcTag = tag.toLowerCase());
-      loopCount++;
-      if (loopCount >= 10 || lcTag === "body" || lcTag === "html") {
-        break;
-      }
-      if (isEditable(curNode)) {
-        return true;
-      }
-      if (curNode) curNode = curNode.parentNode;
-    }
-    return false;
-  }
-
-  // src/emergencyscan.js
-  var setTargetBufferVariables;
-  var filterByAttributeNameAndValue2;
-  var removeMultipleNodeHilights;
-  var mapIndexForHighlight;
-  var getLocationByIndex;
-  var highlight;
-  var ResetZerothDescendantLastPos;
-  function setObserverCallback(_setTargetBufferVariables, _filterByAttributeNameAndValue, _removeMultipleNodeHilights, _mapIndexForHighlight, _getLocationByIndex, _highlight, _ResetZerothDescendantLastPos) {
-    setTargetBufferVariables = _setTargetBufferVariables;
-    filterByAttributeNameAndValue2 = _filterByAttributeNameAndValue;
-    removeMultipleNodeHilights = _removeMultipleNodeHilights;
-    mapIndexForHighlight = _mapIndexForHighlight;
-    getLocationByIndex = _getLocationByIndex;
-    highlight = _highlight;
-    ResetZerothDescendantLastPos = _ResetZerothDescendantLastPos;
-  }
-  var emergency_rescan_count = 0;
-  function getEmergency_rescan_count() {
-    return emergency_rescan_count;
-  }
-  function setEmergency_rescan_count(value) {
-    emergency_rescan_count = value;
-  }
-  var emergency_rescan;
-  var emergency_rescan_contents;
-  function setEmergency_rescan_contents(str) {
-    emergency_rescan_contents = str;
-    emergency_rescan = emergency_rescan_contents.replace(/[\s.]/g, "");
-  }
-  var emergencyRescanBackup = null;
-  var scannedOriginalText = false;
-  function setScannedOriginalText(bln) {
-    scannedOriginalText = bln;
-  }
-  var emergency_rescan_obj = { richCaretIndex: 0, lastValue: 0, index: 0 };
-  var holdOffOnScanning = false;
-  function resetEmergencyRescanState() {
-    emergency_rescan_obj.richCaretIndex = 0;
-    emergency_rescan_obj.lastValue = 0;
-  }
-  function updateEmergency_rescan_obj(tmpCharIndex) {
-    emergency_rescan_obj.lastTmpCharIndex = emergency_rescan_obj.tmpCharIndex;
-    emergency_rescan_obj.tmpCharIndex = tmpCharIndex;
-  }
-  var contentObserver = new MutationObserver((mutations) => {
-    var subtractor;
-    var canRunThisTrun;
-    const contentChanges = mutations.filter((mutation) => {
-      if (mutation.target.nodeType !== Node.ELEMENT_NODE) {
-        if (mutation.target.parentElement) {
-          return !mutation.target.parentElement.closest(".overlay, .tooltip, .modal");
-        }
-        return true;
-      }
-      return !mutation.target.closest(".overlay, .tooltip, .modal");
-    });
-    if (contentChanges.length > 0) {
-      subtractor = 1;
-      canRunThisTrun = true;
-      for (const mutation of contentChanges) {
-        let lookingFor = mutation?.target?.parentNode;
-        let readxid = mutation?.target?.id;
-        if (readxid && readxid.trim().length > 0 && (readxid.includes("ttsh") || readxid.includes("readx"))) {
-          continue;
-        } else if (mutation.target.nodeType === Node.TEXT_NODE) {
-          let id = mutation?.target?.parentNode?.id;
-          if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
-            continue;
-          } else {
-            canRunThisTrun && somethingChanged(mutation);
-            subtractor = 0;
-            canRunThisTrun = false;
-          }
-        } else if (lookingFor?.nodeName === "LI") {
-          let txt2 = lookingFor?.innerText ?? "";
-          let id = lookingFor?.parentNode?.id;
-          if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
-            continue;
-          }
-          if (txt2.trim() != "") {
-            canRunThisTrun && somethingChanged(mutation);
-            subtractor = 0;
-            canRunThisTrun = false;
-          }
-        } else if (mutation?.target?.nodeName === "P") {
-          let lookingFor2 = mutation?.target;
-          let txt2 = lookingFor2?.innerText ?? "";
-          let id = lookingFor2?.id;
-          if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
-            continue;
-          }
-          if (txt2.trim() != "") {
-            canRunThisTrun && somethingChanged(mutation);
-            subtractor = 0;
-            canRunThisTrun = false;
-          }
-        } else {
-        }
-      }
-    }
-    function somethingChanged(mutation) {
-      if (G.ignorechanges > 0) {
-        G.ignorechanges -= subtractor;
-      } else {
-        debugOutput("somethingChanged", "**** CHANGES *****");
-        G.somethingHasChanged = true;
-      }
-    }
-  });
-  function scanOnChange() {
-    debugOutput("scanOnChange()", "SCANNING");
-    if (G.somethingHasChanged == true && holdOffOnScanning == false) {
-      G.somethingHasChanged = false;
-      emergency_rescan_count = 0;
-      debugOutput("scanOnChange()", "SOMETHING HAS CHANGED");
-      emergencyRescan();
-    }
-  }
-  function runDelayedEmergencyRescan() {
-    let backup = backupGlobalVariables();
-    G.alldescendants = [];
-    removeMultipleNodeHilights();
-    setTargetBufferVariables();
-    G._ultra_index = 0;
-    let val = findTargetForEmergencyRescan();
-    if (val.istrue) {
-      ResetZerothDescendantLastPos();
-      let tmp_lastValue = emergency_rescan_obj.lastValue;
-      let tmp = emergency_rescan_obj.richCaretIndex;
-      mapIndexForHighlight();
-      emergency_rescan_obj.lastValue = tmp_lastValue;
-      emergency_rescan_obj.richCaretIndex = tmp;
-      let local_beforelastoffset = G.offsetsArray?.[0]?.beforelastoffset ?? G.beforelastoffset;
-      let myObj = emergency_rescan_obj;
-      let adjust = 0;
-      let start = myObj.start;
-      let end = myObj.end;
-      val.index = emergency_rescan_obj.index;
-      if (isKokoroTTS()) {
-        start = myObj.interVal;
-        end = myObj.end + start;
-      }
-      if (myObj.richCaretIndex > 0 || val.index > 0) {
-        adjust = myObj.richCaretIndex + val.index;
-      }
-      let midString = 0;
-      let searchLocation = local_beforelastoffset + adjust + 1;
-      if (isKokoroTTS()) {
-        searchLocation = 0;
-      } else {
-        midString = myObj.tmpCharIndex;
-      }
-      G.LinkListArray = [];
-      let myRes = getLocationByIndex(0, searchLocation);
-      if (myRes.i == 0) {
-        recreateArray(start + adjust + midString, end + adjust + midString, G.LinkListArray, myRes);
-      } else {
-        recreateArray(start + midString, end + midString, G.LinkListArray, myRes);
-      }
-      debugOutput("LinkListArray", G.LinkListArray);
-      debugOutput("LinkListArray Highlight", end + local_beforelastoffset + val.index + " " + start + local_beforelastoffset + val.index + " " + local_beforelastoffset + val.index);
-      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
-        highlight(G.autoscroll, end + local_beforelastoffset + val.index + midString, start + local_beforelastoffset + val.index + midString, local_beforelastoffset + val.index);
-      }
-      if (G.serverAddress && G.serverAddress.trim().length > 0) {
-        let adjust2 = 0;
-        let start2 = myObj.start;
-        let end2 = myObj.interVal;
-        val.index = emergency_rescan_obj.index;
-        if (isKokoroTTS()) {
-          start2 = myObj.lastValue;
-        }
-        if (myObj.richCaretIndex > 0 || val.index > 0) {
-          adjust2 = myObj.richCaretIndex + val.index;
-        }
-        let midString2 = 0;
-        let searchLocation2 = myObj.lastValue + adjust2 + 1;
-        if (isKokoroTTS()) {
-          searchLocation2 = 0;
-        } else {
-          midString2 = myObj.lastTmpCharIndex;
-        }
-        G.LastLinkListArray = [];
-        let local_start;
-        let local_end;
-        let myRes2 = getLocationByIndex(0, searchLocation2);
-        if (myRes2.i == 0) {
-          recreateArray(start2 + adjust2 + midString2, end2 + adjust2 + midString2, G.LastLinkListArray, myRes2);
-          local_start = start2 + adjust2 + midString2;
-          local_end = end2 + adjust2 + midString2;
-        } else {
-          recreateArray(start2 + midString2, myObj.interVal - myObj.lastValue + midString2, G.LastLinkListArray, myRes2);
-          local_start = myObj.lastValue + adjust2 + 1 + midString2;
-          local_end = myObj.interVal + midString2;
-        }
-        debugOutput("LastLinkListArray", G.LastLinkListArray);
-        debugOutput("LastLinkList Highlight", local_end + " " + local_start + " " + myObj.lastValue + val.index);
-        if (G.debugOutputVar) {
-          let clone = { ...myObj };
-          debugOutput("myObj", clone);
-        }
-        let end22 = myObj.interVal - myObj.lastValue;
-        highlight(G.autoscroll, local_end, local_start, myObj.lastValue + val.index);
-      }
-      return true;
-    }
-    G.somethingHasChanged = true;
-    restoreGlobalVariables(backup);
-    return false;
-  }
-  function emergencyRescan(delay = 400) {
-    if (emergency_rescan_count > 0) {
-      return;
-    }
-    emergency_rescan_count++;
-    setTimeout(() => {
-      let result = runDelayedEmergencyRescan();
-      if (result == false) {
-      }
-    }, delay);
-  }
-  function recreateArray(start, end, myArray, myRes) {
-    let startLoc = start;
-    var current2 = G._globalLinkedListChildren[myRes.i];
-    if (current2 == null || current2 == void 0) {
-      console.log(G._globalLinkedListChildren);
-      console.log(myRes.i);
-      return;
-    }
-    for (let i2 = 0; i2 < startLoc; i2++) {
-      if (!current2 || !current2.next) {
-        break;
-      }
-      current2 = current2.next;
-    }
-    if (current2 != null && current2.data == "\n") {
-      current2 = current2.next;
-    }
-    while (current2 != null && start < end) {
-      myArray.push(current2);
-      current2 = current2.next;
-      start++;
-    }
-  }
-  function findTargetForEmergencyRescan() {
-    const escapeRegExp = (string) => {
-      return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    };
-    if (emergency_rescan.length > 0) {
-      emergency_rescan = emergency_rescan.substring(0, emergency_rescan.length - emergency_rescan.length / 3);
-    }
-    let escapedSearchText = escapeRegExp(emergency_rescan);
-    let reg = new RegExp(escapedSearchText, "ig");
-    let concatenatedText = "";
-    let nodePositions = [];
-    for (let i2 = 0; i2 < G._ultra_descendants.length; i2++) {
-      if (G._ultra_descendants[i2].nodeValue != null && !filterByAttributeNameAndValue2(G._ultra_descendants[i2])) {
-        let textNodes = {
-          index: i2,
-          text: G._ultra_descendants[i2].nodeValue.replace(/[\s.]/g, ""),
-          originalText: G._ultra_descendants[i2].nodeValue
-        };
-        nodePositions.push({
-          originalIndex: textNodes.index,
-          startPos: concatenatedText.length,
-          originalText: textNodes.originalText
-        });
-        concatenatedText += textNodes.text;
-      }
-    }
-    let matches = [];
-    let match;
-    while ((match = reg.exec(concatenatedText)) !== null) {
-      matches.push(match);
-      if (matches.length >= 2) {
-        debugOutput("Duplicate matches found.");
-        return { istrue: false };
-      }
-    }
-    if (matches.length === 1) {
-      match = matches[0];
-      let matchIndex = match.index;
-      for (let i2 = 0; i2 < nodePositions.length; i2++) {
-        let currentStart = nodePositions[i2].startPos;
-        let nextStart = i2 < nodePositions.length - 1 ? nodePositions[i2 + 1].startPos : concatenatedText.length;
-        if (matchIndex >= currentStart && matchIndex < nextStart) {
-          let originalNodeIndex = nodePositions[i2].originalIndex;
-          G._curentTarget = G._ultra_descendants[originalNodeIndex];
-          let substring = emergency_rescan_contents.substring(0, 10);
-          debugOutput("SUBSTR:" + emergency_rescan_contents.substring(0, 10), nodePositions[i2].originalText);
-          let original = nodePositions[i2].originalText.replace(/\s{2,}/, " ");
-          let index = original.indexOf(substring);
-          if (index >= 0) {
-            G.lastoffset = G.lastoffset + index;
-            if (G.offsetsArray && G.offsetsArray.length > 0) {
-              G.offsetsArray[0].lastoffset += index;
-              G.offsetsArray[0].beforelastoffset += index;
-              G.offsetsArray[0].offset += index;
-            }
-            if (index > 0 || G.sendClickCalled == 0) {
-              emergency_rescan_obj.index = index;
-            }
-          } else {
-            index = 0;
-          }
-          debugOutput(`Match starts in node ${originalNodeIndex} at G.offset ${matchIndex - currentStart} with an adjusted alignment of ${index} index`);
-          return { istrue: true, index };
-        }
-      }
-    } else {
-      debugOutput("No match found for the given text.");
-      return { istrue: false };
-    }
-    return { istrue: false };
-  }
-  function backupGlobalVariables() {
-    const backup = {
-      alldescendants: [...G.alldescendants],
-      _ultra_descendants: [...G._ultra_descendants],
-      _ultra_index: G._ultra_index,
-      _ultra_xLength: G._ultra_xLength,
-      _ultra_xLengthRead: G._ultra_xLengthRead,
-      _mapping_xLength: G._mapping_xLength,
-      _ultra_xLengthBuffer: G._ultra_xLengthBuffer,
-      _ultra_lastRect: G._ultra_lastRect,
-      _ultra_lastRectNode: G._ultra_lastRectNode,
-      totalReadStrLen: G.totalReadStrLen,
-      lastReadstr: G.lastReadstr,
-      fromEnd: G.fromEnd,
-      nodesToWords: [...G.nodesToWords],
-      wordsToNodes: [...G.wordsToNodes],
-      _ultra_Xstr: G._ultra_Xstr,
-      _globalLinkedListChildren: [...G._globalLinkedListChildren],
-      _allDescendantsCounter: G._allDescendantsCounter,
-      // Store a reference to the current linked list's first node
-      _savedLinkedListFirstNode: G._globalLinkedList.next,
-      _savedLinkedListSize: G._globalLinkedList.size,
-      _savedLinkedListTail: G._globalLinkedList.tail,
-      _savedLinkedListResumeFrom: G._globalLinkedList.resumeFrom,
-      _savedLinkedListResumeNode: G._globalLinkedList.resumeNode
-    };
-    return backup;
-  }
-  function restoreGlobalVariables(backup) {
-    G.alldescendants = [...backup.G.alldescendants];
-    G._ultra_descendants = [...backup._ultra_descendants];
-    G._ultra_index = backup._ultra_index;
-    G._ultra_xLength = backup._ultra_xLength;
-    G._ultra_xLengthRead = backup._ultra_xLengthRead;
-    G._mapping_xLength = backup._mapping_xLength;
-    G._ultra_xLengthBuffer = backup._ultra_xLengthBuffer;
-    G._ultra_lastRect = backup._ultra_lastRect;
-    G._ultra_lastRectNode = backup._ultra_lastRectNode;
-    G.totalReadStrLen = backup.totalReadStrLen;
-    G.lastReadstr = backup.lastReadstr;
-    G.fromEnd = backup.fromEnd;
-    G.nodesToWords = [...backup.nodesToWords];
-    G.wordsToNodes = [...backup.wordsToNodes];
-    G._ultra_Xstr = backup._ultra_Xstr;
-    G._globalLinkedListChildren = [...backup._globalLinkedListChildren];
-    G._allDescendantsCounter = backup._allDescendantsCounter;
-    G._globalLinkedList = new LinkedList();
-    G._globalLinkedList.next = backup._savedLinkedListFirstNode;
-    G._globalLinkedList.size = backup._savedLinkedListSize;
-    G._globalLinkedList.tail = backup._savedLinkedListTail;
-    G._globalLinkedList.resumeFrom = backup._savedLinkedListResumeFrom;
-    G._globalLinkedList.resumeNode = backup._savedLinkedListResumeNode;
-  }
-  function backupEmergencyRescan() {
-    emergencyRescanBackup = {
-      start: emergency_rescan_obj.start,
-      lastValue: emergency_rescan_obj.lastValue,
-      interVal: emergency_rescan_obj.interVal,
-      end: emergency_rescan_obj.end,
-      sendClickCalled: G.sendClickCalled,
-      lastTmpCharIndex: emergency_rescan_obj.lastTmpCharIndex,
-      tmpCharIndex: emergency_rescan_obj.tmpCharIndex
-    };
-    return emergencyRescanBackup;
-  }
-  function restoreEmergencyRescan() {
-    emergency_rescan_obj.start = emergencyRescanBackup.start;
-    emergency_rescan_obj.lastValue = emergencyRescanBackup.lastValue;
-    emergency_rescan_obj.interVal = emergencyRescanBackup.interVal;
-    emergency_rescan_obj.end = emergencyRescanBackup.end;
-    emergency_rescan_obj.tmpCharIndex = emergencyRescanBackup.tmpCharIndex;
-    emergency_rescan_obj.lastTmpCharIndex = emergencyRescanBackup.lastTmpCharIndex;
-    G.sendClickCalled = emergencyRescanBackup.sendClickCalled;
-  }
-  function resetObjValues() {
-    emergency_rescan_obj.richCaretIndex = 0;
-    emergency_rescan_obj.lastValue = 0;
-    emergency_rescan_obj.end = 0;
-    emergency_rescan_obj.interVal = 0;
-    emergency_rescan_obj.index = 0;
-    emergency_rescan_obj.tmpCharIndex = 0;
-    emergency_rescan_obj.lastTmpCharIndex = 0;
-  }
-  function updateObjData() {
-    G.debugSelectionVar === 1 && (G.somethingHasChanged = true);
-    holdOffOnScanning = false;
-    if (scannedOriginalText) {
-      emergency_rescan_obj.richCaretIndex = 0;
-      emergency_rescan_obj.lastValue = 0;
-      emergency_rescan_obj.end = 0;
-      emergency_rescan_obj.interVal = 0;
-      holdOffOnScanning = true;
-      scannedOriginalText = false;
-      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
-        G.sendClickCalled = 1;
-        emergencyRescanBackup.sendClickCalled = 1;
-      } else {
-        G.sendClickCalled = 2;
-        emergencyRescanBackup.sendClickCalled = 2;
-      }
-    }
-    if (G.FirstSentenceSendClickCalled > 0) {
-      if (G.FirstSentenceSendClickCalled == 2) {
-        emergency_rescan_obj.richCaretIndex = 0;
-      }
-      G.FirstSentenceSendClickCalled--;
-    } else {
-      emergency_rescan_obj.richCaretIndex = 0;
-    }
-    if (G.sendClickCalled > 0) {
-      holdOffOnScanning = true;
-      G.sendClickCalled--;
-    }
-    emergency_rescan_obj.start = 0;
-    emergency_rescan_obj.lastValue = emergency_rescan_obj.interVal;
-    emergency_rescan_obj.interVal = G.lastoffset;
-    emergency_rescan_obj.end = G.offset - G.lastoffset;
-  }
-
   // src/colors.js
   var colorCache = /* @__PURE__ */ new Map();
   var ctx;
@@ -5033,2241 +7266,8 @@
     }
   }
 
-  // src/ocrgate.js
-  var isAllowedHost = null;
-  function checkIfShouldLoadOCR() {
-    if (!G.ocr) {
-      if (isAllowedHost == null) {
-        const allowedHosts = [
-          "read.amazon.com",
-          "read.amazon.co.uk",
-          "lesen.amazon.de",
-          "read.amazon.de",
-          "lire.amazon.fr",
-          "read.amazon.fr",
-          "leggi.amazon.it",
-          "read.amazon.it",
-          "read.amazon.es",
-          "leer.amazon.es",
-          "read.amazon.in",
-          "read.amazon.ca",
-          "lezen.amazon.nl",
-          "read.amazon.nl",
-          "leer.amazon.com.mx",
-          "read.amazon.com.mx",
-          "read.amazon.com.au",
-          "ler.amazon.com.br",
-          "read.amazon.com.br",
-          "read.amazon.co.jp"
-        ];
-        isAllowedHost = allowedHosts.includes(location.hostname);
-      }
-      const isBookPage = location.pathname === "/" && location.search.length > 0;
-      if (isAllowedHost && isBookPage) {
-        chrome.storage.local.get({ ocrAutoOpen: true }).then(({ ocrAutoOpen }) => {
-          if (ocrAutoOpen) {
-            showOCRreader();
-          }
-        });
-      }
-    }
-  }
-  function getIsAllowedHost() {
-    return isAllowedHost;
-  }
-  function showOCRreader(fromMobile = false) {
-    if (inIframe()) {
-      return;
-    }
-    if (isAllowedHost) {
-      chrome.storage.local.set({ ocrAutoOpen: true });
-    }
-    if (!G.ocr) G.ocr = new OCRSelector({ readText, playPauseAudioToggle, clearAlldescendants, getIsAllowedHost });
-    G.ocr.toggle(fromMobile);
-  }
-
-  // src/storage.js
-  function bookmarkPauseLocation() {
-    let passvalue = G.childsNodeValue;
-    if (G.serverAddress?.trim() != "" && (passvalue == null || passvalue == "" || passvalue == void 0)) {
-      passvalue = G.lastDoc?.firstChild?.nodeValue;
-    }
-    if (G.lastDoc) {
-      saveBookmarkToStorage(window.location.href, passvalue);
-    }
-  }
-  function saveBookmarkToStorage(key, value) {
-    if (trimmer(key).length > 2500 || trimmer(value).length > 2500) {
-      return;
-    }
-    chrome.storage.local.get(
-      {
-        storedUrlArray: {},
-        indexedArray: []
-      },
-      function(data) {
-        urlArray = data.storedUrlArray;
-        indexedArray = data.indexedArray;
-        indexedArray = pushKey(indexedArray, key, urlArray);
-        urlArray[key] = value;
-        chrome.storage.local.set({
-          storedUrlArray: urlArray,
-          indexedArray
-        });
-      }
-    );
-  }
-  function pushKey(indexedArray2, key, urlArray2) {
-    var newArray = [];
-    var j = 0;
-    for (let i2 = 0; indexedArray2 != null && i2 < indexedArray2.length; i2++) {
-      if (indexedArray2[i2] == key) {
-      } else {
-        newArray[j] = indexedArray2[i2];
-        j++;
-      }
-    }
-    newArray.push(key);
-    if (newArray.length > 250) {
-      const firstElement = newArray.shift();
-      delete urlArray2[firstElement];
-    }
-    return newArray;
-  }
-  function getBookmarkFromStorage(key) {
-    chrome.storage.local.get(
-      {
-        storedUrlArray: {}
-      },
-      function(data) {
-        urlArray = data.storedUrlArray;
-        G.bookmarkString = urlArray[key];
-        changeSpeechCircleColor();
-      }
-    );
-  }
-
-  // src/dragula.js
-  var DragElement = class {
-    constructor({ hasSelection: hasSelection2, showOCRreader: showOCRreader2, sendClick: sendClick2, togglePlayButton: togglePlayButton2 }) {
-      this.wasDragged = false;
-      this.hasSelection = hasSelection2;
-      this.showOCRreader = showOCRreader2;
-      this.sendClick = sendClick2;
-      this.togglePlayButton = togglePlayButton2;
-      this.onDragElementContextMenu = this.onDragElementContextMenu.bind(this);
-    }
-    updateDragged(bln) {
-      this.wasDragged = bln;
-    }
-    onDragElementContextMenu(e) {
-      e.preventDefault();
-      if (!inIframe()) {
-        this.showOCRreader();
-      }
-    }
-    dragElement(elmnt) {
-      this.elmnt = elmnt;
-      const self = this;
-      elmnt.removeEventListener("contextmenu", this.onDragElementContextMenu);
-      elmnt.addEventListener("contextmenu", this.onDragElementContextMenu);
-      function is_touch_device() {
-        try {
-          document.createEvent("TouchEvent");
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-      var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-      var currentTarget = [];
-      var clickXpos;
-      var clickYpos;
-      var startPosX, startPosY;
-      G.touch_capable = is_touch_device();
-      var wasPressed = false;
-      elmnt.ontouchstart = dragMouseDown;
-      elmnt.onmousedown = dragMouseDown;
-      function dragMouseDown(e) {
-        const isTouch = e.touches && e.touches.length > 0;
-        if (!isTouch && e.button !== 0) {
-          document.onmouseup = null;
-          document.onmousemove = null;
-          return;
-        }
-        wasPressed = true;
-        elmnt.style.transition = null;
-        e.preventDefault();
-        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
-        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
-        pos3 = clientX;
-        pos4 = clientY;
-        startPosX = clientX;
-        startPosY = clientY;
-        document.ontouchend = closeDragElement;
-        document.addEventListener("touchmove", elementDrag, { passive: false });
-        document.onmouseup = closeDragElement;
-        document.onmousemove = elementDrag;
-      }
-      function elementDrag(e) {
-        e.preventDefault();
-        const isTouch = e.touches && e.touches.length > 0;
-        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
-        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
-        pos1 = pos3 - clientX;
-        pos2 = pos4 - clientY;
-        pos3 = clientX;
-        pos4 = clientY;
-        if (elmnt.style.left && elmnt.style.top) {
-          clickXpos = parseInt(elmnt.style.left) - 3;
-          clickYpos = parseInt(elmnt.style.top);
-        }
-        elmnt.style.top = elmnt.offsetTop - pos2 + "px";
-        elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
-      }
-      function closeDragElement() {
-        document.ontouchend = null;
-        document.removeEventListener("touchmove", elementDrag, {
-          passive: false
-        });
-        document.onmouseup = null;
-        document.onmousemove = null;
-        elmnt.style.bottom = G.circlebottom;
-        elmnt.style.right = G.circleright;
-        elmnt.style.left = G.circleleft;
-        elmnt.style.top = G.circletop;
-        if (clickXpos == void 0 || clickYpos == void 0) {
-          clickXpos = pos3;
-          clickYpos = pos4;
-        }
-        temporarilyHideSpeechCircle();
-        if (self.hasSelection() && wasDragged(startPosX, pos3, startPosY, pos4) == false || G.canceled == false && wasDragged(startPosX, pos3, startPosY, pos4) == false) {
-          clickXpos = pos3;
-          clickYpos = pos4;
-          trigger2(true);
-        } else if (clickXpos && clickYpos && wasPressed) {
-          wasPressed = false;
-          currentTarget = [];
-          var elms = document.elementFromPoint(
-            clickXpos + G.dragsizeValue / 2,
-            clickYpos + G.dragsizeValue / 2
-          );
-          if (elms) {
-            currentTarget.push(elms);
-          }
-          elms = document.elementsFromPoint(
-            clickXpos + G.dragsizeValue / 2,
-            clickYpos + G.dragsizeValue / 2
-          );
-          if (elms && elms.length > 1) {
-            currentTarget.push(
-              document.elementsFromPoint(
-                clickXpos + G.dragsizeValue / 2,
-                clickYpos + G.dragsizeValue / 2
-              )[1]
-            );
-          }
-          if (wasDragged(startPosX, pos3, startPosY, pos4) == false) {
-            if (G._ultrafast && G.pressedOnBookmarkOrPlay == false && trimmer(G.bookmarkString).length > 0) {
-              if (autoPlayThisSite(false)) {
-                G.autoReadContainer = autoPlayThisSite();
-              }
-              G.pressedOnBookmarkOrPlay = true;
-              currentTarget = [];
-              currentTarget.push("bookmark");
-              trigger2(false);
-              return;
-            }
-            trigger2(true);
-            return;
-          }
-          G.px = clickXpos + G.dragsizeValue / 2;
-          G.py = clickYpos + G.dragsizeValue / 2;
-          if (currentTarget && currentTarget.length > 0) {
-            trigger2();
-          }
-        }
-      }
-      function wasDragged(x1, x2, y1, y2) {
-        if (x1 && x2 && y1 && y2 && Math.abs(x1 - x2) < 10 && Math.abs(y1 - y2) < 10) {
-          self.updateDragged(false);
-          return false;
-        }
-        self.updateDragged(true);
-        return true;
-      }
-      function trigger2(toggle = false) {
-        if (G.canceled == false) {
-          if (toggle) {
-            self.togglePlayButton();
-          } else {
-            G.allowEditableScan = false;
-            self.sendClick(null, currentTarget);
-            G.allowEditableScan = true;
-          }
-        } else {
-          chrome.storage.local.get(
-            {
-              onOff: "on",
-              isPlaying: "off"
-            },
-            function(data) {
-              if (data.onOff !== "off" && data.isPlaying == "off") {
-                if (toggle) {
-                  if (self.hasSelection()) {
-                    G.allowEditableScan = false;
-                    self.sendClick(null, window.getSelection().anchorNode.parentNode);
-                    G.allowEditableScan = true;
-                  } else {
-                    if (G.x == null) {
-                      sendMessageToBackground("play-selection");
-                    }
-                    self.togglePlayButton();
-                  }
-                } else {
-                  G.allowEditableScan = false;
-                  self.sendClick(null, currentTarget);
-                  G.allowEditableScan = true;
-                }
-              }
-            }
-          );
-        }
-      }
-      function temporarilyHideSpeechCircle() {
-        if ((G.circletop == "10px" || G.x == null) && self.hasSelection() == false && wasDragged(startPosX, pos3, startPosY, pos4) == false && G.canceled == true && (trimmer(G.bookmarkString).length == 0 || G.pressedOnBookmarkOrPlay == true)) {
-          G.oncePerPage = false;
-          moveCircle(null, "100px");
-          unhideAfterDelay();
-        }
-      }
-      function unhideAfterDelay() {
-        var interval2 = setInterval(function() {
-          moveCircle(null, "10px");
-          clearInterval(interval2);
-        }, 2e3);
-      }
-      function moveCircle(left, right) {
-        let speechCircle = self.elmnt;
-        if (speechCircle && speechCircle.style) {
-          speechCircle.style.transition = "all .5s ease-in-out";
-          speechCircle.style.left = left;
-          speechCircle.style.right = right;
-        }
-      }
-    }
-  };
-
-  // src/circle.js
-  function changeSpeechCircleColor() {
-    try {
-      if (st.speechCircle && st.speechCircle.style) {
-        if (st.speechCircle.style.backgroundColor == "rgb(27, 73, 228)" || !G.readMultipleNodes) {
-          st.speechCircle.style.backgroundColor = "#2196F3";
-        } else if (G.pressedOnBookmarkOrPlay == false && trimmer(G.bookmarkString).length > 0) {
-          st.speechCircle.style.backgroundColor = "#1B49E4";
-        }
-      }
-      if (!inIframe() && G.oncePerPage && G.pressedOnBookmarkOrPlay == false && !trimmer(G.bookmarkString).length > 0) {
-        st.speechCircle.style.backgroundColor = "green";
-        setTimeout(function() {
-          animateCountdown(3e3 / 1e3 - 0.15);
-        }, 150);
-      }
-    } catch (Ex) {
-      console.log(Ex);
-    }
-  }
-  function addDialogToNode(node) {
-    if (st.supressDialog || !(node instanceof HTMLElement)) {
-      return;
-    }
-    try {
-      var MySettingsbutton = document.createElement("BUTTON");
-      MySettingsbutton.innerHTML = "...";
-      MySettingsbutton.addEventListener("click", openDialog);
-      node.appendChild(MySettingsbutton);
-      G.Mydialog = document.createElement("DIALOG");
-      var form = document.createElement("form");
-      var Mylabel = document.createTextNode("Change Voice");
-      var para = document.createElement("P");
-      var selectList = document.createElement("select");
-      var myMenu = document.createElement("MENU");
-      var MyOKbutton = document.createElement("BUTTON");
-      var MyCancelbutton = document.createElement("BUTTON");
-      var mySpeed = document.createElement("span");
-      var myInput = document.createElement("input");
-      form.setAttribute("method", "dialog");
-      para.innerText = "";
-      G.Mydialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
-      myMenu.setAttribute("style", "text-align: right");
-      MyOKbutton.innerHTML = "OK";
-      MyOKbutton.value = G.currentVoice;
-      MyCancelbutton.innerHTML = "Cancel";
-      MyCancelbutton.value = "cancel";
-      mySpeed.innerText = G.speechRate;
-      myInput.type = "range";
-      myInput.min = "50";
-      myInput.max = "200";
-      myInput.value = G.speechRate * 100;
-      myInput.step = "10";
-      G.Mydialog.appendChild(form);
-      form.appendChild(Mylabel);
-      form.appendChild(para);
-      form.appendChild(selectList);
-      form.appendChild(para.cloneNode());
-      form.appendChild(myInput);
-      form.appendChild(mySpeed);
-      myMenu.appendChild(MyOKbutton);
-      myMenu.appendChild(document.createTextNode(" "));
-      myMenu.appendChild(MyCancelbutton);
-      form.appendChild(myMenu);
-      node.appendChild(G.Mydialog);
-      myInput.addEventListener("input", function() {
-        mySpeed.innerHTML = this.value / 100;
-      });
-      selectList.addEventListener("change", function onSelect(e) {
-        MyOKbutton.value = selectList.value;
-      });
-      G.Mydialog.addEventListener("close", function onClose() {
-        st.dialogIsOpen = false;
-        if (G.Mydialog.returnValue != "cancel") {
-          G.speechRate = mySpeed.innerHTML;
-          if (G.Mydialog.returnValue !== "") {
-            G.currentVoice = G.Mydialog.returnValue;
-            G.voiceName = regexEscape2(voices2[G.Mydialog.returnValue].name);
-          }
-          if (G.serverAddress == "piper") {
-            G.serverAddress = "";
-          }
-          chrome.runtime.sendMessage({ type: "setCondition", value: false });
-          savePresets();
-        }
-      });
-      for (var i2 = 0; i2 < voices2.length; i2++) {
-        G.currentVoice = selectVoice2(G.voiceName, 0);
-        var option = document.createElement("option");
-        option.setAttribute("value", i2);
-        option.text = voices2[i2].name;
-        selectList.appendChild(option);
-        if (i2 == G.currentVoice) {
-          option.selected = "true";
-        }
-      }
-    } catch (ex) {
-      console.log(ex);
-    }
-  }
-  function openDialog(e) {
-    e.preventDefault();
-    if (G.Mydialog != null) {
-      st.dialogIsOpen = true;
-      e.target.blur();
-      G.Mydialog.showModal();
-    }
-  }
-  function showElement(element) {
-    if (element && element.style) {
-      element.style.visibility = "visible";
-      document.body.append(element);
-      newDrag();
-      st.drag?.dragElement(st.speechCircle);
-    }
-  }
-  function showOCRElement() {
-    if (!inIframe() && G.ocr && G.ocr.visible == false && G.ocr.wasHidden) {
-      G.ocr.toggle();
-    }
-  }
-  function hideElement(element) {
-    if (element && element.style) {
-      element.style.visibility = "hidden";
-      if (document.body.contains(element)) {
-        document.body.removeChild(element);
-      }
-    }
-  }
-  function hideOCRElement() {
-    if (!inIframe() && G.ocr && G.ocr.visible == true) {
-      G.ocr.hide();
-    }
-  }
-  var AutoHideIndicator = class {
-    constructor(selector, timeout = 3e3) {
-      this.speechCircle = st.speechCircle;
-      this.timeout = timeout;
-      this.timeoutId = null;
-      this.isHidden = false;
-      this.isInIframe = inIframe();
-      this.peaked = false;
-      this.speechCircleMoved = false;
-      this.buffer = 50;
-      this.lastCheckTime = 0;
-      this.throttleInterval = 250;
-      this.handleMouseMove = this.handleMouseMove.bind(this);
-    }
-    hideIndicator() {
-      if (this.speechCircle && !this.isHidden) {
-        this.fadeOut(this.speechCircle, 0.5, "0");
-        this.speechCircle.style.pointerEvents = "none";
-        this.isHidden = true;
-      }
-    }
-    checkIfOn() {
-      chrome.storage.local.get({ onOff: "on" }, (data) => {
-        if (data.onOff === "on") {
-          if (st.speechCircle) {
-            this.showIndicator();
-          }
-        }
-      });
-    }
-    fadeOut(element, duration, opacity) {
-      element.style.transition = "opacity " + duration + "s ease-in-out";
-      element.style.opacity = opacity;
-      setTimeout(() => {
-        element.style.transition = "";
-        this.speechCircle.style.opacity = "0";
-        this.isHidden = true;
-      }, 600);
-    }
-    fadeIn(element, duration, opacity) {
-      element.style.transition = "opacity " + duration + "s ease-in-out";
-      element.style.opacity = opacity;
-    }
-    showIndicator() {
-      if (this.speechCircle) {
-        if (this.isHidden) {
-          if (this.isInIframe) {
-            this.fadeIn(this.speechCircle, 0.5, "0.1");
-          } else {
-            this.fadeIn(this.speechCircle, 0.5, "0.5");
-          }
-          this.speechCircle.style.pointerEvents = "auto";
-          this.isHidden = false;
-        }
-        this.resetTimer();
-      }
-    }
-    resetTimer() {
-      clearTimeout(this.timeoutId);
-      this.timeoutId = setTimeout(() => this.hideIndicator(), this.timeout);
-    }
-    handleMouseMove(event) {
-      const now = performance.now();
-      if (now - this.lastCheckTime < this.throttleInterval) {
-        return;
-      }
-      this.lastCheckTime = now;
-      if (this.isInIframe && (this.peaked == false || this.speechCircleMoved == true)) {
-        this.peaked = true;
-        this.showIndicator();
-        return;
-      }
-      const rect = this.speechCircle.getBoundingClientRect();
-      const { clientX: mouseX, clientY: mouseY } = event;
-      if (mouseX >= rect.left - this.buffer && mouseX <= rect.right + this.buffer && mouseY >= rect.top - this.buffer && mouseY <= rect.bottom + this.buffer) {
-        this.showIndicator();
-      }
-    }
-    start() {
-      this.checkIfOn();
-      document.addEventListener("mousemove", this.handleMouseMove, { passive: true });
-      this.resetTimer();
-    }
-    stop() {
-      document.removeEventListener("mousemove", this.handleMouseMove);
-      clearTimeout(this.timeoutId);
-    }
-  };
-  function getIframeSize() {
-    try {
-      if (!inIframe()) return null;
-      return {
-        width: window.innerWidth || 0,
-        height: window.innerHeight || 0
-      };
-    } catch {
-      return null;
-    }
-  }
-  function initSpeecCircle(hasspeechCircle, items) {
-    G.hasspeechCircle = hasspeechCircle;
-    if (!items) {
-      items = st.local_items;
-      items.slideValue = hasspeechCircle;
-    } else {
-      st.local_items = items;
-    }
-    if (st.speechCircle && hasspeechCircle && st.speechCircle.style) {
-      st.speechCircle.style.visibility = "visible";
-      st.speechCircle.style.lineHeight = items.dragsizeValue + "px";
-      st.speechCircle.style.height = items.dragsizeValue + "px";
-      st.speechCircle.style.width = items.dragsizeValue + "px";
-      G.dragsizeValue = parseInt(items.dragsizeValue);
-      if (!inIframe() || inIframe() && document.body && document.body.children.length > 1) {
-        document.body.appendChild(st.speechCircle);
-      }
-    }
-    if (st.speechCircle && G.loaded) {
-      !hasspeechCircle && hideElement(st.speechCircle, !hasspeechCircle);
-      hasspeechCircle && checkIfOn();
-    }
-    if (!G.loaded && items.slideValue == true) {
-      G.loaded = true;
-      st.speechCircle = createSpeechCircle(items);
-      if (!inIframe()) {
-        document.body.appendChild(st.speechCircle);
-      } else if (inIframe() && document.body && document.body.children.length > 1) {
-        const size = getIframeSize();
-        if (size && size.width > G.miniFrameWidth || size.height > G.miniFrameHeight) {
-          document.body.appendChild(st.speechCircle);
-        }
-      }
-      getBookmarkFromStorage(window.location.href);
-      newDrag();
-      st.drag?.dragElement(st.speechCircle);
-      checkIfOn();
-    }
-  }
-  function newDrag() {
-    if (st.drag == null) {
-      st.drag = new DragElement({ hasSelection, showOCRreader, sendClick, togglePlayButton });
-    }
-  }
-  function setImportantStyles2(element, styles) {
-    for (const [prop, value] of Object.entries(styles)) {
-      if (value !== null && value !== void 0) {
-        element.style.setProperty(prop, value, "important");
-      }
-    }
-  }
-  function createSpeechCircle(items) {
-    const speechCircle = document.createElement("div");
-    G.circletop = null;
-    G.circlebottom = null;
-    G.circleleft = null;
-    G.circleright = null;
-    if (inIframe()) {
-      G.circletop = "10px";
-      G.circlebottom = null;
-      G.circleleft = null;
-      G.circleright = "10px";
-      speechCircle.style.opacity = "0.1";
-    } else {
-      G.circlebottom = "10px";
-      G.circleright = "10px";
-      G.circletop = null;
-      G.circleleft = null;
-      speechCircle.style.opacity = "0.5";
-    }
-    speechCircle.innerText = " ";
-    setImportantStyles2(speechCircle, {
-      position: "fixed",
-      "z-index": "1000000",
-      "background-color": "#2196F3",
-      "text-align": "center",
-      border: "1px solid #d3d3d3",
-      bottom: G.circlebottom,
-      right: G.circleright,
-      left: G.circleleft,
-      top: G.circletop,
-      "line-height": items.dragsizeValue + "px",
-      height: items.dragsizeValue + "px",
-      width: items.dragsizeValue + "px",
-      "border-radius": "25%",
-      display: "inline-block",
-      cursor: "default",
-      padding: "initial"
-    });
-    G.dragsizeValue = parseInt(items.dragsizeValue);
-    const centerPoint = document.createElement("div");
-    setImportantStyles2(centerPoint, {
-      position: "absolute",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)",
-      width: "4px",
-      height: "4px",
-      "border-radius": "50%",
-      "background-color": "white"
-    });
-    centerPoint.id = "mytexttospeechdivinner";
-    speechCircle.appendChild(centerPoint);
-    speechCircle.id = "mytexttospeechdiv";
-    return speechCircle;
-  }
-  function animateCountdown(interval2) {
-    if (st.speechCircle && st.speechCircle.style) {
-      st.speechCircle.style.transition = "all " + interval2 + "s ease-in-out";
-      st.speechCircle.style.backgroundColor = "#2196F3";
-    }
-  }
-  function checkIfOn() {
-    chrome.storage.local.get({ onOff: "on" }, function(data) {
-      if (data.onOff === "off" && G.canceled == true) {
-        if (st.speechCircle) {
-          hideElement(st.speechCircle);
-        }
-        hideOCRElement();
-      }
-    });
-  }
-
-  // src/utils.js
-  function randomNumber() {
-    return Math.floor(Math.random() * 999) + 1e3;
-  }
-  function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-  function objToString(obj) {
-    if (obj instanceof Object == false) {
-      return obj;
-    }
-    let str = "";
-    for (const [key, value] of Object.entries(obj)) {
-      str += `${key} ${objToString(value)}`;
-    }
-    return str;
-  }
-
-  // src/shortcuts.js
-  function checkShortcutKey(keyToCheck, e) {
-    const parts = keyToCheck?.split("+");
-    if (!parts || parts.length === 0) return false;
-    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
-    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
-    const key = parts[parts.length - 1]?.trim();
-    if (keyToCheck && key?.length >= 1 && checkForAlt === e.altKey && checkForCtrl === e.ctrlKey && (e.key === key || e.code.toLowerCase() == key.toLowerCase())) {
-      return true;
-    }
-    return false;
-  }
-  function validatePlayPause(keyToCheck) {
-    const parts = keyToCheck?.split("+");
-    if (!parts || parts.length === 0) return false;
-    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
-    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
-    const key = parts[parts.length - 1]?.trim();
-    if (checkForAlt || checkForCtrl) {
-      return true;
-    }
-  }
-  var MODIFIERS = ["Ctrl", "Shift", "Alt", "Meta"];
-  function normalizeKey(code) {
-    if (code === "ControlLeft" || code === "ControlRight") return "Ctrl";
-    if (code === "ShiftLeft" || code === "ShiftRight") return "Shift";
-    if (code === "AltLeft" || code === "AltRight") return "Alt";
-    if (code === "MetaLeft" || code === "MetaRight") return "Meta";
-    return (code || "").replace("Key", "").replace("Digit", "");
-  }
-  function parseShortcut(shortcutString) {
-    const cleanKey = shortcutString.slice(0, -1);
-    const parts = cleanKey.split(" + ").map((p) => p.trim());
-    const ctrl = parts.includes("Ctrl") || parts.includes("Meta");
-    const shift = parts.includes("Shift");
-    const alt = parts.includes("Alt");
-    const mainKey = parts.find((p) => !MODIFIERS.includes(p));
-    return { ctrl, shift, alt, mainKey, hasModifier: ctrl || shift || alt };
-  }
-  function matchesShortcut(parsed, e) {
-    const hasCtrl = e.ctrlKey || e.metaKey;
-    return hasCtrl === parsed.ctrl && e.shiftKey === parsed.shift && e.altKey === parsed.alt && parsed.mainKey === normalizeKey(e.code);
-  }
-
-  // src/sentencesplit.js
-  var SENTENCE_BREAK = /(?<![A-Z][a-z]{1,2})(?:! [^a-z0-9]|\? [^a-z0-9]|\. [^a-z0-9.])|(?:\."|\?|!|\n)/;
-  var ENDS_SENTENCE_BEFORE_NEWLINE = /[!?.](?:[^0-9a-z])?\n/i;
-  function getIndex(str, start) {
-    const requestedStart = start;
-    if (start == 1 && G.lastOffsetTracker != start) {
-      start = 0;
-    }
-    G.lastOffsetTracker = requestedStart;
-    const isCloudVoice = isItGoogle() || isKokoroTTS();
-    if (isCloudVoice) {
-      G._maximumChars = isKokoroTTS() ? 750 : 250;
-      if (G.readMultipleNodes) {
-        return cloudVoiceBreak(str, start);
-      }
-    } else {
-      G._maximumChars = 700;
-    }
-    if (!G.NotOnboundary && G.readMultipleNodes) {
-      return lineBreak(str, start);
-    }
-    return spanBreak(str, start || 0);
-  }
-  function capLength(str, index, start) {
-    const max = G._maximumChars;
-    if (!(index > max)) {
-      return index + start + 1;
-    }
-    const chunk = str.substring(start, start + max);
-    const lastSentenceEnd = [...chunk.matchAll(/[.!?] |\.!?$/gm)].pop();
-    if (lastSentenceEnd && lastSentenceEnd.index > 1) {
-      return start + lastSentenceEnd.index + 1;
-    }
-    let cutOff = Math.max(...[", ", ". ", "! ", "? "].map((mark) => chunk.lastIndexOf(mark)));
-    if (cutOff == -1) {
-      cutOff = chunk.lastIndexOf(" ");
-      if (cutOff > 0) cutOff--;
-    }
-    return cutOff == -1 ? start + max : start + cutOff + 1;
-  }
-  function breakAt(str, index, start) {
-    return adjustForTrailingChar(str, capLength(str, index, start));
-  }
-  function adjustForTrailingChar(str, end) {
-    if (end > 0 && str.charAt(end - 1) == "\n") {
-      return end - 1;
-    }
-    const next = str.charAt(end);
-    const afterNext = str.charAt(end + 1);
-    if (next != " " && /[ \n]/.test(afterNext) && !/[0-9]/.test(next)) {
-      return end + 1;
-    }
-    return end;
-  }
-  function cloudVoiceBreak(str, start) {
-    const text = str.substring(start).replace(/^\n/, " ");
-    let chosen = null;
-    for (const match of text.matchAll(new RegExp(SENTENCE_BREAK, "g"))) {
-      if (chosen && match[0] === "\n") break;
-      chosen = match;
-      if (match.index > 5) break;
-    }
-    return breakAt(str, chosen ? chosen.index : str.length - start, start);
-  }
-  function lineBreak(str, start) {
-    const text = str.substring(start).replace(/^\n/, " ");
-    const newline = text.indexOf("\n");
-    if (newline == -1) {
-      return breakAt(str, str.length - start, start);
-    }
-    const nextParent = nextParentsElement(start - 1, text);
-    const endsSentence = ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, newline + 3));
-    const extend = nextParent && newline + 1 < nextParent && !endsSentence;
-    return breakAt(str, extend ? nextParent : newline, start);
-  }
-  function spanBreak(str, start) {
-    const multiple = G.readMultipleNodes;
-    const mapped = multiple && G.nodesToWords;
-    if (multiple && start > 0 && !isDelimiter(str.charAt(start - 1))) {
-      start--;
-    }
-    let text = str.substring(start, start + G._maximumChars + 100);
-    if (multiple) {
-      text = replaceGlobally(text, G.spaceAlternative, " ");
-    }
-    const match = SENTENCE_BREAK.exec(text);
-    let sentenceEnd = match ? breakAt(str, match.index, start) : -1;
-    let spanEnd = start;
-    const spans = G.spanxLocations;
-    for (let i2 = 0; i2 < spans.length; i2++) {
-      const position = mapped ? G.nodesToWords[spans[i2]] : spans[i2];
-      const skip = mapped && position < 0 || start > position;
-      if (!skip) {
-        if (mapped && sentenceEnd < 0) {
-          sentenceEnd = breakAt(str, str.length - start, start);
-        }
-        spanEnd = capLength(str, position - start - 1, start);
-        break;
-      }
-      if (i2 == spans.length - 1) {
-        return capLength(str, str.length - start - (mapped ? 1 : 0), start);
-      }
-    }
-    if (sentenceEnd != -1 && (multiple || sentenceEnd <= spanEnd)) {
-      return sentenceEnd;
-    }
-    if (isNaN(spanEnd) || mapped) {
-      return capLength(str, str.length - start, start);
-    }
-    return spanEnd;
-  }
-  function isDelimiter(letter) {
-    return [".", "!", "?", "\n"].includes(letter);
-  }
-  function nextParentsElement(indx, text) {
-    const spans = G.spanxLocations;
-    if (spans.length == 0) return null;
-    const offsetOf = (i2) => G.nodesToWords[spans[i2]] - indx - 2;
-    let firstNode = null;
-    for (let i2 = 0; i2 < spans.length - 1; i2++) {
-      if (spans[i2 + 1] - 1 <= G.wordsToNodes[indx]) continue;
-      if (firstNode == null) {
-        firstNode = getNodeByIndx(i2);
-        continue;
-      }
-      const node = getNodeByIndx(i2);
-      if (node == null) continue;
-      if (node.parentNode != firstNode.parentNode) return offsetOf(i2);
-      const offset = offsetOf(i2);
-      if (ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, offset + 3))) return offset;
-    }
-    const rest = G.x.length - indx - 1;
-    G.outputWhatIsBeingRead && console.log(rest);
-    return rest;
-  }
-  function getNodeByIndx(indx) {
-    G.mappingMultipleNodes = true;
-    const id = G.spanidOfAlldescendants[indx];
-    const node = G.alldescendants[id];
-    if (G.lastDoc?.firstChild && G.lastDoc.firstChild === node) {
-      return node.parentNode;
-    }
-    const hasText = id >= 0 && node && trimmer(node.nodeValue).length > 0 && node.nodeValue.trim().length > 0;
-    G.mappingMultipleNodes = false;
-    return hasText ? node : null;
-  }
-  function hasWords() {
-    const chunk = G.x.substring(G.lastoffset, G.offset).replace(new RegExp(G.spaceAlternative, "g"), "");
-    const voiceName = voices[langDetector(chunk)]?.name;
-    return trimmer(isItAWord(chunk, voiceName)).length > 0;
-  }
-  function getNextIndexThatIsNotEmpty() {
-    let attempts = 0;
-    let found = false;
-    do {
-      G.offset = getIndex(G.x, G.lastoffset + 1);
-      attempts++;
-      found = hasWords();
-      if (!found) {
-        G.lastoffset = G.offset;
-        G.beforelastoffset = G.lastoffset;
-        if (G.x.charAt(G.beforelastoffset) == "\n") {
-          G.beforelastoffset++;
-        }
-      }
-      if (G.lastoffset == G.offset && G.offset > G.x.length) {
-        return false;
-      }
-    } while (!found && !(found = hasWords()) && attempts < 200);
-    return found;
-  }
-  function findSentence(startChar) {
-    if (startChar == null) return null;
-    const text = G.x;
-    const isEndPunct = (c) => /[.!?…]/.test(c);
-    let start = startChar;
-    while (start > 0 && text[start - 1] !== "\n" && !isEndPunct(text[start - 1])) {
-      start--;
-    }
-    let end = startChar;
-    while (end < text.length && text[end] !== "\n") {
-      if (isEndPunct(text[end++])) break;
-    }
-    return { start, end, sentence: text.slice(start, end) };
-  }
-
-  // src/scan.js
-  function MapForReplace(OriginalStr) {
-    const linkedList = new LinkedList2();
-    for (var i2 = 0; i2 < OriginalStr.length; i2++) {
-      linkedList.insertToTail(OriginalStr.substring(i2, i2 + 1), i2);
-    }
-    replaceValuesInList(linkedList);
-    return linkedList;
-  }
-  function replaceGlobally2(original, searchTxt, replaceTxt) {
-    const regex2 = new RegExp(searchTxt, "gi");
-    return original.replace(regex2, replaceTxt);
-  }
-  function addXLength(tmpLength) {
-    if (G._mapping_xLength) {
-      G._ultra_xLength += tmpLength;
-    }
-  }
-  function recurseAndAdd(el2, descendants, fromshadow = false, findshadow = false) {
-    var children = el2.childNodes;
-    var tmpLength = 0;
-    if (children == null || children.length == 0) {
-      if (!findshadow && (st.allowBR && (el2.nodeName === "BR" || el2.nodeName === "P") || el2.nodeValue != null && (tmpLength = trimmer(el2.nodeValue).length) > 0)) {
-        addXLength(tmpLength);
-        !findshadow && descendants.push(el2);
-      }
-    } else {
-      if (isItHidden(el2) == false) {
-        for (let i2 = 0; i2 < children.length; i2++) {
-          if (children[i2].shadowRoot) {
-            recurseAndAdd(children[i2].shadowRoot, descendants, true, findshadow);
-            findshadow && descendants.push(children[i2]);
-          }
-          recurseAndAdd(children[i2], descendants, fromshadow, findshadow);
-        }
-      }
-    }
-  }
-  function findShadowChild(el2, selection2) {
-    let recursed = false;
-    if (G.shadow_descendants.length == 0) {
-      recurseAndAdd(el2, G.shadow_descendants, false, true);
-      recursed = true;
-    }
-    for (let j = 0; j < 2; j++) {
-      for (let i2 = 0; i2 < G.shadow_descendants.length; i2++) {
-        if (G.shadow_descendants[i2].shadowRoot) {
-          let sel = G.shadow_descendants[i2].shadowRoot.getSelection();
-          if (sel?.anchorNode?.nodeValue != null) {
-            return sel;
-          }
-        }
-      }
-      if (recursed) {
-        break;
-      }
-      G.shadow_descendants = [];
-      recurseAndAdd(el2, G.shadow_descendants, false, true);
-      recursed = true;
-    }
-    return selection2;
-  }
-  function mapNodesFromRootVal(t, descendants) {
-    if (document && document.body && document.body.children) {
-      for (let i2 = 0; i2 < t.length; i2++) {
-        var tmpNode;
-        if (t[i2].shadowRoot) {
-          tmpNode = t[i2].shadowRoot;
-          recurseAndAdd(tmpNode, descendants, true);
-        }
-        tmpNode = t[i2];
-        if (isItHidden(tmpNode, false) == false && checker(tmpNode.tagName.toLowerCase())) {
-          recurseAndAdd(tmpNode, descendants);
-        }
-      }
-    }
-  }
-  function getNextTarget(_curentTarget) {
-    let i2 = G._ultra_index;
-    if (G.resumeFromTarget > 0) {
-      i2 = G.resumeFromTarget;
-      G.resumeFromTarget = 0;
-    }
-    for (; i2 < G._ultra_descendants.length; i2++) {
-      var targetIndex = -1;
-      if (G._ultra_index == 0) {
-        if (_curentTarget == G._ultra_descendants[i2].parentNode || _curentTarget == G._ultra_descendants[i2] || isBookMark(G._ultra_descendants[i2])) {
-          targetIndex = i2;
-        } else {
-          G._ultra_xLengthRead += trimmer(G._ultra_descendants[i2].nodeValue).length;
-        }
-      } else {
-        targetIndex = G._ultra_index;
-      }
-      if (targetIndex >= 0) {
-        values = traverseTargets(targetIndex);
-        if (values[1] != null) {
-          G._ultra_index = values[1];
-        }
-        return values;
-      }
-    }
-    return null;
-  }
-  function traverseTargets(targetIndex, commit = true) {
-    var ultraNode = G._ultra_descendants;
-    for (var j = targetIndex; j < ultraNode.length; j++) {
-      if (checkAllParents(ultraNode[j]) || filterByAttributeNameAndValue(ultraNode[j])) {
-        continue;
-      }
-      try {
-        if (ultraNode[j].nodeName.match(/\bp\b/gi)) {
-          let tmpBR = "\n";
-          if (commit) {
-            G.constantlyChangingContent && (G._ultra_Xstr += tmpBR);
-            insertListToTail(tmpBR);
-          }
-          return [ultraNode[j], j + 1, tmpBR];
-        } else if (ultraNode[j].nodeName.match(/\bbr\b/gi)) {
-          let tmpBR = "\n";
-          const style = window.getComputedStyle(ultraNode[j]);
-          if (style.display === "none" || style.visibility === "hidden") {
-            tmpBR = "";
-          }
-          if (commit) {
-            G.constantlyChangingContent && (G._ultra_Xstr += tmpBR);
-            insertListToTail(tmpBR);
-          }
-          return [ultraNode[j], j + 1, tmpBR];
-        } else if (ultraNode[j] && ultraNode[j].nodeValue) {
-          var tmpStr = ultraNode[j].nodeValue;
-          var voiceChange = "";
-          commit && (voiceChange = nodeReplace(tmpStr, ultraNode[j]).added);
-          if (!hasWhiteSpaceStyle(ultraNode[j])) {
-            tmpStr = replaceGlobally2(tmpStr, "\n", " ");
-          }
-          if (trimmer(tmpStr).length > 0) {
-            var NewLineOrSpaceOrNothing = "";
-            if (tmpStr != " " && (trimmer(tmpStr, true).length > 0 || areThereDelimiters(tmpStr))) {
-              if (tmpStr.replace(/\s{2,}/, " ") != " ") {
-                NewLineOrSpaceOrNothing = newlineSpaceOrNothign(ultraNode[j], commit);
-              }
-              if (commit) {
-                G.constantlyChangingContent && (G._ultra_Xstr += callReplace(NewLineOrSpaceOrNothing + tmpStr));
-                if (NewLineOrSpaceOrNothing.length > 0) {
-                  insertListToTail(NewLineOrSpaceOrNothing);
-                }
-                if (G.attributeName && G.attributeValue && voiceChange.length > 0) {
-                  insertListToTail(voiceChange + tmpStr + " ...", voiceChange.length * -1);
-                } else {
-                  insertListToTail(tmpStr);
-                }
-              }
-            } else {
-              if (commit) {
-                G.constantlyChangingContent && (G._ultra_Xstr += tmpStr);
-                insertListToTail(tmpStr);
-              }
-            }
-            if (commit) {
-              addBuffer(trimmer(ultraNode[j].nodeValue).length);
-            }
-            tmpStr = callReplace(tmpStr);
-            commit && (tmpStr = nodeReplace(tmpStr, ultraNode[j]).tmpStr);
-            return [ultraNode[j], j + 1, NewLineOrSpaceOrNothing, tmpStr];
-          }
-        }
-      } catch (Ex) {
-      }
-    }
-    return [null, null, null];
-  }
-  function newlineSpaceOrNothign(el2, commit) {
-    let str = "";
-    const regxMatch = /\btext\b|\bbdi\b|\bspan\b|\bfont\b|\bbasefont\b|\bstrong\b|\bem\b|\bsup\b|\bi\b|\bcode\b|\ba\b|\bb\b|\btime\b|\bkbd\b|\bmark\b|\bsamp\b|\bsub\b|\bu\b|\bwbr\b|\bvar\b|\bli\b/gi;
-    if (el2.parentNode.tagName.match(regxMatch)) {
-      var parent = findNearestBlockContainer(el2) ?? findTopParent(el2, regxMatch);
-      str = whatToAdd(parent, commit);
-      if (el2.parentNode.tagName.match(/\ba\b/gi)) {
-        str += " ";
-      }
-      if (G.treatSpanAsDiv == true && str != "\n" && el2.parentNode.tagName.match(/\bspan\b/gi)) {
-        str += " ";
-      }
-    } else {
-      str = whatToAdd(el2, commit);
-    }
-    return str;
-  }
-  function checkID(id, value) {
-    if (id && id.length > 0 && id.indexOf(value)) {
-      return true;
-    }
-    return false;
-  }
-  function checkElementAttributes(element) {
-    el = element.parentNode;
-    while (el instanceof HTMLElement && (checkID(el.getAttribute("id"), "ttsh") || checkID(el.getAttribute("id"), "ttshmyHighlight") || checkID(el.getAttribute("id"), "mycustomreadxhspan"))) {
-      el = el.parentNode;
-    }
-    if (el instanceof HTMLElement) {
-      if (G.attributeValue && G.attributeName && G.attributeValue.trim().length > 0 && el.getAttribute(G.attributeName)) {
-        if (el.getAttribute(G.attributeName).toLowerCase().indexOf(G.attributeValue) >= 0) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-  function nodeReplace(tmpStr, element) {
-    if (checkElementAttributes(element) == true) {
-      let css_before = window.getComputedStyle(element.parentNode, ":before").content;
-      let remove = "x";
-      if (G.removeNickNames) {
-        remove = "o";
-      }
-      let before = "";
-      if (css_before && css_before.match(/@/g)) {
-        return { tmpStr, added: "" };
-      }
-      tmpStr = "ApplyVoiceChange:" + remove + " " + before + tmpStr + " ...";
-      let str = "ApplyVoiceChange:" + remove + " ";
-      return { tmpStr, added: str };
-    }
-    return { tmpStr, added: "" };
-  }
-  function findTopParent(node, regxMatch) {
-    while (node.parentNode.tagName.match(regxMatch)) {
-      node = node.parentNode;
-    }
-    return node;
-  }
-  function addBuffer(BLength) {
-    G._ultra_xLengthBuffer += BLength;
-  }
-  function isCurrentItemFollowedByANewLine() {
-    if (G._ultra_index > 0) {
-      var values2 = traverseTargets(G._ultra_index, false);
-      if (values2 && values2[2] != null) {
-        return values2[2] == "\n";
-      } else {
-        return true;
-      }
-    }
-    return false;
-  }
-  function areThereMoreElements() {
-    if (G._ultra_index > 0) {
-      var values2 = traverseTargets(G._ultra_index, false);
-      if (values2 && values2[2] != null) {
-        return { hasMore: true, values: values2 };
-      } else {
-        return { hasMore: false, values: null };
-      }
-    }
-    return { hasMore: true, values: null };
-  }
-  function whatToAdd(node, commit = true) {
-    var addition = "";
-    var target = node.nodeType === 3 ? node.parentNode : node;
-    var rect = target.getBoundingClientRect();
-    if (G._ultra_lastRect != null) {
-      if (G._ultra_lastRect == rect) {
-        addition = "";
-      } else if (pointInRect(G._ultra_lastRect.left, G._ultra_lastRect.top, G._ultra_lastRect.right, G._ultra_lastRect.bottom, rect.left, rect.top)) {
-        addition = "";
-      } else if (G._ultra_lastRect.bottom == rect.bottom && pointInRect(rect.left, rect.top, rect.right, rect.bottom, G._ultra_lastRect.left, G._ultra_lastRect.top)) {
-        addition = "";
-      } else if (!theSame(G._ultra_lastRect, rect)) {
-        addition = "\n";
-      } else if (G._ultra_lastRect.left == rect.left && G._ultra_lastRect.top == rect.top) {
-        addition = "";
-      } else {
-        addition = " ";
-      }
-      if (addition == "" && target !== G._ultra_lastRectNode) {
-        addition = " ";
-      }
-    }
-    if (commit) {
-      G._ultra_lastRect = rect;
-      G._ultra_lastRectNode = target;
-    }
-    return addition;
-  }
-  function mapIndexForHighlight2(shouldAwait = false) {
-    if (G.readMultipleNodes == true) {
-      G.mappingMultipleNodes = true;
-      st.allowBR = true;
-    }
-    G._ultrafast = true;
-    if (document && document.body && document.body.children) {
-      if (G.doc != null) {
-        if (G.serverAddress && G.serverAddress.trim().length > 0) {
-          if (st.lastPos == -1 || shouldIHighlight(st.SIH_offset)) {
-          }
-        } else {
-          removeMyHighlight();
-        }
-      }
-      setTargetBufferVariables2();
-      getTargetBuffer();
-      processKeyValuesForReplace("\\s{2,}", { value: " ", params: "ig" }, G._globalLinkedList, G._globalLinkedList.giveMeTheString());
-      if (G.emergencyRescanEnabled) {
-        setEmergency_rescan_contents(
-          G._globalLinkedList.giveMeTheString().replace(/ApplyVoiceChange:.|\.\.\./gm, "")
-        );
-        resetEmergencyRescanState();
-        setScannedOriginalText(true);
-      }
-      replaceValuesInList(G._globalLinkedList);
-      G.x = G._globalLinkedList.giveMeTheString();
-      G.x = removeEmoji(G.x);
-      mapSpanX();
-      if (G.outputOriginalText) {
-        console.log("ORIGINAL TEXT:");
-        console.log(G.x);
-      }
-      G.x = eraseWords(G.x);
-      return;
-    } else {
-      return;
-    }
-  }
-  function setTargetBufferVariables2() {
-    if (G.alldescendants.length == 0) {
-      G._ultra_descendants = [];
-      G._ultra_index = 0;
-      G._ultra_xLength = 0;
-      G._ultra_xLengthRead = 0;
-      var t = document.body.children;
-      G._mapping_xLength = true;
-      mapNodesFromRootVal(t, G._ultra_descendants);
-      G._mapping_xLength = false;
-    } else {
-      G._ultra_xLengthRead += G._ultra_xLengthBuffer;
-    }
-    G._ultra_xLengthBuffer = 0;
-    G._ultra_lastRect = null;
-    G.totalReadStrLen = 0;
-    G.lastReadstr = "";
-    G.fromEnd = false;
-    G.alldescendants = [];
-    G.nodesToWords = [];
-    G.wordsToNodes = [];
-    G._ultra_Xstr = "";
-    G._globalLinkedList = new LinkedList2();
-    G._globalLinkedListChildren = [];
-    G._allDescendantsCounter = 0;
-  }
-  function getTargetBuffer() {
-    var i2;
-    var nextTarget;
-    for (i2 = 0; G._curentTarget && (nextTarget = getNextTarget(G._curentTarget)) != null; i2++) {
-      if (nextTarget && nextTarget[0]) {
-        if (!nextTarget[0].nodeName.match(/\bbr\b|\bp\b/gi)) {
-          G.alldescendants.push(nextTarget[0]);
-          G._allDescendantsCounter++;
-        }
-      } else {
-        break;
-      }
-      G._ultra_Loops = i2;
-      var readTargetsValues = traverseTargets(G._ultra_index, false);
-      var readTargets = readTargetsValues[0];
-      if (readTargets && (G.richCaretIndex == 0 || !insideCur(readTargets, G._curentTarget)) && readTargets.parentNode !== nextTarget[0].parentNode) {
-        if (G.constantlyChangingContent) {
-          if (nextTarget && nextTarget.length == 4 && readTargets && nextTarget[0].nodeValue !== void 0) {
-            if (isCurrentItemFollowedByANewLine() && isNotEmpty(G._ultra_Xstr)) {
-              break;
-            }
-          }
-        } else if ((G._ultra_xLengthBuffer > 600 || G._ultra_xLengthBuffer > 400 && i2 > 30) && isCurrentItemFollowedByANewLine()) {
-          break;
-        } else if ((G._ultra_xLengthBuffer > 2500 || G._ultra_xLengthBuffer > 1500 && i2 > 40) && isCurrentItemFollowedByANewLine()) {
-          break;
-        }
-      }
-    }
-    G._curentTarget = nextTarget;
-    G._ultra_Loops = i2;
-  }
-  function mapSpanX() {
-    var curLength = 0;
-    G.spanxLocations = [];
-    G.spanidOfAlldescendants = Array(G.alldescendants.length).fill(-1);
-    G.alldescendantsToSpanid = Array(G.alldescendants.length).fill(-1);
-    G.wordsToNodes = [];
-    G.nodesToWords = [];
-    var current2 = G._globalLinkedList?.next;
-    var nodeIndex = -1;
-    let mapIndexOffset = 0;
-    i = 0;
-    while (current2 != null) {
-      G.nodesToWords[curLength] = curLength;
-      G.wordsToNodes[curLength] = curLength;
-      if (current2?.extra?.nodeIndex != nodeIndex) {
-        G.spanxLocations.push(curLength);
-        let nu = mapIndexOffset;
-        mapIndexOffset++;
-        G._globalLinkedListChildren[nu] = current2;
-        G.spanidOfAlldescendants[nu] = current2?.extra?.nodeIndex;
-        G.alldescendantsToSpanid[current2?.extra?.nodeIndex] = nu;
-      }
-      nodeIndex = current2?.extra?.nodeIndex;
-      current2 = current2.next;
-      curLength++;
-    }
-    G.nodesToWords[curLength] = curLength;
-    G.wordsToNodes[curLength] = curLength;
-    G.spanxLocations.push(curLength);
-  }
-  function isNotEmpty(str) {
-    return trimmer(isItAWord(eraseWords(str), voices2[G.currentVoice].name)).length > 0;
-  }
-  function callReplace(tmpStr) {
-    tmpStr = MapForReplace(tmpStr).giveMeTheString();
-    var reg = new RegExp(G.unified_emoji_ranges.join("|"), "g");
-    if (G.readMultipleNodes == true) {
-      tmpStr = tmpStr.replace(reg, G.spaceAlternative);
-    } else {
-      tmpStr = tmpStr.replace(reg, " ");
-    }
-    return tmpStr;
-  }
-  function removeEmoji(tmpStr) {
-    var reg = new RegExp(G.unified_emoji_ranges.join("|"), "g");
-    if (G.readMultipleNodes == true) {
-      tmpStr = tmpStr.replace(reg, G.spaceAlternative);
-    } else {
-      tmpStr = tmpStr.replace(reg, " ");
-    }
-    return tmpStr;
-  }
-  function areThereDelimiters(myTrim) {
-    var word_regexp = /[\.\?\!'"]|[\u2018\u2019\u201A\u201B\u2032\u2035]|[\u201C\u201D\u201E\u201F\u2033\u2036]/;
-    if (myTrim.match(word_regexp)) {
-      return true;
-    }
-    return false;
-  }
-  function isBookMark(ultraNode) {
-    if (G._ultrafast && trimmer(ultraNode.nodeValue).length > 0 && trimmer(G.bookmarkString).length > 0) {
-      if (ultraNode.nodeValue == G.bookmarkString) {
-        G.bookmarkString = "";
-        return true;
-      }
-    }
-    return false;
-  }
-  function update() {
-    if (G.doc != null) {
-      removeMyHighlight();
-    }
-    if (G.resumeFromTarget == 0) {
-      G.alldescendants = [];
-      G.nodesToWords = [];
-      G.wordsToNodes = [];
-    }
-    mapIndexForHighlight2();
-    if (!hasSelection() && G.canceled == false) {
-      highlight2();
-    } else if (!hasSelection() && G.lastDoc != null && G.supressHighlight == false) {
-      highlight2(false);
-    }
-  }
-  function updateIndexes(ms = 2e3, shouldUpdate = false) {
-    update();
-  }
-
-  // src/keyboard.js
-  function logKey(e) {
-    if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
-      st.isShiftKeyDown = e.type === "keydown";
-      return;
-    }
-    if (e.type === "keyup") {
-      return;
-    }
-    if (G.spacebarValue == false) {
-      return;
-    } else {
-      if (G.playPauseShortcutKey == "") {
-        G.playPauseShortcutKey = "Space";
-      }
-    }
-    if (G.playPauseShortcutKey && G.playPauseShortcutKey.endsWith("\u200B")) {
-      const sc = parseShortcut(G.playPauseShortcutKey);
-      if (isEditable(e.target) && (G.playPauseShortcutKey == "Space\u200B" || sc.hasModifier == false)) {
-        return;
-      }
-      if (matchesShortcut(sc, e)) {
-        if (G.canceled == false) {
-          e.preventDefault();
-          togglePlayButton();
-        } else {
-          if (st.extentionIsOn) {
-            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
-              e.preventDefault();
-            }
-          }
-          spaceBarWasPressed();
-        }
-        return;
-      }
-    } else {
-      if ((G.defaultKey == false && validatePlayPause(G.playPauseShortcutKey) || !isEditable(e.target)) && checkShortcutKey(G.playPauseShortcutKey, e)) {
-        if (G.canceled == false) {
-          e.preventDefault();
-          togglePlayButton();
-        } else {
-          if (st.extentionIsOn) {
-            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
-              e.preventDefault();
-            }
-          }
-          spaceBarWasPressed();
-        }
-      }
-    }
-    if (checkShortcutKey(G.nextParagraphShortcut, e)) {
-      if (G.playingInPopup) {
-        sendMessageToBackground("fastforward-to-end");
-        return;
-      }
-      if (G.canceled == false && (G.currentAudio < 0 || st.audioFetchStatus == 1)) {
-        if (st.audioFetchStatus == 1) {
-          st.audioFetchStatus = -1;
-        }
-        st.supressDialog = true;
-        let tmp_currentAudio = G.currentAudio;
-        if (tmp_currentAudio < 0) {
-          if (G.readingFromOCR) {
-            if (getNextIndexThatIsNotEmpty()) {
-              st.supressDialog = false;
-              window.speechSynthesis.cancel();
-              G.canceled = true;
-              setTimeout(() => {
-                G.canceled = false;
-                G.beforelastoffset = G.lastoffset;
-                if (G.x.charAt(G.beforelastoffset) == "\n") {
-                  G.beforelastoffset++;
-                }
-                speakMessage2();
-                G.lastoffset = G.offset;
-                SynthesisSpeakMessage2(SpeechSynthesisMessage2, true);
-              }, 250);
-              return;
-            }
-          }
-          togglePlayButton();
-        } else {
-          G.currentlyPlayingAudio?.audio?.pause();
-        }
-        setTimeout(() => {
-          resetCanQuitFlags();
-          G.canceled = false;
-          if (tmp_currentAudio >= 0) {
-            G.currentAudio = tmp_currentAudio;
-            G.currentlyPlayingAudio.audio.onended();
-          } else {
-            myOnEnd(null);
-          }
-          st.supressDialog = false;
-        }, 250);
-      }
-    }
-    if (checkShortcutKey(G.lastParagraphShortcut, e)) {
-      const PreveousPress = () => {
-        if (G.lastParagraphs.length > 1) {
-          G.supressHighlight = true;
-          togglePlayButton();
-          updateIndexes(10, true);
-          let currentTarget = [];
-          G.lastParagraphs.pop();
-          currentTarget.push(G.lastParagraphs.pop());
-          sendClick(null, currentTarget);
-          G.supressHighlight = false;
-        }
-      };
-      if (G.playingInPopup && !G.canceled && G.currentAudio < 0) {
-        if (!st.prevLock) {
-          st.prevLock = true;
-          PreveousPress();
-          setTimeout(() => st.prevLock = false, 500);
-        }
-      } else if (G.canceled == false && (!G.serverAddress || G.serverAddress.trim().length == 0 || st.audioFetchStatus == 1)) {
-        if (st.audioFetchStatus == 1) {
-          st.audioFetchStatus = -1;
-        }
-        PreveousPress();
-      }
-    }
-    if (checkShortcutKey(G.playPauseToggle, e) && G.serverAddress?.trim()) {
-      playPauseAudioToggle();
-    }
-  }
-  function resetShiftKeyState() {
-    st.isShiftKeyDown = false;
-  }
-
-  // src/presets.js
-  function savePresets() {
-    chrome.storage.local.set({
-      voiceIndex: G.currentVoice,
-      voiceName: G.voiceName,
-      voiceSeed: G.speechRate * 100
-    });
-  }
-  function loadDelayedPresets() {
-    var delay = 1e3;
-    if (inIframe()) {
-      delay = 3e3;
-    }
-    var interval2 = setInterval(function() {
-      if (G.ranAtLeastOnce == false) {
-        st.firstCallFromLoaded = true;
-        loadPresets();
-      }
-      clearInterval(interval2);
-    }, delay);
-  }
-  function loadPresets() {
-    if (st.firstCallFromLoaded == false) {
-      return;
-    }
-    G.ranAtLeastOnce = true;
-    var tmpVoiceHolder = "Microsoft Aria Online";
-    if (!G.isEdge) {
-      tmpVoiceHolder = "Google US";
-    }
-    chrome.storage.local.get(
-      {
-        voiceIndex: "10",
-        voiceName: tmpVoiceHolder,
-        voiceSeed: 100,
-        replaceStr: "",
-        blacklist: "",
-        spacetoplay: "",
-        autoplay: "",
-        divhilight: false,
-        yhighlightonly: true,
-        highlightColor: "yellow",
-        myBackgroundColor: "#AECBFA",
-        clickValue: true,
-        slideValue: true,
-        dragsizeValue: "30",
-        continousValue: true,
-        spacebarValue: true,
-        autoscrollValue: true,
-        useDoubleClick: true,
-        rescan: false,
-        listenForShiftKey: false,
-        playPauseShortcutKey: "",
-        onnxVoiceList: [
-          {
-            voiceName: "Onnx - Af heart WASM (beta)",
-            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx",
-            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx.json",
-            region: "en-us",
-            readtype: "readsentences",
-            needsDownload: true,
-            dontRemoveFromList: true
-          },
-          {
-            voiceName: "Onnx - GlaDOS WASM (beta)",
-            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx",
-            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx.json",
-            region: "en-us",
-            readtype: "readsentences",
-            needsDownload: true,
-            dontRemoveFromList: true
-          },
-          {
-            voiceName: "Onnx - Kokoro WebGPU (beta)",
-            onnxPath: "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/main/onnx/model.onnx",
-            jsonPath: `{"voice":"af_heart", "chunkSize":140}`,
-            region: "en-us",
-            readtype: "readsentences",
-            needsDownload: true,
-            dontRemoveFromList: true,
-            oneOfAKind: true
-          }
-        ]
-      },
-      function(items) {
-        processPresetList(items);
-      }
-    );
-  }
-  function processPresetList(items) {
-    G.hasGoogleOrMobileWordBoundaryData = false;
-    var replace = "";
-    var spacetoplay2 = "";
-    var autoplay = "";
-    let blacklist = items.blacklist;
-    let blackListedVar = false;
-    if (isBlacklisted(blacklist.split(/\r?\n/))) {
-      if (G.canceled != true) {
-        pause();
-        removeMultipleNodeHilights2();
-      }
-      items.replaceStr = "";
-      items.spacetoplay = "";
-      items.autoplay = "";
-      items.clickValue = false;
-      items.slideValue = false;
-      items.spacebarValue = false;
-      blackListedVar = true;
-    }
-    G.canClick = items.clickValue;
-    G.useDoubleClick = items.useDoubleClick;
-    G.hasspeechCircle = items.slideValue;
-    G.rescan = items.rescan;
-    G.listenForShiftKey = items.listenForShiftKey;
-    items.continousValue = true;
-    if (G.readMultipleNodes != items.continousValue) {
-      if (G.nodesToWords) {
-        removeMultipleNodeHilights2();
-      }
-      G.nodesToWords = [];
-      G.wordsToNodes = [];
-      G.alldescendants = [];
-      if (G.x && G.x.length > 0 && G.canceled == false) {
-        G.x = "";
-        pause();
-      }
-      removeMyHighlight();
-      clickorendHighlightReset();
-    }
-    G.readMultipleNodes = items.continousValue;
-    G.autoscroll = items.autoscrollValue;
-    if (!inIframe() && !blackListedVar) {
-      checkIfShouldLoadOCR();
-    }
-    initSpeecCircle(G.hasspeechCircle, items);
-    if (G.touch_capable == false) {
-      if (G.hasspeechCircle) {
-        if (!G.autoHideIndicator) {
-          G.autoHideIndicator = new AutoHideIndicator(".speech-circle", 3e3);
-        }
-        if (G.hasspeechCircle) {
-          G.autoHideIndicator.start();
-        } else {
-          G.autoHideIndicator.stop();
-        }
-      }
-    }
-    G.currentVoice = items.voiceIndex;
-    G.voiceName = items.voiceName;
-    G.speechRate = items.voiceSeed / 100;
-    replace = items.replaceStr;
-    G.highlightColor = items.highlightColor;
-    G.myBackgroundColor = items.myBackgroundColor;
-    spacetoplay2 = items.spacetoplay;
-    autoplay = items.autoplay;
-    G.NotOnboundary = items.divhilight;
-    G.yellowHighlightOnly = items.yhighlightonly;
-    let onnxVoiceList = items.onnxVoiceList;
-    let serverAddressWasSet = false;
-    let lastServerAddress = G.serverAddress;
-    let fixedVoiceName = G.voiceName.replace(/\\/g, "").trim();
-    let lowerVoiceName = fixedVoiceName.toLowerCase();
-    let voiceEntry = onnxVoiceList.find((v) => v.voiceName === fixedVoiceName);
-    let shouldUpdateDictonary = false;
-    if (lowerVoiceName.startsWith("remote -") && voiceEntry) {
-      G.serverAddress = voiceEntry.aiserver;
-      G.speakerId = voiceEntry.aiparams;
-      G.authKey = voiceEntry.aikey;
-      G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
-      serverAddressWasSet = true;
-    }
-    if (!replace.includes(G.numberWordRegex.source)) {
-      delete G.replaceDictionary[G.numberWordRegex.source];
-    }
-    if (lowerVoiceName.startsWith("onnx")) {
-      G.serverAddress = "piper";
-      updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
-      shouldUpdateDictonary = true;
-      st.maxAttempts = 50;
-      if (voiceEntry) {
-        G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
-      }
-      serverAddressWasSet = true;
-    }
-    if (serverAddressWasSet == false) {
-      st.maxAttempts = 25;
-      G.serverAddress = "";
-      G.readWholeParagraphs = true;
-    }
-    if (G.serverAddress.trim() == "" != (lastServerAddress.trim() == "") && G.canceled == false) {
-      let temporary = G.serverAddress;
-      G.serverAddress = lastServerAddress;
-      pause();
-      G.serverAddress = temporary;
-      if (G.readingFromOCR) {
-        resetOCR();
-      }
-    }
-    if (st.replaceLen == null || st.replaceLen != replace) {
-      G.replaceDictionary = {
-        "[\u0300-\u036F]": "",
-        "[\u201C\u201D]": '"'
-      };
-      G.eraseDictionary = {};
-      G.autoPlayList = {};
-      G.domain = "All";
-      G.attributeName = null;
-      G.attributeValue = null;
-      G.removeNickNames = null;
-      G.listOfVoices = "united states|new zealand|canda|united kingdom|australia|south africa";
-      G.listOfLocales = "english";
-      G.EngVoicesArr = [];
-      shouldUpdateDictonary = true;
-      if (serverAddressWasSet == false) {
-        G.serverAddress = "";
-        G.speakerId = "";
-        G.authKey = "";
-      }
-      G.filterValues = [];
-      G.outputOriginalText = false;
-      G.outputWhatIsBeingRead = false;
-      G.defaultKey = true;
-      G.playPauseShortcutKey = "";
-      processLines(replace.split(/\r?\n/));
-      st.directiveShortcutKey = G.playPauseShortcutKey;
-      G.urlDataArray = [];
-      processLines(spacetoplay2.split(/\r?\n/), 0);
-      if (G.urlDataArray.length > 0) {
-        addToAutoPlay(G.urlDataArray[0].website, G.urlDataArray[0].nt);
-      }
-      if (st.replaceLen == null) {
-        G.urlDataArray = [];
-        processLines(autoplay.split(/\r?\n/), 1);
-        if (G.urlDataArray.length > 0) {
-          autoClickToStart(G.urlDataArray[0].website, G.urlDataArray[0].nt, G.urlDataArray[0].text);
-        }
-      }
-      if (shouldUpdateDictonary) {
-        updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
-      }
-      G.replaceDictionary["\\s{2,}"] = " ";
-      if (G.lastReplaceDictionaryStr != objToString(G.replaceDictionary) || G.lastEraseDictionary != objToString(G.eraseDictionary)) {
-        G.alldescendants = [];
-        G._ultra_Xstr = "";
-        G.x = null;
-        if (!G.canceled && G._ultra_index != 0 && G.docsFirstChild) {
-          playAfterOptionsUpdate();
-        }
-      }
-    }
-    G.playPauseShortcutKey = st.directiveShortcutKey || items.playPauseShortcutKey;
-    G.lastReplaceDictionaryStr = objToString(G.replaceDictionary);
-    G.lastEraseDictionary = objToString(G.eraseDictionary);
-    st.replaceLen = replace;
-    if (items.spacebarValue || items.listenForShiftKey) {
-      document.addEventListener("keydown", logKey);
-      if (items.listenForShiftKey) {
-        document.addEventListener("keyup", logKey);
-        window.addEventListener("focus", resetShiftKeyState);
-      }
-    } else {
-      document.removeEventListener("keydown", logKey);
-      document.removeEventListener("keyup", logKey);
-      window.removeEventListener("focus", resetShiftKeyState);
-    }
-    G.spacebarValue = items.spacebarValue;
-  }
-  function updateReplaceDictionary(serverAddress, voiceEntry, replace) {
-    if (serverAddress === "piper" && voiceEntry && voiceEntry?.jsonPath?.startsWith("{")) {
-      G.replaceDictionary[G.numberWordRegex.source] ??= {
-        value: "{replaceNumbers}",
-        params: "igmu"
-      };
-    } else {
-      if (!replace.includes(G.numberWordRegex.source)) {
-        delete G.replaceDictionary[G.numberWordRegex.source];
-      }
-    }
-  }
-  function isBlacklisted(lines) {
-    if (G._currentURL == null) {
-      G._currentURL = window.location.href;
-    }
-    for (var i2 = 0; i2 < lines.length; i2++) {
-      if (lines[i2].trim().length > 4) {
-        const pattern = new RegExp(regexEscape2(lines[i2]));
-        if (G._currentURL.match(pattern)) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-  function addToAutoPlay(website, classname) {
-    G.autoPlayList[website] = classname;
-  }
-  function autoClickToStart(website, nt, text) {
-    let currentURL = window.location.href;
-    const pattern = new RegExp(website);
-    if (!inIframe() && currentURL.match(pattern) && G.oncePerPage == false && G.pressedOnBookmarkOrPlay == false) {
-      G.oncePerPage = true;
-      G.nextTrigger = nt;
-      G.nextTriggerText = text;
-      let interval2 = 3e3;
-      setTimeout(function() {
-        if (G.oncePerPage && !inIframe() && !trimmer(G.bookmarkString).length > 0 && G.canceled == true && autoPlayThisSite(false)) {
-          G.autoReadContainer = autoPlayThisSite();
-          G.pressedOnBookmarkOrPlay = false;
-          clearSelection();
-          spaceBarWasPressed();
-        } else {
-        }
-      }, interval2);
-    }
-  }
-  function justLoaded() {
-    chrome.storage.local.get(
-      {
-        onOff: "on"
-      },
-      function(data) {
-        if (data.onOff === "off" && G.canceled == true) {
-          st.extentionIsOn = false;
-        } else {
-          st.extentionIsOn = true;
-          loadDelayedPresets();
-        }
-      }
-    );
-  }
-
-  // src/click.js
-  function delayedClick(btn) {
-    setTimeout(function() {
-      if (G.nodesToWords) {
-        removeMultipleNodeHilights2();
-      }
-    }, 500);
-    setTimeout(function() {
-      st.siteBeforeClick = window.location.href;
-      btn.click();
-      readFromUnchangingPage();
-    }, 1e3);
-  }
-  function readFromUnchangingPage() {
-    console.log("auto read");
-    setTimeout(function() {
-      if (st.siteBeforeClick != window.location.href) {
-        G.pressedOnBookmarkOrPlay = false;
-        autoClickToStart(G.urlDataArray[0].website, G.urlDataArray[0].nt, G.urlDataArray[0].text);
-      }
-    }, 3e3);
-  }
-  function IsLink(curNode, isDoubleClick = false) {
-    if (G.canceled == false) {
-      return false;
-    }
-    var loopCount = 0;
-    while (curNode) {
-      var tag = curNode.tagName;
-      var lcTag = "";
-      tag && (lcTag = tag.toLowerCase());
-      loopCount++;
-      if (loopCount >= 10 || lcTag === "body" || lcTag === "html") {
-        break;
-      }
-      if ("textarea" === lcTag || "button" === lcTag || "input" === lcTag || lcTag == "a" || isDoubleClick == false && curNode.nodeType < 3 && curNode.hasAttribute("onclick")) {
-        return true;
-      } else {
-        if (curNode) curNode = curNode.parentNode;
-      }
-    }
-    return false;
-  }
-  function clickHandler(evnt) {
-    if (G.canClick == false || evnt.target == st.speechCircle) {
-      return;
-    }
-    if (Math.abs(evnt.pageX - st.xloc) > 10 || Math.abs(evnt.pageY - st.yloc) > 10) {
-      return;
-    }
-    try {
-      if (G.canceled == false) {
-        if (G.listenForShiftKey && !st.isShiftKeyDown) {
-          return;
-        }
-        if (!G.readingFromOCR) {
-          sendClick(evnt);
-        }
-      } else {
-        chrome.storage.local.get(
-          {
-            onOff: "on",
-            isPlaying: "off"
-          },
-          function(data) {
-            if (data.onOff !== "off" && data.isPlaying == "off") {
-              st.drag?.updateDragged(false);
-              if (G.listenForShiftKey && !st.isShiftKeyDown) {
-                return;
-              }
-              if (evnt.type == "dblclick") {
-                G.allowEditableScan = false;
-                if (IsLink(evnt.target, true) == false) {
-                  if (hasSelection() && getWordClicked() != null) {
-                    sendClick(null, window.getSelection().anchorNode.parentNode);
-                  } else {
-                    sendClick(evnt);
-                  }
-                }
-                G.allowEditableScan = false;
-              } else {
-                if (G.useDoubleClick == false) {
-                  sendClick(evnt);
-                }
-              }
-            }
-          }
-        );
-      }
-    } catch (Ex) {
-      console.log(Ex);
-    }
-  }
-  function fillEventNodes(evnt) {
-    st.allEventNodes = [];
-    var elms = document.elementFromPoint(evnt.x, evnt.y);
-    if (elms) {
-      recurseAndAdd(elms, st.allEventNodes);
-    }
-    elms = document.elementsFromPoint(evnt.x, evnt.y);
-    if (elms && elms.length > 1) {
-      recurseAndAdd(elms[1], st.allEventNodes);
-    }
-    for (var i2 = 0; i2 < evnt.target.childNodes.length; i2++) {
-      recurseAndAdd(evnt.target.childNodes[i2], st.allEventNodes);
-    }
-  }
-  function findTrigger(searchThrough = G.alldescendants) {
-    var trigger2 = -1;
-    if (searchThrough == null || !G.alldescendantsToSpanid) {
-      return trigger2;
-    }
-    loop1: for (var i2 = 0, max = searchThrough.length; i2 < max; i2++) {
-      for (var j = 0, maxyy = st.allEventNodes.length; j < maxyy; j++) {
-        if (st.allEventNodes[j] === searchThrough[i2] && G.alldescendantsToSpanid[i2] != -1) {
-          G.alldescendantsToSpanid[i2] && (trigger2 = G.alldescendantsToSpanid[i2]);
-          !G.alldescendantsToSpanid[i2] && (trigger2 = i2);
-          break loop1;
-        }
-      }
-    }
-    return trigger2;
-  }
-  function shouldDeepScan() {
-    if (G._ultrafast == true && findTrigger(G._ultra_descendants) != -1) {
-      G._ultra_index = 0;
-      G._ultra_xLengthRead = 0;
-      G._ultra_xLengthBuffer = 0;
-      G._ultra_lastRect = null;
-      return false;
-    }
-    return true;
-  }
-  function hasSelection() {
-    if (G.readingFromOCR == true) {
-      resetOCR();
-      return false;
-    }
-    if (st.drag?.wasDragged == true) {
-      return false;
-    }
-    selection = window.getSelection();
-    if (selection && selection.rangeCount > 0 || selection.focusNode != null && selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0) {
-      if (selection.anchorNode != null && Math.abs(selection.getRangeAt(0).startOffset - selection.getRangeAt(0).endOffset) == 0 && selection.anchorNode.nodeValue == null) {
-        if (selection.anchorNode.nodeValue == null) {
-          selection = findShadowChild(selection.anchorNode, selection);
-        }
-        if (!G.myHilightSpan) {
-          return true;
-        }
-      }
-      var range = selection.getRangeAt(0);
-      if (Math.abs(range.endOffset - range.startOffset) > 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-  function compareSelectionPosition(selection2) {
-    let position = selection2.anchorNode.compareDocumentPosition(selection2.focusNode);
-    if (position == 2) {
-      return 1;
-    }
-    return 0;
-  }
-  function getWordClicked() {
-    selection = window.getSelection();
-    if (selection && selection.rangeCount > 0 || selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0) {
-      if (selection.anchorNode.nodeValue == null) {
-        selection = findShadowChild(selection.anchorNode, selection);
-      }
-      var range = selection.getRangeAt(0);
-      var tmpNodex = [selection.anchorNode, selection.focusNode];
-      var node = tmpNodex[compareSelectionPosition(selection)];
-      var startOffset = range.startOffset;
-      st.allEventNodes = [];
-      st.allEventNodes.push(node);
-      if (G.doc != null && isHilightSpan(node) || isHilightSpan(selection.focusNode)) {
-        st.allEventNodes = [];
-        st.allEventNodes.push(G.doc.firstChild);
-        startOffset = 0;
-      }
-      if (node && node.textContent && node.textContent.length > 0) {
-        var totalStr = node.textContent.substring(0, startOffset);
-        var L1 = totalStr.length;
-        totalStr = callReplace(totalStr);
-        var L2 = totalStr.length;
-        startOffset = startOffset - (L1 - L2);
-      }
-      var word_regexp = /\s+/;
-      trigger = findTrigger();
-      if (node.textContent == "" && trigger < 0) {
-        return null;
-      }
-      if (trigger >= 0 && startOffset > 0) {
-        while (trigger >= 0 && startOffset > 0 && !totalStr.charAt(startOffset).match(word_regexp)) {
-          startOffset--;
-        }
-        if (totalStr.charAt(startOffset).match(word_regexp)) {
-          startOffset++;
-        }
-      }
-      G.richCaretIndex = G.spanxLocations[trigger] + startOffset;
-      if (G.readMultipleNodes && G.nodesToWords) {
-        G.richCaretIndex = G.nodesToWords[G.richCaretIndex];
-      }
-      return node;
-    }
-    return null;
-  }
-  function findElementByYCoordinateInsideEventNode(my_py) {
-    try {
-      for (var i2 = 0; i2 < st.allEventNodes.length; i2++) {
-        var textNode = st.allEventNodes[i2];
-        var range = document.createRange();
-        range.selectNodeContents(textNode);
-        var domRect = range.getClientRects();
-        if (domRect.length > 0) {
-          if (domRect[0].bottom > my_py) {
-            var tmp = st.allEventNodes[i2];
-            let evntRect = st.allEventNodes[0].parentNode.getBoundingClientRect();
-            if (evntRect.height != 0 && evntRect.bottom < domRect[0].bottom && st.allEventNodes[0].nodeValue.replace(/\s{2,}/, " ") != " ") {
-              tmp = st.allEventNodes[0];
-            }
-            if (!isItHidden(tmp)) {
-              st.allEventNodes = [];
-              st.allEventNodes.push(tmp);
-              return tmp;
-            }
-          }
-        }
-      }
-    } catch (e) {
-      return void 0;
-    }
-  }
-  function sendClick(evnt, curentTarget = null, attempts = 0) {
-    if (attempts == 0) {
-      if (evnt != null) {
-        if (G.allowEditableScan && traverseIsEditable(evnt.target)) {
-          return;
-        }
-        if (evnt.type != "dblclick" && IsLink(evnt.target)) {
-          return;
-        }
-        fillEventNodes(evnt);
-        curentTarget = findElementByYCoordinateInsideEventNode(evnt.y);
-        if (curentTarget != void 0) {
-          evnt = null;
-          clearSelection();
-        }
-      } else if (curentTarget != null && curentTarget[0] != "bookmark") {
-        if (G.allowEditableScan && traverseIsEditable(curentTarget)) {
-          return;
-        }
-        st.allEventNodes = [];
-        for (var i2 = 0; i2 < curentTarget.length; i2++) {
-          recurseAndAdd(curentTarget[i2], st.allEventNodes);
-        }
-        let tmpTarget = findElementByYCoordinateInsideEventNode(G.py);
-        if (tmpTarget == void 0) {
-          curentTarget = st.allEventNodes[0];
-        } else {
-          curentTarget = tmpTarget;
-        }
-      }
-      if (Array.isArray(curentTarget) && curentTarget[0] == "bookmark") {
-        curentTarget = curentTarget[0];
-      }
-    }
-    if (hasSelection()) {
-      let tar = getWordClicked();
-      tar && (curentTarget = tar);
-    }
-    let trigger2 = findTrigger();
-    if (curentTarget == "bookmark" && G._ultra_descendants && G._ultra_descendants[0] != null) {
-      trigger2 = 0;
-    }
-    if (curentTarget != "bookmark") {
-      G.bookmarkString = "";
-    }
-    if (!curentTarget && evnt != null) {
-      curentTarget = evnt.target;
-    }
-    var match = isHilightSpan(curentTarget);
-    if (G.rescan && attempts == 0 && st.dialogIsOpen == false && G.canceled == true && match == false) {
-      trigger2 = -1;
-    }
-    if (st.dialogIsOpen == false && trigger2 == -1 && G.canceled == true && match == false) {
-      if (attempts == 0 && (curentTarget != null || G.x == null)) {
-        G._curentTarget = curentTarget;
-        Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0]);
-        if (G.rescan || shouldDeepScan()) {
-          updateIndexes(10, true);
-        } else {
-          removeMyHighlight();
-          mapIndexForHighlight2();
-        }
-        sendClick(evnt, curentTarget, 1);
-        return;
-      }
-    }
-    if (evnt && curentTarget.id.indexOf("ttsh") >= 0 || match) {
-      togglePlayButton();
-    } else {
-      if (G.canceled == true && !evnt && hasSelection() && getWordClicked()) {
-        togglePlayButton();
-        return;
-      }
-      if (G.canceled == true && trigger2 >= 0) {
-        stopOrPauseSynthesis();
-        clickorendHighlightReset();
-        G.richCaretIndex = G.spanxLocations[trigger2];
-        if (G.readMultipleNodes && G.nodesToWords) {
-          G.richCaretIndex = G.nodesToWords[G.richCaretIndex];
-        }
-        readText();
-        clearSelection();
-      } else if (G.canceled == false) {
-        G.canceled = true;
-        unHilight();
-        stopOrPauseSynthesis();
-        sendMessageToBackground("paused");
-        clickorendHighlightReset();
-        clearSelection();
-        if (G.playingInPopup) {
-          sendMessageToBackground("paused from pause");
-        }
-      }
-    }
-  }
-  function clearSelection() {
-    window.getSelection().removeAllRanges();
-  }
-  function isHilightSpan(curentTarget) {
-    if (G.myHilightSpan && curentTarget && curentTarget.parentNode) {
-      if (curentTarget === G.myHilightSpan || curentTarget.parentNode === G.myHilightSpan || curentTarget.parentNode && curentTarget.parentNode.parentNode === G.myHilightSpan) {
-        return true;
-      }
-    }
-    return false;
-  }
-  function spaceBarWasPressed() {
-    chrome.storage.local.get({ onOff: "on", isPlaying: "off" }, function(data) {
-      st.drag?.updateDragged(false);
-      if (data.onOff !== "off" && data.isPlaying == "off") {
-        if (hasSelection()) {
-          if (G.playPauseShortcutKey.trim().toLowerCase() !== "space") {
-            G.allowEditableScan = false;
-          }
-          sendClick(null, window.getSelection().anchorNode.parentNode);
-          G.allowEditableScan = true;
-        } else if (autoPlayThisSite(false)) {
-          G.allowEditableScan = false;
-          sendClick(null, autoPlayThisSite());
-          G.allowEditableScan = true;
-        } else {
-          togglePlayButton();
-        }
-      }
-    });
-  }
-  function processClickEventFromMessage(i2, toggle) {
-    if (G.canceled == false || toggle && G.lastDoc != null) {
-      togglePlayButton();
-    } else {
-      let target = [];
-      target.push(G._ultra_descendants[i2].parentNode);
-      sendClick(null, target);
-    }
-  }
-
   // src/highlight.js
-  function ResetZerothDescendantLastPos2() {
+  function ResetZerothDescendantLastPos() {
     st.zerothDescendant = -1;
     st.lastPos = -1;
   }
@@ -7319,7 +7319,7 @@
     try {
       st.highLightedInx = -1;
       if (st.lastPos == -1 || shouldIHighlight(st.SIH_offset)) {
-        highlight2(G.autoscroll, firstOffsets.offset, firstOffsets.lastoffset, firstOffsets.beforelastoffset);
+        highlight(G.autoscroll, firstOffsets.offset, firstOffsets.lastoffset, firstOffsets.beforelastoffset);
       } else {
         console.log("NO need to highlight");
       }
@@ -7435,7 +7435,7 @@
         removeMyHighlight();
       }
       if (G.nodesToWords) {
-        removeMultipleNodeHilights2();
+        removeMultipleNodeHilights();
       }
       if (G.lastDoc != null) {
         G.lastDoc.removeAttribute("style");
@@ -7476,7 +7476,7 @@
     }
     st.allSelectedFillerNodes = [];
   }
-  function removeMultipleNodeHilights2() {
+  function removeMultipleNodeHilights() {
     if (st.allSelectedNodes.length > 0) {
       G.ignorechanges = 1;
     }
@@ -7552,7 +7552,7 @@
   function needsHighlighting() {
     return needsHighlightTest() != st.lastPos || st.zerothDescendant !== G.alldescendants[0];
   }
-  function highlight2(scroll = G.autoscroll, offset, lastoffset, beforelastoffset) {
+  function highlight(scroll = G.autoscroll, offset, lastoffset, beforelastoffset) {
     var offset = offset ?? G.offset;
     var lastoffset = lastoffset ?? G.lastoffset;
     var beforelastoffset = beforelastoffset ?? G.beforelastoffset;
@@ -7563,7 +7563,7 @@
     resetNodeSelectionIDs();
     if (G.readMultipleNodes && G.nodesToWords) {
       st.bussyHilighting = true;
-      removeMultipleNodeHilights2();
+      removeMultipleNodeHilights();
       let ff = findNewLine(offset, lastoffset, beforelastoffset);
       if (ff == -1 || G.x == null) {
         return;
@@ -7879,7 +7879,7 @@
     }
     st.overflowElements = [];
   }
-  function getLocationByIndex2(ev_CharIndex, customOffset = null) {
+  function getLocationByIndex(ev_CharIndex, customOffset = null) {
     var i2 = 0;
     var set = false;
     if (customOffset == null) {
@@ -7904,7 +7904,7 @@
       if (i2 === -1) return -1;
       set = result?.set ?? true;
     } else {
-      let myRes = result ?? getLocationByIndex2(ev_CharIndexOrNode);
+      let myRes = result ?? getLocationByIndex(ev_CharIndexOrNode);
       i2 = myRes.i;
       set = myRes.set;
     }
@@ -8431,7 +8431,7 @@
     });
     currentSession = null;
   }
-  function SynthesisSpeakMessage2(SpeechSynthesisMessage3, fromPlay = false) {
+  function SynthesisSpeakMessage(SpeechSynthesisMessage3, fromPlay = false) {
     if (G.serverAddress && G.serverAddress.trim().length > 0) {
       if (G.usePopupServer) {
         let msg = "readx continue playaudiofromserver";
@@ -8589,7 +8589,7 @@
       if (!G.usePopupServer) {
         G.usePopupServer = true;
         G.playingInPopup = true;
-        SynthesisSpeakMessage2(SpeechSynthesisMessage2, true);
+        SynthesisSpeakMessage(SpeechSynthesisMessage2, true);
       }
       throw error;
     }
@@ -8778,7 +8778,7 @@
       if (!selected && G.serverAddress && G.serverAddress.trim().length > 0) {
         if (G.currentAudio == -2 && G.x?.trim() == "") {
           pause();
-          removeMultipleNodeHilights2();
+          removeMultipleNodeHilights();
           return;
         }
         if (!G.docsFirstChild) {
@@ -8889,7 +8889,7 @@
     if (G.x.charAt(G.beforelastoffset) == "\n") {
       G.beforelastoffset++;
     }
-    removeMultipleNodeHilights2();
+    removeMultipleNodeHilights();
     if (getNextIndexThatIsNotEmpty() == false) {
       G.outputWhatIsBeingRead && console.log("No words there..");
       G.serverAddress?.trim() != "" && stopOrPauseSynthesis();
@@ -8910,14 +8910,14 @@
     G.sendClickCalled = 2;
     G.FirstSentenceSendClickCalled = 2;
     resetObjValues();
-    let spoke = speakMessage2();
+    let spoke = speakMessage();
     sendMessageToBackground("reading");
     window.onbeforeunload = confirmExit;
     outputEsimatedProgress("");
     st.lastPos = -1;
     st.SIH_offset = null;
     if (spoke) {
-      highlight2();
+      highlight();
       startSlightFlicker();
     }
     G.audioArray = [];
@@ -8929,7 +8929,7 @@
     G.currentAudio = -1;
     st.repeatOffender = -1;
     G.pitch = 1;
-    !G.delayedClickPressed && spoke && SynthesisSpeakMessage2(SpeechSynthesisMessage2, true);
+    !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage2, true);
     setEmergency_rescan_count(0);
     if (G.trackChanges && G.emergencyRescanEnabled) {
       G.ignorechanges = 0;
@@ -8938,10 +8938,10 @@
         subtree: true,
         characterData: true
       });
-      setObserverCallback(setTargetBufferVariables2, filterByAttributeNameAndValue, removeMultipleNodeHilights2, mapIndexForHighlight2, getLocationByIndex2, highlight2, ResetZerothDescendantLastPos2);
+      setObserverCallback(setTargetBufferVariables, filterByAttributeNameAndValue, removeMultipleNodeHilights, mapIndexForHighlight, getLocationByIndex, highlight, ResetZerothDescendantLastPos);
     }
   }
-  function speakMessage2() {
+  function speakMessage() {
     if (G.emergencyRescanEnabled) {
       backupEmergencyRescan();
       updateObjData();
@@ -8978,7 +8978,7 @@
       }
     }
     var myRes;
-    myRes = getLocationByIndex2(0);
+    myRes = getLocationByIndex(0);
     var current2 = G._globalLinkedListChildren[myRes.i];
     var iter = 0;
     var StartedReadingAt = G.spanxLocations[myRes.i];
@@ -9072,7 +9072,7 @@
         G._curentTarget = curentTarget;
         Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0].parent);
       }
-      mapIndexForHighlight2();
+      mapIndexForHighlight();
     }
     if (G.lastoffset < G.x.length && !G._ultrafast || G._ultrafast && moreElements) {
       G.beforelastoffset = G.lastoffset;
@@ -9084,7 +9084,7 @@
           G.lastoffset = 0;
           G.beforelastoffset = 0;
           G.richCaretIndex = 0;
-          mapIndexForHighlight2();
+          mapIndexForHighlight();
           if (getNextIndexThatIsNotEmpty() == false) {
             G.outputWhatIsBeingRead && console.log("No G._ultrafast words there.");
             if (G.serverAddress?.trim() && !G.usePopupServer) {
@@ -9133,7 +9133,7 @@
       if (G.offset < 0) {
         G.offset = G.x.length;
       }
-      let spoke = speakMessage2();
+      let spoke = speakMessage();
       sendMessageToBackground("reading");
       if (empty == true) {
         G.offsetsArray.shift();
@@ -9144,7 +9144,7 @@
           lastoffset: G.lastoffset,
           beforelastoffset: G.beforelastoffset
         });
-        let localTmpDoc = G.alldescendants[G.spanidOfAlldescendants[getLocationByIndex2(0).i]];
+        let localTmpDoc = G.alldescendants[G.spanidOfAlldescendants[getLocationByIndex(0).i]];
         if (G.oncePerPage && G.autoReadContainer != null && G.nextTrigger.trim().length > 0) {
           let outOfBounds = !isDescendant(G.autoReadContainer[0], localTmpDoc);
           if (G.blnFromPlay && outOfBounds) {
@@ -9160,7 +9160,7 @@
       if (needsHighlighting() || isItGoogle()) {
         if (G.serverAddress && G.serverAddress.trim().length > 0) {
         } else {
-          spoke && highlight2();
+          spoke && highlight();
         }
       } else {
         G.oldBoundIndex = -5;
@@ -9170,7 +9170,7 @@
         G.richCaretIndex = G.lastoffset;
       }
       G.lastoffset = G.offset;
-      !G.delayedClickPressed && spoke && SynthesisSpeakMessage2(SpeechSynthesisMessage2);
+      !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage2);
       G.delayedClickPressed = false;
     } else if (G.serverAddress?.trim() && !G.usePopupServer) {
       G.finalClipPlaying = true;
@@ -9186,7 +9186,7 @@
     G.whereDidweResume = G.lastParagraphcharIndex;
     let myRCI = G.richCaretIndex - G.whereDidweResume;
     pause();
-    removeMultipleNodeHilights2();
+    removeMultipleNodeHilights();
     if (G.lastParagraphs?.length > 0) {
       G._curentTarget = G.lastParagraphs[G.lastParagraphs.length - 1];
       updateIndexes(10, true);
@@ -9617,9 +9617,9 @@
       reg = new RegExp(resumeStr[0], "gmi");
     }
     if (G.canceled == true && (passedValue && reg || G._ultra_descendants.length == 0)) {
-      removeMultipleNodeHilights2();
+      removeMultipleNodeHilights();
       G.alldescendants = [];
-      setTargetBufferVariables2();
+      setTargetBufferVariables();
     }
     let wholeStr = "";
     for (let i2 = 0; i2 < G._ultra_descendants.length; i2++) {

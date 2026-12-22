@@ -518,7 +518,6 @@ export function highlight(scroll = G.autoscroll, offset, lastoffset, beforelasto
           styleNodes(st.allSelectedNodes[j].dom);
         }
         if (G.lastDoc != null) {
-          //otterrance = replaceGlobally( otterrance, "\n", "" );
           yellowHighlight(G.myBackgroundColor, 0, otterrance.trimEnd().length, G.lastDoc);
         }
       }
@@ -586,7 +585,6 @@ export function highlight(scroll = G.autoscroll, offset, lastoffset, beforelasto
         G.lastDoc.style.color = "inherit";*/
 
       var otterrance = G.x.substring(G.beforelastoffset, G.offset);
-      //otterrance = replaceGlobally( otterrance, "\n", "" );
       yellowHighlight(G.myBackgroundColor, 0, otterrance.trimEnd().length, G.lastDoc);
     }
   }

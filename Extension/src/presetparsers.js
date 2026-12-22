@@ -4,6 +4,11 @@ import {
  regexEscape, inIframe
 } from './helpers.js';
 
+import {
+  selectVoice
+} from './voices.js'
+
+
 function checkDomain(eachLine, checkIt) {
   let website = G._currentURL;
 

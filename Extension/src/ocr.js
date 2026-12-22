@@ -9,6 +9,18 @@ import {
     stopOrPauseSynthesis, eraseWords, confirmExit
 } from './helpers.js';
 
+import { 
+  setImportantStyles
+} from './circle.js';
+
+import {
+    speakMessage
+} from './reading.js';
+
+import {
+    SynthesisSpeakMessage,
+} from './audio.js';
+
 let startScrollX = 0;
 let startScrollY = 0;
 
