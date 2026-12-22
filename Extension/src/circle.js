@@ -1,6 +1,6 @@
 import {
     st,
-    voices
+    refreshVoices,
 } from './contentstate.js';
 
 import {
@@ -13,13 +13,6 @@ import {
     trimmer
 } from './helpers.js';
 
-import {
-    savePresets
-} from './presets.js';
-
-import {
-    selectVoice
-} from './voices.js';
 
 import {
     getBookmarkFromStorage
@@ -41,6 +34,11 @@ import {
 import {
     togglePlayButton
 } from './audio.js';
+
+import {
+    loadPresets
+} from './presets.js';
+
 
 export function changeSpeechCircleColor() {
   try {
@@ -64,104 +62,93 @@ export function changeSpeechCircleColor() {
 }
 
 export function addDialogToNode(node) {
-  
   if (st.supressDialog || !(node instanceof HTMLElement)) {
     return;
   }
 
   try {
-    var MySettingsbutton = document.createElement("BUTTON");
-    MySettingsbutton.innerHTML = "...";
-    MySettingsbutton.addEventListener("click", openDialog);
+    const settingsButton = document.createElement("button");
+    settingsButton.textContent = "...";
+    settingsButton.addEventListener("click", openDialog);
+    node.appendChild(settingsButton);
 
-    node.appendChild(MySettingsbutton);
+    const dialog = document.createElement("dialog");
+    G.Mydialog = dialog;
+    dialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
 
-    G.Mydialog = document.createElement("DIALOG");
+    const form = document.createElement("form");
+    form.method = "dialog";
 
-    var form = document.createElement("form");
-    var Mylabel = document.createTextNode("Change Voice");
-    var para = document.createElement("P");
-    var selectList = document.createElement("select");
-    var myMenu = document.createElement("MENU");
-    var MyOKbutton = document.createElement("BUTTON");
-    var MyCancelbutton = document.createElement("BUTTON");
-    var mySpeed = document.createElement("span");
-    var myInput = document.createElement("input");
+    const selectList = document.createElement("select");
 
-    form.setAttribute("method", "dialog");
-    para.innerText = "";
-    G.Mydialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
-    myMenu.setAttribute("style", "text-align: right");
+    const speedInput = document.createElement("input");
+    speedInput.type = "range";
+    speedInput.min = "50";
+    speedInput.max = "200";
+    speedInput.step = "10";
+    speedInput.value = G.speechRate * 100;
 
-    MyOKbutton.innerHTML = "OK";
-    MyOKbutton.value = G.currentVoice;
-    MyCancelbutton.innerHTML = "Cancel";
-    MyCancelbutton.value = "cancel";
-
-    mySpeed.innerText = G.speechRate;
-
-    myInput.type = "range";
-    myInput.min = "50";
-    myInput.max = "200";
-    myInput.value = G.speechRate * 100; /* current value */
-    myInput.step = "10";
-
-    G.Mydialog.appendChild(form);
-    form.appendChild(Mylabel);
-    form.appendChild(para);
-    form.appendChild(selectList);
-    form.appendChild(para.cloneNode());
-
-    form.appendChild(myInput);
-    form.appendChild(mySpeed);
-
-    myMenu.appendChild(MyOKbutton);
-    myMenu.appendChild(document.createTextNode(" "));
-    myMenu.appendChild(MyCancelbutton);
-    form.appendChild(myMenu);
-    node.appendChild(G.Mydialog);
-
-    myInput.addEventListener("input", function () {
-      mySpeed.innerHTML = this.value / 100;
+    const speedLabel = document.createElement("span");
+    speedLabel.textContent = G.speechRate;
+    speedInput.addEventListener("input", () => {
+      speedLabel.textContent = speedInput.value / 100;
     });
 
-    selectList.addEventListener("change", function onSelect(e) {
-      MyOKbutton.value = selectList.value;
+    const okButton = document.createElement("button");
+    okButton.textContent = "OK";
+    okButton.value = "ok";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.textContent = "Cancel";
+    cancelButton.value = "cancel";
+
+    const menu = document.createElement("menu");
+    menu.style.textAlign = "right";
+    menu.append(okButton, " ", cancelButton);
+
+    form.append("Change Voice", document.createElement("p"), selectList,
+      document.createElement("p"), speedInput, speedLabel, menu);
+    dialog.appendChild(form);
+    node.appendChild(dialog);
+
+    // Remote and downloaded Piper voices first, then system voices.
+    // Option values use the same numbering as the popup.
+    chrome.storage.local.get({ onnxVoiceList: [] }, ({ onnxVoiceList }) => {
+      const current = G.voiceName.replace(/\\/g, "").trim();
+      const names = [
+        ...onnxVoiceList.map(v => v.voiceName),
+        ...refreshVoices().map(v => v.name)
+      ];
+      let selected = names.indexOf(current);
+      if (selected < 0) selected = names.findIndex(n => n.includes(current));
+
+      names.forEach((name, i) => {
+        if (onnxVoiceList[i]?.needsDownload) return;
+        selectList.add(new Option(name, i, false, i === selected));
+      });
     });
 
-    G.Mydialog.addEventListener("close", function onClose() {
+    dialog.addEventListener("close", () => {
       st.dialogIsOpen = false;
-      if (G.Mydialog.returnValue != "cancel") {
-        /* clear all variables and update the page data */
+      if (dialog.returnValue !== "ok") return;
+      dialog.returnValue = ""; // so a later Esc doesn't count as OK
 
-        G.speechRate = mySpeed.innerHTML;
-        if (G.Mydialog.returnValue !== "") {
-          G.currentVoice = G.Mydialog.returnValue;
-          G.voiceName = regexEscape(voices[G.Mydialog.returnValue].name);
-        }
-        //message.voice = voices[G.Mydialog.returnValue];
-        if( G.serverAddress == "piper" ){
-          G.serverAddress = "";
-        }
+      G.speechRate = speedInput.value / 100;
+      const update = { voiceSeed: Number(speedInput.value) };
 
-        chrome.runtime.sendMessage({ type: "setCondition", value: false });
-        savePresets();
-        
+      const option = selectList.selectedOptions[0];
+      if (option) {
+        update.voiceName = regexEscape(option.text);
+        update.voiceIndex = option.value;
+        chrome.runtime.sendMessage({
+          type: "setCondition",
+          value: option.text.includes("WebGPU") || option.text.startsWith("Remote")
+        });
       }
+
+      // loadPresets sets serverAddress, speakerId, authKey and readWholeParagraphs
+      chrome.storage.local.set(update, loadPresets);
     });
-
-    for (var i = 0; i < voices.length; i++) {
-      G.currentVoice = selectVoice(G.voiceName, 0);
-
-      var option = document.createElement("option");
-      option.setAttribute("value", i);
-      option.text = voices[i].name;
-      selectList.appendChild(option);
-
-      if (i == G.currentVoice) {
-        option.selected = "true";
-      }
-    }
   } catch (ex) {
     console.log(ex);
   }

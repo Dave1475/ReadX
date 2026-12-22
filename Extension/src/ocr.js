@@ -2573,7 +2573,11 @@ export function highlightOCRSubstring(text, data, startOffset, endOffset, rect) 
 
   const path = document.createElementNS(svgns, "path");
   path.setAttribute("d", pathData.trim());
-  path.setAttribute("fill", normalizeHighlightColor(G.highlightColor));
+
+  path.style.setProperty("fill", normalizeHighlightColor(G.highlightColor), "important");
+  path.style.setProperty("fill-opacity", "1", "important");
+  path.style.setProperty("opacity", "1", "important");
+  
   path.setAttribute("fill-rule", "nonzero"); // This SVG rule ensures overlapping areas don't cut out
 
   svg.appendChild(path);
@@ -2589,18 +2593,11 @@ export function highlightOCRSubstring(text, data, startOffset, endOffset, rect) 
 }
 
 function normalizeHighlightColor(color, alpha = 0.3) {
-  const el = document.createElement("div");
-  el.style.color = color;
-  document.body.appendChild(el);
-
-  const computed = getComputedStyle(el).color;
-  document.body.removeChild(el);
-
-  const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-  if (!match) return `rgba(255,255,0,${alpha})`;
-
-  const [, r, g, b, a] = match;
-
-  if (a !== undefined) return `rgba(${r},${g},${b},${a})`; // already has alpha
-  return `rgba(${r},${g},${b},${alpha})`; // apply default alpha
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.fillStyle = "#ffff00";   // stays if color is invalid
+  ctx.fillStyle = color;
+  const c = ctx.fillStyle;     // "#rrggbb" or "rgba(...)"
+  if (!c.startsWith("#")) return c;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  return `rgba(${r},${g},${b},${alpha})`;
 }

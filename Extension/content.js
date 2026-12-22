@@ -1994,6 +1994,278 @@
     );
   }
 
+  // src/storage.js
+  function bookmarkPauseLocation() {
+    let passvalue = G.childsNodeValue;
+    if (G.serverAddress?.trim() != "" && (passvalue == null || passvalue == "" || passvalue == void 0)) {
+      passvalue = G.lastDoc?.firstChild?.nodeValue;
+    }
+    if (G.lastDoc) {
+      saveBookmarkToStorage(window.location.href, passvalue);
+    }
+  }
+  function saveBookmarkToStorage(key, value) {
+    if (trimmer(key).length > 2500 || trimmer(value).length > 2500) {
+      return;
+    }
+    chrome.storage.local.get(
+      {
+        storedUrlArray: {},
+        indexedArray: []
+      },
+      function(data) {
+        let urlArray = data.storedUrlArray;
+        let indexedArray = data.indexedArray;
+        indexedArray = pushKey(indexedArray, key, urlArray);
+        urlArray[key] = value;
+        chrome.storage.local.set({
+          storedUrlArray: urlArray,
+          indexedArray
+        });
+      }
+    );
+  }
+  function pushKey(indexedArray, key, urlArray) {
+    var newArray = [];
+    var j = 0;
+    for (let i = 0; indexedArray != null && i < indexedArray.length; i++) {
+      if (indexedArray[i] == key) {
+      } else {
+        newArray[j] = indexedArray[i];
+        j++;
+      }
+    }
+    newArray.push(key);
+    if (newArray.length > 250) {
+      const firstElement = newArray.shift();
+      delete urlArray[firstElement];
+    }
+    return newArray;
+  }
+  function getBookmarkFromStorage(key) {
+    chrome.storage.local.get(
+      {
+        storedUrlArray: {}
+      },
+      function(data) {
+        let urlArray = data.storedUrlArray;
+        G.bookmarkString = urlArray[key];
+        changeSpeechCircleColor();
+      }
+    );
+  }
+
+  // src/dragula.js
+  var DragElement = class {
+    constructor({ hasSelection: hasSelection2, showOCRreader: showOCRreader2, sendClick: sendClick2, togglePlayButton: togglePlayButton2 }) {
+      this.wasDragged = false;
+      this.hasSelection = hasSelection2;
+      this.showOCRreader = showOCRreader2;
+      this.sendClick = sendClick2;
+      this.togglePlayButton = togglePlayButton2;
+      this.onDragElementContextMenu = this.onDragElementContextMenu.bind(this);
+    }
+    updateDragged(bln) {
+      this.wasDragged = bln;
+    }
+    onDragElementContextMenu(e) {
+      e.preventDefault();
+      if (!inIframe()) {
+        this.showOCRreader();
+      }
+    }
+    dragElement(elmnt) {
+      this.elmnt = elmnt;
+      const self = this;
+      elmnt.removeEventListener("contextmenu", this.onDragElementContextMenu);
+      elmnt.addEventListener("contextmenu", this.onDragElementContextMenu);
+      function is_touch_device() {
+        try {
+          document.createEvent("TouchEvent");
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+      var currentTarget = [];
+      var clickXpos;
+      var clickYpos;
+      var startPosX, startPosY;
+      G.touch_capable = is_touch_device();
+      var wasPressed = false;
+      elmnt.ontouchstart = dragMouseDown;
+      elmnt.onmousedown = dragMouseDown;
+      function dragMouseDown(e) {
+        const isTouch = e.touches && e.touches.length > 0;
+        if (!isTouch && e.button !== 0) {
+          document.onmouseup = null;
+          document.onmousemove = null;
+          return;
+        }
+        wasPressed = true;
+        elmnt.style.transition = null;
+        e.preventDefault();
+        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
+        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
+        pos3 = clientX;
+        pos4 = clientY;
+        startPosX = clientX;
+        startPosY = clientY;
+        document.ontouchend = closeDragElement;
+        document.addEventListener("touchmove", elementDrag, { passive: false });
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+      }
+      function elementDrag(e) {
+        e.preventDefault();
+        const isTouch = e.touches && e.touches.length > 0;
+        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
+        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
+        pos1 = pos3 - clientX;
+        pos2 = pos4 - clientY;
+        pos3 = clientX;
+        pos4 = clientY;
+        if (elmnt.style.left && elmnt.style.top) {
+          clickXpos = parseInt(elmnt.style.left) - 3;
+          clickYpos = parseInt(elmnt.style.top);
+        }
+        elmnt.style.top = elmnt.offsetTop - pos2 + "px";
+        elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+      }
+      function closeDragElement() {
+        document.ontouchend = null;
+        document.removeEventListener("touchmove", elementDrag, {
+          passive: false
+        });
+        document.onmouseup = null;
+        document.onmousemove = null;
+        elmnt.style.bottom = G.circlebottom;
+        elmnt.style.right = G.circleright;
+        elmnt.style.left = G.circleleft;
+        elmnt.style.top = G.circletop;
+        if (clickXpos == void 0 || clickYpos == void 0) {
+          clickXpos = pos3;
+          clickYpos = pos4;
+        }
+        temporarilyHideSpeechCircle();
+        if (self.hasSelection() && wasDragged(startPosX, pos3, startPosY, pos4) == false || G.canceled == false && wasDragged(startPosX, pos3, startPosY, pos4) == false) {
+          clickXpos = pos3;
+          clickYpos = pos4;
+          trigger(true);
+        } else if (clickXpos && clickYpos && wasPressed) {
+          wasPressed = false;
+          currentTarget = [];
+          var elms = document.elementFromPoint(
+            clickXpos + G.dragsizeValue / 2,
+            clickYpos + G.dragsizeValue / 2
+          );
+          if (elms) {
+            currentTarget.push(elms);
+          }
+          elms = document.elementsFromPoint(
+            clickXpos + G.dragsizeValue / 2,
+            clickYpos + G.dragsizeValue / 2
+          );
+          if (elms && elms.length > 1) {
+            currentTarget.push(
+              document.elementsFromPoint(
+                clickXpos + G.dragsizeValue / 2,
+                clickYpos + G.dragsizeValue / 2
+              )[1]
+            );
+          }
+          if (wasDragged(startPosX, pos3, startPosY, pos4) == false) {
+            if (G._ultrafast && G.pressedOnBookmarkOrPlay == false && trimmer(G.bookmarkString).length > 0) {
+              if (autoPlayThisSite(false)) {
+                G.autoReadContainer = autoPlayThisSite();
+              }
+              G.pressedOnBookmarkOrPlay = true;
+              currentTarget = [];
+              currentTarget.push("bookmark");
+              trigger(false);
+              return;
+            }
+            trigger(true);
+            return;
+          }
+          G.px = clickXpos + G.dragsizeValue / 2;
+          G.py = clickYpos + G.dragsizeValue / 2;
+          if (currentTarget && currentTarget.length > 0) {
+            trigger();
+          }
+        }
+      }
+      function wasDragged(x1, x2, y1, y2) {
+        if (x1 && x2 && y1 && y2 && Math.abs(x1 - x2) < 10 && Math.abs(y1 - y2) < 10) {
+          self.updateDragged(false);
+          return false;
+        }
+        self.updateDragged(true);
+        return true;
+      }
+      function trigger(toggle = false) {
+        if (G.canceled == false) {
+          if (toggle) {
+            self.togglePlayButton();
+          } else {
+            G.allowEditableScan = false;
+            self.sendClick(null, currentTarget);
+            G.allowEditableScan = true;
+          }
+        } else {
+          chrome.storage.local.get(
+            {
+              onOff: "on",
+              isPlaying: "off"
+            },
+            function(data) {
+              if (data.onOff !== "off" && data.isPlaying == "off") {
+                if (toggle) {
+                  if (self.hasSelection()) {
+                    G.allowEditableScan = false;
+                    self.sendClick(null, window.getSelection().anchorNode.parentNode);
+                    G.allowEditableScan = true;
+                  } else {
+                    if (G.x == null) {
+                      sendMessageToBackground("play-selection");
+                    }
+                    self.togglePlayButton();
+                  }
+                } else {
+                  G.allowEditableScan = false;
+                  self.sendClick(null, currentTarget);
+                  G.allowEditableScan = true;
+                }
+              }
+            }
+          );
+        }
+      }
+      function temporarilyHideSpeechCircle() {
+        if ((G.circletop == "10px" || G.x == null) && self.hasSelection() == false && wasDragged(startPosX, pos3, startPosY, pos4) == false && G.canceled == true && (trimmer(G.bookmarkString).length == 0 || G.pressedOnBookmarkOrPlay == true)) {
+          G.oncePerPage = false;
+          moveCircle(null, "100px");
+          unhideAfterDelay();
+        }
+      }
+      function unhideAfterDelay() {
+        var interval2 = setInterval(function() {
+          moveCircle(null, "10px");
+          clearInterval(interval2);
+        }, 2e3);
+      }
+      function moveCircle(left, right) {
+        let speechCircle = self.elmnt;
+        if (speechCircle && speechCircle.style) {
+          speechCircle.style.transition = "all .5s ease-in-out";
+          speechCircle.style.left = left;
+          speechCircle.style.right = right;
+        }
+      }
+    }
+  };
+
   // src/ocrgate.js
   var isAllowedHost = null;
   function checkIfShouldLoadOCR() {
@@ -3347,6 +3619,647 @@
     update();
   }
 
+  // src/sentencesplit.js
+  var SENTENCE_BREAK = /(?<![A-Z][a-z]{1,2})(?:! [^a-z0-9]|\? [^a-z0-9]|\. [^a-z0-9.])|(?:\."|\?|!|\n)/;
+  var ENDS_SENTENCE_BEFORE_NEWLINE = /[!?.](?:[^0-9a-z])?\n/i;
+  function getIndex(str, start) {
+    const requestedStart = start;
+    if (start == 1 && G.lastOffsetTracker != start) {
+      start = 0;
+    }
+    G.lastOffsetTracker = requestedStart;
+    const isCloudVoice = isItGoogle() || isKokoroTTS();
+    if (isCloudVoice) {
+      G._maximumChars = isKokoroTTS() ? 750 : 250;
+      if (G.readMultipleNodes) {
+        return cloudVoiceBreak(str, start);
+      }
+    } else {
+      G._maximumChars = 700;
+    }
+    if (!G.NotOnboundary && G.readMultipleNodes) {
+      return lineBreak(str, start);
+    }
+    return spanBreak(str, start || 0);
+  }
+  function capLength(str, index, start) {
+    const max = G._maximumChars;
+    if (!(index > max)) {
+      return index + start + 1;
+    }
+    const chunk = str.substring(start, start + max);
+    const lastSentenceEnd = [...chunk.matchAll(/[.!?] |\.!?$/gm)].pop();
+    if (lastSentenceEnd && lastSentenceEnd.index > 1) {
+      return start + lastSentenceEnd.index + 1;
+    }
+    let cutOff = Math.max(...[", ", ". ", "! ", "? "].map((mark) => chunk.lastIndexOf(mark)));
+    if (cutOff == -1) {
+      cutOff = chunk.lastIndexOf(" ");
+      if (cutOff > 0) cutOff--;
+    }
+    return cutOff == -1 ? start + max : start + cutOff + 1;
+  }
+  function breakAt(str, index, start) {
+    return adjustForTrailingChar(str, capLength(str, index, start));
+  }
+  function adjustForTrailingChar(str, end) {
+    if (end > 0 && str.charAt(end - 1) == "\n") {
+      return end - 1;
+    }
+    const next = str.charAt(end);
+    const afterNext = str.charAt(end + 1);
+    if (next != " " && /[ \n]/.test(afterNext) && !/[0-9]/.test(next)) {
+      return end + 1;
+    }
+    return end;
+  }
+  function cloudVoiceBreak(str, start) {
+    const text = str.substring(start).replace(/^\n/, " ");
+    let chosen = null;
+    for (const match of text.matchAll(new RegExp(SENTENCE_BREAK, "g"))) {
+      if (chosen && match[0] === "\n") break;
+      chosen = match;
+      if (match.index > 5) break;
+    }
+    return breakAt(str, chosen ? chosen.index : str.length - start, start);
+  }
+  function lineBreak(str, start) {
+    const text = str.substring(start).replace(/^\n/, " ");
+    const newline = text.indexOf("\n");
+    if (newline == -1) {
+      return breakAt(str, str.length - start, start);
+    }
+    const nextParent = nextParentsElement(start - 1, text);
+    const endsSentence = ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, newline + 3));
+    const extend = nextParent && newline + 1 < nextParent && !endsSentence;
+    return breakAt(str, extend ? nextParent : newline, start);
+  }
+  function spanBreak(str, start) {
+    const multiple = G.readMultipleNodes;
+    const mapped = multiple && G.nodesToWords;
+    if (multiple && start > 0 && !isDelimiter(str.charAt(start - 1))) {
+      start--;
+    }
+    let text = str.substring(start, start + G._maximumChars + 100);
+    if (multiple) {
+      text = replaceGlobally(text, G.spaceAlternative, " ");
+    }
+    const match = SENTENCE_BREAK.exec(text);
+    let sentenceEnd = match ? breakAt(str, match.index, start) : -1;
+    let spanEnd = start;
+    const spans = G.spanxLocations;
+    for (let i = 0; i < spans.length; i++) {
+      const position = mapped ? G.nodesToWords[spans[i]] : spans[i];
+      const skip = mapped && position < 0 || start > position;
+      if (!skip) {
+        if (mapped && sentenceEnd < 0) {
+          sentenceEnd = breakAt(str, str.length - start, start);
+        }
+        spanEnd = capLength(str, position - start - 1, start);
+        break;
+      }
+      if (i == spans.length - 1) {
+        return capLength(str, str.length - start - (mapped ? 1 : 0), start);
+      }
+    }
+    if (sentenceEnd != -1 && (multiple || sentenceEnd <= spanEnd)) {
+      return sentenceEnd;
+    }
+    if (isNaN(spanEnd) || mapped) {
+      return capLength(str, str.length - start, start);
+    }
+    return spanEnd;
+  }
+  function isDelimiter(letter) {
+    return [".", "!", "?", "\n"].includes(letter);
+  }
+  function nextParentsElement(indx, text) {
+    const spans = G.spanxLocations;
+    if (spans.length == 0) return null;
+    const offsetOf = (i) => G.nodesToWords[spans[i]] - indx - 2;
+    let firstNode = null;
+    for (let i = 0; i < spans.length - 1; i++) {
+      if (spans[i + 1] - 1 <= G.wordsToNodes[indx]) continue;
+      if (firstNode == null) {
+        firstNode = getNodeByIndx(i);
+        continue;
+      }
+      const node = getNodeByIndx(i);
+      if (node == null) continue;
+      if (node.parentNode != firstNode.parentNode) return offsetOf(i);
+      const offset = offsetOf(i);
+      if (ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, offset + 3))) return offset;
+    }
+    const rest = G.x.length - indx - 1;
+    G.outputWhatIsBeingRead && console.log(rest);
+    return rest;
+  }
+  function getNodeByIndx(indx) {
+    G.mappingMultipleNodes = true;
+    const id = G.spanidOfAlldescendants[indx];
+    const node = G.alldescendants[id];
+    if (G.lastDoc?.firstChild && G.lastDoc.firstChild === node) {
+      return node.parentNode;
+    }
+    const hasText = id >= 0 && node && trimmer(node.nodeValue).length > 0 && node.nodeValue.trim().length > 0;
+    G.mappingMultipleNodes = false;
+    return hasText ? node : null;
+  }
+  function hasWords() {
+    const chunk = G.x.substring(G.lastoffset, G.offset).replace(new RegExp(G.spaceAlternative, "g"), "");
+    const voiceName = voices[langDetector(chunk)]?.name;
+    return trimmer(isItAWord(chunk, voiceName)).length > 0;
+  }
+  function getNextIndexThatIsNotEmpty() {
+    let attempts = 0;
+    let found = false;
+    do {
+      G.offset = getIndex(G.x, G.lastoffset + 1);
+      attempts++;
+      found = hasWords();
+      if (!found) {
+        G.lastoffset = G.offset;
+        G.beforelastoffset = G.lastoffset;
+        if (G.x.charAt(G.beforelastoffset) == "\n") {
+          G.beforelastoffset++;
+        }
+      }
+      if (G.lastoffset == G.offset && G.offset > G.x.length) {
+        return false;
+      }
+    } while (!found && !(found = hasWords()) && attempts < 200);
+    return found;
+  }
+  function findSentence(startChar) {
+    if (startChar == null) return null;
+    const text = G.x;
+    const isEndPunct = (c) => /[.!?…]/.test(c);
+    let start = startChar;
+    while (start > 0 && text[start - 1] !== "\n" && !isEndPunct(text[start - 1])) {
+      start--;
+    }
+    let end = startChar;
+    while (end < text.length && text[end] !== "\n") {
+      if (isEndPunct(text[end++])) break;
+    }
+    return { start, end, sentence: text.slice(start, end) };
+  }
+
+  // src/keyboard.js
+  function logKey(e) {
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+      st.isShiftKeyDown = e.type === "keydown";
+      return;
+    }
+    if (e.type === "keyup") {
+      return;
+    }
+    if (G.spacebarValue == false) {
+      return;
+    } else {
+      if (G.playPauseShortcutKey == "") {
+        G.playPauseShortcutKey = "Space";
+      }
+    }
+    if (G.playPauseShortcutKey && G.playPauseShortcutKey.endsWith("\u200B")) {
+      const sc = parseShortcut(G.playPauseShortcutKey);
+      if (isEditable(e.target) && (G.playPauseShortcutKey == "Space\u200B" || sc.hasModifier == false)) {
+        return;
+      }
+      if (matchesShortcut(sc, e)) {
+        if (G.canceled == false) {
+          e.preventDefault();
+          togglePlayButton();
+        } else {
+          if (st.extentionIsOn) {
+            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
+              e.preventDefault();
+            }
+          }
+          spaceBarWasPressed();
+        }
+        return;
+      }
+    } else {
+      if ((G.defaultKey == false && validatePlayPause(G.playPauseShortcutKey) || !isEditable(e.target)) && checkShortcutKey(G.playPauseShortcutKey, e)) {
+        if (G.canceled == false) {
+          e.preventDefault();
+          togglePlayButton();
+        } else {
+          if (st.extentionIsOn) {
+            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
+              e.preventDefault();
+            }
+          }
+          spaceBarWasPressed();
+        }
+      }
+    }
+    if (checkShortcutKey(G.nextParagraphShortcut, e)) {
+      if (G.playingInPopup) {
+        sendMessageToBackground("fastforward-to-end");
+        return;
+      }
+      if (G.canceled == false && (G.currentAudio < 0 || st.audioFetchStatus == 1)) {
+        if (st.audioFetchStatus == 1) {
+          st.audioFetchStatus = -1;
+        }
+        st.supressDialog = true;
+        let tmp_currentAudio = G.currentAudio;
+        if (tmp_currentAudio < 0) {
+          if (G.readingFromOCR) {
+            if (getNextIndexThatIsNotEmpty()) {
+              st.supressDialog = false;
+              window.speechSynthesis.cancel();
+              G.canceled = true;
+              setTimeout(() => {
+                G.canceled = false;
+                G.beforelastoffset = G.lastoffset;
+                if (G.x.charAt(G.beforelastoffset) == "\n") {
+                  G.beforelastoffset++;
+                }
+                speakMessage();
+                G.lastoffset = G.offset;
+                SynthesisSpeakMessage(SpeechSynthesisMessage, true);
+              }, 250);
+              return;
+            }
+          }
+          togglePlayButton();
+        } else {
+          G.currentlyPlayingAudio?.audio?.pause();
+        }
+        setTimeout(() => {
+          resetCanQuitFlags();
+          G.canceled = false;
+          if (tmp_currentAudio >= 0) {
+            G.currentAudio = tmp_currentAudio;
+            G.currentlyPlayingAudio.audio.onended();
+          } else {
+            myOnEnd(null);
+          }
+          st.supressDialog = false;
+        }, 250);
+      }
+    }
+    if (checkShortcutKey(G.lastParagraphShortcut, e)) {
+      const PreveousPress = () => {
+        if (G.lastParagraphs.length > 1) {
+          G.supressHighlight = true;
+          togglePlayButton();
+          updateIndexes(10, true);
+          let currentTarget = [];
+          G.lastParagraphs.pop();
+          currentTarget.push(G.lastParagraphs.pop());
+          sendClick(null, currentTarget);
+          G.supressHighlight = false;
+        }
+      };
+      if (G.playingInPopup && !G.canceled && G.currentAudio < 0) {
+        if (!st.prevLock) {
+          st.prevLock = true;
+          PreveousPress();
+          setTimeout(() => st.prevLock = false, 500);
+        }
+      } else if (G.canceled == false && (!G.serverAddress || G.serverAddress.trim().length == 0 || st.audioFetchStatus == 1)) {
+        if (st.audioFetchStatus == 1) {
+          st.audioFetchStatus = -1;
+        }
+        PreveousPress();
+      }
+    }
+    if (checkShortcutKey(G.playPauseToggle, e) && G.serverAddress?.trim()) {
+      playPauseAudioToggle();
+    }
+  }
+  function resetShiftKeyState() {
+    st.isShiftKeyDown = false;
+  }
+
+  // src/presets.js
+  function loadDelayedPresets() {
+    var delay = 1e3;
+    if (inIframe()) {
+      delay = 3e3;
+    }
+    var interval2 = setInterval(function() {
+      if (G.ranAtLeastOnce == false) {
+        st.firstCallFromLoaded = true;
+        loadPresets();
+      }
+      clearInterval(interval2);
+    }, delay);
+  }
+  function loadPresets() {
+    if (st.firstCallFromLoaded == false) {
+      return;
+    }
+    G.ranAtLeastOnce = true;
+    var tmpVoiceHolder = "Microsoft Aria Online";
+    if (!G.isEdge) {
+      tmpVoiceHolder = "Google US";
+    }
+    chrome.storage.local.get(
+      {
+        voiceIndex: "10",
+        voiceName: tmpVoiceHolder,
+        voiceSeed: 100,
+        replaceStr: "",
+        blacklist: "",
+        spacetoplay: "",
+        autoplay: "",
+        divhilight: false,
+        yhighlightonly: true,
+        highlightColor: "yellow",
+        myBackgroundColor: "#AECBFA",
+        clickValue: true,
+        slideValue: true,
+        dragsizeValue: "30",
+        continousValue: true,
+        spacebarValue: true,
+        autoscrollValue: true,
+        useDoubleClick: true,
+        rescan: false,
+        listenForShiftKey: false,
+        playPauseShortcutKey: "",
+        onnxVoiceList: [
+          {
+            voiceName: "Onnx - Af heart WASM (beta)",
+            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx",
+            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx.json",
+            region: "en-us",
+            readtype: "readsentences",
+            needsDownload: true,
+            dontRemoveFromList: true
+          },
+          {
+            voiceName: "Onnx - GlaDOS WASM (beta)",
+            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx",
+            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx.json",
+            region: "en-us",
+            readtype: "readsentences",
+            needsDownload: true,
+            dontRemoveFromList: true
+          },
+          {
+            voiceName: "Onnx - Kokoro WebGPU (beta)",
+            onnxPath: "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/main/onnx/model.onnx",
+            jsonPath: `{"voice":"af_heart", "chunkSize":140}`,
+            region: "en-us",
+            readtype: "readsentences",
+            needsDownload: true,
+            dontRemoveFromList: true,
+            oneOfAKind: true
+          }
+        ]
+      },
+      function(items) {
+        processPresetList(items);
+      }
+    );
+  }
+  function processPresetList(items) {
+    G.hasGoogleOrMobileWordBoundaryData = false;
+    var replace = "";
+    var spacetoplay = "";
+    var autoplay = "";
+    let blacklist = items.blacklist;
+    let blackListedVar = false;
+    if (isBlacklisted(blacklist.split(/\r?\n/))) {
+      if (G.canceled != true) {
+        pause();
+        removeMultipleNodeHilights();
+      }
+      items.replaceStr = "";
+      items.spacetoplay = "";
+      items.autoplay = "";
+      items.clickValue = false;
+      items.slideValue = false;
+      items.spacebarValue = false;
+      blackListedVar = true;
+    }
+    G.canClick = items.clickValue;
+    G.useDoubleClick = items.useDoubleClick;
+    G.hasspeechCircle = items.slideValue;
+    G.rescan = items.rescan;
+    G.listenForShiftKey = items.listenForShiftKey;
+    items.continousValue = true;
+    if (G.readMultipleNodes != items.continousValue) {
+      if (G.nodesToWords) {
+        removeMultipleNodeHilights();
+      }
+      G.nodesToWords = [];
+      G.wordsToNodes = [];
+      G.alldescendants = [];
+      if (G.x && G.x.length > 0 && G.canceled == false) {
+        G.x = "";
+        pause();
+      }
+      removeMyHighlight();
+      clickorendHighlightReset();
+    }
+    G.readMultipleNodes = items.continousValue;
+    G.autoscroll = items.autoscrollValue;
+    if (!inIframe() && !blackListedVar) {
+      checkIfShouldLoadOCR();
+    }
+    initSpeecCircle(G.hasspeechCircle, items);
+    if (G.touch_capable == false) {
+      if (G.hasspeechCircle) {
+        if (!G.autoHideIndicator) {
+          G.autoHideIndicator = new AutoHideIndicator(".speech-circle", 3e3);
+        }
+        if (G.hasspeechCircle) {
+          G.autoHideIndicator.start();
+        } else {
+          G.autoHideIndicator.stop();
+        }
+      }
+    }
+    G.currentVoice = items.voiceIndex;
+    G.voiceName = items.voiceName;
+    G.speechRate = items.voiceSeed / 100;
+    replace = items.replaceStr;
+    G.highlightColor = items.highlightColor;
+    G.myBackgroundColor = items.myBackgroundColor;
+    spacetoplay = items.spacetoplay;
+    autoplay = items.autoplay;
+    G.NotOnboundary = items.divhilight;
+    G.yellowHighlightOnly = items.yhighlightonly;
+    let onnxVoiceList = items.onnxVoiceList;
+    let serverAddressWasSet = false;
+    let lastServerAddress = G.serverAddress;
+    let fixedVoiceName = G.voiceName.replace(/\\/g, "").trim();
+    let lowerVoiceName = fixedVoiceName.toLowerCase();
+    let voiceEntry = onnxVoiceList.find((v) => v.voiceName === fixedVoiceName);
+    let shouldUpdateDictonary = false;
+    if (lowerVoiceName.startsWith("remote -") && voiceEntry) {
+      G.serverAddress = voiceEntry.aiserver;
+      G.speakerId = voiceEntry.aiparams;
+      G.authKey = voiceEntry.aikey;
+      G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
+      serverAddressWasSet = true;
+    }
+    if (!replace.includes(G.numberWordRegex.source)) {
+      delete G.replaceDictionary[G.numberWordRegex.source];
+    }
+    if (lowerVoiceName.startsWith("onnx")) {
+      G.serverAddress = "piper";
+      updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
+      shouldUpdateDictonary = true;
+      st.maxAttempts = 50;
+      if (voiceEntry) {
+        G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
+      }
+      serverAddressWasSet = true;
+    }
+    if (serverAddressWasSet == false) {
+      st.maxAttempts = 25;
+      G.serverAddress = "";
+      G.readWholeParagraphs = true;
+    }
+    if (G.serverAddress.trim() == "" != (lastServerAddress.trim() == "") && G.canceled == false) {
+      let temporary = G.serverAddress;
+      G.serverAddress = lastServerAddress;
+      pause();
+      G.serverAddress = temporary;
+      if (G.readingFromOCR) {
+        resetOCR();
+      }
+    }
+    if (st.replaceLen == null || st.replaceLen != replace) {
+      G.replaceDictionary = {
+        "[\u0300-\u036F]": "",
+        "[\u201C\u201D]": '"'
+      };
+      G.eraseDictionary = {};
+      G.autoPlayList = {};
+      G.domain = "All";
+      G.attributeName = null;
+      G.attributeValue = null;
+      G.removeNickNames = null;
+      G.listOfVoices = "united states|new zealand|canda|united kingdom|australia|south africa";
+      G.listOfLocales = "english";
+      G.EngVoicesArr = [];
+      shouldUpdateDictonary = true;
+      if (serverAddressWasSet == false) {
+        G.serverAddress = "";
+        G.speakerId = "";
+        G.authKey = "";
+      }
+      G.filterValues = [];
+      G.outputOriginalText = false;
+      G.outputWhatIsBeingRead = false;
+      G.defaultKey = true;
+      G.playPauseShortcutKey = "";
+      processLines(replace.split(/\r?\n/));
+      st.directiveShortcutKey = G.playPauseShortcutKey;
+      G.urlDataArray = [];
+      processLines(spacetoplay.split(/\r?\n/), 0);
+      if (G.urlDataArray.length > 0) {
+        addToAutoPlay(G.urlDataArray[0].website, G.urlDataArray[0].nt);
+      }
+      if (st.replaceLen == null) {
+        G.urlDataArray = [];
+        processLines(autoplay.split(/\r?\n/), 1);
+        if (G.urlDataArray.length > 0) {
+          autoClickToStart(G.urlDataArray[0].website, G.urlDataArray[0].nt, G.urlDataArray[0].text);
+        }
+      }
+      if (shouldUpdateDictonary) {
+        updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
+      }
+      G.replaceDictionary["\\s{2,}"] = " ";
+      if (G.lastReplaceDictionaryStr != objToString(G.replaceDictionary) || G.lastEraseDictionary != objToString(G.eraseDictionary)) {
+        G.alldescendants = [];
+        G._ultra_Xstr = "";
+        G.x = null;
+        if (!G.canceled && G._ultra_index != 0 && G.docsFirstChild) {
+          playAfterOptionsUpdate();
+        }
+      }
+    }
+    G.playPauseShortcutKey = st.directiveShortcutKey || items.playPauseShortcutKey;
+    G.lastReplaceDictionaryStr = objToString(G.replaceDictionary);
+    G.lastEraseDictionary = objToString(G.eraseDictionary);
+    st.replaceLen = replace;
+    if (items.spacebarValue || items.listenForShiftKey) {
+      document.addEventListener("keydown", logKey);
+      if (items.listenForShiftKey) {
+        document.addEventListener("keyup", logKey);
+        window.addEventListener("focus", resetShiftKeyState);
+      }
+    } else {
+      document.removeEventListener("keydown", logKey);
+      document.removeEventListener("keyup", logKey);
+      window.removeEventListener("focus", resetShiftKeyState);
+    }
+    G.spacebarValue = items.spacebarValue;
+  }
+  function updateReplaceDictionary(serverAddress, voiceEntry, replace) {
+    if (serverAddress === "piper" && voiceEntry && voiceEntry?.jsonPath?.startsWith("{")) {
+      G.replaceDictionary[G.numberWordRegex.source] ??= {
+        value: "{replaceNumbers}",
+        params: "igmu"
+      };
+    } else {
+      if (!replace.includes(G.numberWordRegex.source)) {
+        delete G.replaceDictionary[G.numberWordRegex.source];
+      }
+    }
+  }
+  function isBlacklisted(lines) {
+    if (G._currentURL == null) {
+      G._currentURL = window.location.href;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim().length > 4) {
+        const pattern = new RegExp(regexEscape(lines[i]));
+        if (G._currentURL.match(pattern)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function addToAutoPlay(website, classname) {
+    G.autoPlayList[website] = classname;
+  }
+  function autoClickToStart(website, nt, text) {
+    let currentURL = window.location.href;
+    const pattern = new RegExp(website);
+    if (!inIframe() && currentURL.match(pattern) && G.oncePerPage == false && G.pressedOnBookmarkOrPlay == false) {
+      G.oncePerPage = true;
+      G.nextTrigger = nt;
+      G.nextTriggerText = text;
+      let interval2 = 3e3;
+      setTimeout(function() {
+        if (G.oncePerPage && !inIframe() && !trimmer(G.bookmarkString).length > 0 && G.canceled == true && autoPlayThisSite(false)) {
+          G.autoReadContainer = autoPlayThisSite();
+          G.pressedOnBookmarkOrPlay = false;
+          clearSelection();
+          spaceBarWasPressed();
+        } else {
+        }
+      }, interval2);
+    }
+  }
+  function justLoaded() {
+    chrome.storage.local.get(
+      {
+        onOff: "on"
+      },
+      function(data) {
+        if (data.onOff === "off" && G.canceled == true) {
+          st.extentionIsOn = false;
+        } else {
+          st.extentionIsOn = true;
+          loadDelayedPresets();
+        }
+      }
+    );
+  }
+
   // src/click.js
   function delayedClick(btn) {
     setTimeout(function() {
@@ -3719,926 +4632,6 @@
     }
   }
 
-  // src/sentencesplit.js
-  var SENTENCE_BREAK = /(?<![A-Z][a-z]{1,2})(?:! [^a-z0-9]|\? [^a-z0-9]|\. [^a-z0-9.])|(?:\."|\?|!|\n)/;
-  var ENDS_SENTENCE_BEFORE_NEWLINE = /[!?.](?:[^0-9a-z])?\n/i;
-  function getIndex(str, start) {
-    const requestedStart = start;
-    if (start == 1 && G.lastOffsetTracker != start) {
-      start = 0;
-    }
-    G.lastOffsetTracker = requestedStart;
-    const isCloudVoice = isItGoogle() || isKokoroTTS();
-    if (isCloudVoice) {
-      G._maximumChars = isKokoroTTS() ? 750 : 250;
-      if (G.readMultipleNodes) {
-        return cloudVoiceBreak(str, start);
-      }
-    } else {
-      G._maximumChars = 700;
-    }
-    if (!G.NotOnboundary && G.readMultipleNodes) {
-      return lineBreak(str, start);
-    }
-    return spanBreak(str, start || 0);
-  }
-  function capLength(str, index, start) {
-    const max = G._maximumChars;
-    if (!(index > max)) {
-      return index + start + 1;
-    }
-    const chunk = str.substring(start, start + max);
-    const lastSentenceEnd = [...chunk.matchAll(/[.!?] |\.!?$/gm)].pop();
-    if (lastSentenceEnd && lastSentenceEnd.index > 1) {
-      return start + lastSentenceEnd.index + 1;
-    }
-    let cutOff = Math.max(...[", ", ". ", "! ", "? "].map((mark) => chunk.lastIndexOf(mark)));
-    if (cutOff == -1) {
-      cutOff = chunk.lastIndexOf(" ");
-      if (cutOff > 0) cutOff--;
-    }
-    return cutOff == -1 ? start + max : start + cutOff + 1;
-  }
-  function breakAt(str, index, start) {
-    return adjustForTrailingChar(str, capLength(str, index, start));
-  }
-  function adjustForTrailingChar(str, end) {
-    if (end > 0 && str.charAt(end - 1) == "\n") {
-      return end - 1;
-    }
-    const next = str.charAt(end);
-    const afterNext = str.charAt(end + 1);
-    if (next != " " && /[ \n]/.test(afterNext) && !/[0-9]/.test(next)) {
-      return end + 1;
-    }
-    return end;
-  }
-  function cloudVoiceBreak(str, start) {
-    const text = str.substring(start).replace(/^\n/, " ");
-    let chosen = null;
-    for (const match of text.matchAll(new RegExp(SENTENCE_BREAK, "g"))) {
-      if (chosen && match[0] === "\n") break;
-      chosen = match;
-      if (match.index > 5) break;
-    }
-    return breakAt(str, chosen ? chosen.index : str.length - start, start);
-  }
-  function lineBreak(str, start) {
-    const text = str.substring(start).replace(/^\n/, " ");
-    const newline = text.indexOf("\n");
-    if (newline == -1) {
-      return breakAt(str, str.length - start, start);
-    }
-    const nextParent = nextParentsElement(start - 1, text);
-    const endsSentence = ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, newline + 3));
-    const extend = nextParent && newline + 1 < nextParent && !endsSentence;
-    return breakAt(str, extend ? nextParent : newline, start);
-  }
-  function spanBreak(str, start) {
-    const multiple = G.readMultipleNodes;
-    const mapped = multiple && G.nodesToWords;
-    if (multiple && start > 0 && !isDelimiter(str.charAt(start - 1))) {
-      start--;
-    }
-    let text = str.substring(start, start + G._maximumChars + 100);
-    if (multiple) {
-      text = replaceGlobally(text, G.spaceAlternative, " ");
-    }
-    const match = SENTENCE_BREAK.exec(text);
-    let sentenceEnd = match ? breakAt(str, match.index, start) : -1;
-    let spanEnd = start;
-    const spans = G.spanxLocations;
-    for (let i = 0; i < spans.length; i++) {
-      const position = mapped ? G.nodesToWords[spans[i]] : spans[i];
-      const skip = mapped && position < 0 || start > position;
-      if (!skip) {
-        if (mapped && sentenceEnd < 0) {
-          sentenceEnd = breakAt(str, str.length - start, start);
-        }
-        spanEnd = capLength(str, position - start - 1, start);
-        break;
-      }
-      if (i == spans.length - 1) {
-        return capLength(str, str.length - start - (mapped ? 1 : 0), start);
-      }
-    }
-    if (sentenceEnd != -1 && (multiple || sentenceEnd <= spanEnd)) {
-      return sentenceEnd;
-    }
-    if (isNaN(spanEnd) || mapped) {
-      return capLength(str, str.length - start, start);
-    }
-    return spanEnd;
-  }
-  function isDelimiter(letter) {
-    return [".", "!", "?", "\n"].includes(letter);
-  }
-  function nextParentsElement(indx, text) {
-    const spans = G.spanxLocations;
-    if (spans.length == 0) return null;
-    const offsetOf = (i) => G.nodesToWords[spans[i]] - indx - 2;
-    let firstNode = null;
-    for (let i = 0; i < spans.length - 1; i++) {
-      if (spans[i + 1] - 1 <= G.wordsToNodes[indx]) continue;
-      if (firstNode == null) {
-        firstNode = getNodeByIndx(i);
-        continue;
-      }
-      const node = getNodeByIndx(i);
-      if (node == null) continue;
-      if (node.parentNode != firstNode.parentNode) return offsetOf(i);
-      const offset = offsetOf(i);
-      if (ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, offset + 3))) return offset;
-    }
-    const rest = G.x.length - indx - 1;
-    G.outputWhatIsBeingRead && console.log(rest);
-    return rest;
-  }
-  function getNodeByIndx(indx) {
-    G.mappingMultipleNodes = true;
-    const id = G.spanidOfAlldescendants[indx];
-    const node = G.alldescendants[id];
-    if (G.lastDoc?.firstChild && G.lastDoc.firstChild === node) {
-      return node.parentNode;
-    }
-    const hasText = id >= 0 && node && trimmer(node.nodeValue).length > 0 && node.nodeValue.trim().length > 0;
-    G.mappingMultipleNodes = false;
-    return hasText ? node : null;
-  }
-  function hasWords() {
-    const chunk = G.x.substring(G.lastoffset, G.offset).replace(new RegExp(G.spaceAlternative, "g"), "");
-    const voiceName = voices[langDetector(chunk)]?.name;
-    return trimmer(isItAWord(chunk, voiceName)).length > 0;
-  }
-  function getNextIndexThatIsNotEmpty() {
-    let attempts = 0;
-    let found = false;
-    do {
-      G.offset = getIndex(G.x, G.lastoffset + 1);
-      attempts++;
-      found = hasWords();
-      if (!found) {
-        G.lastoffset = G.offset;
-        G.beforelastoffset = G.lastoffset;
-        if (G.x.charAt(G.beforelastoffset) == "\n") {
-          G.beforelastoffset++;
-        }
-      }
-      if (G.lastoffset == G.offset && G.offset > G.x.length) {
-        return false;
-      }
-    } while (!found && !(found = hasWords()) && attempts < 200);
-    return found;
-  }
-  function findSentence(startChar) {
-    if (startChar == null) return null;
-    const text = G.x;
-    const isEndPunct = (c) => /[.!?…]/.test(c);
-    let start = startChar;
-    while (start > 0 && text[start - 1] !== "\n" && !isEndPunct(text[start - 1])) {
-      start--;
-    }
-    let end = startChar;
-    while (end < text.length && text[end] !== "\n") {
-      if (isEndPunct(text[end++])) break;
-    }
-    return { start, end, sentence: text.slice(start, end) };
-  }
-
-  // src/keyboard.js
-  function logKey(e) {
-    if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
-      st.isShiftKeyDown = e.type === "keydown";
-      return;
-    }
-    if (e.type === "keyup") {
-      return;
-    }
-    if (G.spacebarValue == false) {
-      return;
-    } else {
-      if (G.playPauseShortcutKey == "") {
-        G.playPauseShortcutKey = "Space";
-      }
-    }
-    if (G.playPauseShortcutKey && G.playPauseShortcutKey.endsWith("\u200B")) {
-      const sc = parseShortcut(G.playPauseShortcutKey);
-      if (isEditable(e.target) && (G.playPauseShortcutKey == "Space\u200B" || sc.hasModifier == false)) {
-        return;
-      }
-      if (matchesShortcut(sc, e)) {
-        if (G.canceled == false) {
-          e.preventDefault();
-          togglePlayButton();
-        } else {
-          if (st.extentionIsOn) {
-            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
-              e.preventDefault();
-            }
-          }
-          spaceBarWasPressed();
-        }
-        return;
-      }
-    } else {
-      if ((G.defaultKey == false && validatePlayPause(G.playPauseShortcutKey) || !isEditable(e.target)) && checkShortcutKey(G.playPauseShortcutKey, e)) {
-        if (G.canceled == false) {
-          e.preventDefault();
-          togglePlayButton();
-        } else {
-          if (st.extentionIsOn) {
-            if (hasSelection() || G.lastoffset != 0 || autoPlayThisSite(false)) {
-              e.preventDefault();
-            }
-          }
-          spaceBarWasPressed();
-        }
-      }
-    }
-    if (checkShortcutKey(G.nextParagraphShortcut, e)) {
-      if (G.playingInPopup) {
-        sendMessageToBackground("fastforward-to-end");
-        return;
-      }
-      if (G.canceled == false && (G.currentAudio < 0 || st.audioFetchStatus == 1)) {
-        if (st.audioFetchStatus == 1) {
-          st.audioFetchStatus = -1;
-        }
-        st.supressDialog = true;
-        let tmp_currentAudio = G.currentAudio;
-        if (tmp_currentAudio < 0) {
-          if (G.readingFromOCR) {
-            if (getNextIndexThatIsNotEmpty()) {
-              st.supressDialog = false;
-              window.speechSynthesis.cancel();
-              G.canceled = true;
-              setTimeout(() => {
-                G.canceled = false;
-                G.beforelastoffset = G.lastoffset;
-                if (G.x.charAt(G.beforelastoffset) == "\n") {
-                  G.beforelastoffset++;
-                }
-                speakMessage();
-                G.lastoffset = G.offset;
-                SynthesisSpeakMessage(SpeechSynthesisMessage, true);
-              }, 250);
-              return;
-            }
-          }
-          togglePlayButton();
-        } else {
-          G.currentlyPlayingAudio?.audio?.pause();
-        }
-        setTimeout(() => {
-          resetCanQuitFlags();
-          G.canceled = false;
-          if (tmp_currentAudio >= 0) {
-            G.currentAudio = tmp_currentAudio;
-            G.currentlyPlayingAudio.audio.onended();
-          } else {
-            myOnEnd(null);
-          }
-          st.supressDialog = false;
-        }, 250);
-      }
-    }
-    if (checkShortcutKey(G.lastParagraphShortcut, e)) {
-      const PreveousPress = () => {
-        if (G.lastParagraphs.length > 1) {
-          G.supressHighlight = true;
-          togglePlayButton();
-          updateIndexes(10, true);
-          let currentTarget = [];
-          G.lastParagraphs.pop();
-          currentTarget.push(G.lastParagraphs.pop());
-          sendClick(null, currentTarget);
-          G.supressHighlight = false;
-        }
-      };
-      if (G.playingInPopup && !G.canceled && G.currentAudio < 0) {
-        if (!st.prevLock) {
-          st.prevLock = true;
-          PreveousPress();
-          setTimeout(() => st.prevLock = false, 500);
-        }
-      } else if (G.canceled == false && (!G.serverAddress || G.serverAddress.trim().length == 0 || st.audioFetchStatus == 1)) {
-        if (st.audioFetchStatus == 1) {
-          st.audioFetchStatus = -1;
-        }
-        PreveousPress();
-      }
-    }
-    if (checkShortcutKey(G.playPauseToggle, e) && G.serverAddress?.trim()) {
-      playPauseAudioToggle();
-    }
-  }
-  function resetShiftKeyState() {
-    st.isShiftKeyDown = false;
-  }
-
-  // src/presets.js
-  function savePresets() {
-    chrome.storage.local.set({
-      voiceIndex: G.currentVoice,
-      voiceName: G.voiceName,
-      voiceSeed: G.speechRate * 100
-    });
-  }
-  function loadDelayedPresets() {
-    var delay = 1e3;
-    if (inIframe()) {
-      delay = 3e3;
-    }
-    var interval2 = setInterval(function() {
-      if (G.ranAtLeastOnce == false) {
-        st.firstCallFromLoaded = true;
-        loadPresets();
-      }
-      clearInterval(interval2);
-    }, delay);
-  }
-  function loadPresets() {
-    if (st.firstCallFromLoaded == false) {
-      return;
-    }
-    G.ranAtLeastOnce = true;
-    var tmpVoiceHolder = "Microsoft Aria Online";
-    if (!G.isEdge) {
-      tmpVoiceHolder = "Google US";
-    }
-    chrome.storage.local.get(
-      {
-        voiceIndex: "10",
-        voiceName: tmpVoiceHolder,
-        voiceSeed: 100,
-        replaceStr: "",
-        blacklist: "",
-        spacetoplay: "",
-        autoplay: "",
-        divhilight: false,
-        yhighlightonly: true,
-        highlightColor: "yellow",
-        myBackgroundColor: "#AECBFA",
-        clickValue: true,
-        slideValue: true,
-        dragsizeValue: "30",
-        continousValue: true,
-        spacebarValue: true,
-        autoscrollValue: true,
-        useDoubleClick: true,
-        rescan: false,
-        listenForShiftKey: false,
-        playPauseShortcutKey: "",
-        onnxVoiceList: [
-          {
-            voiceName: "Onnx - Af heart WASM (beta)",
-            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx",
-            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/af_heart.onnx.json",
-            region: "en-us",
-            readtype: "readsentences",
-            needsDownload: true,
-            dontRemoveFromList: true
-          },
-          {
-            voiceName: "Onnx - GlaDOS WASM (beta)",
-            onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx",
-            jsonPath: "https://github.com/Dave1475/2cent-tts/releases/download/Voices/glados.onnx.json",
-            region: "en-us",
-            readtype: "readsentences",
-            needsDownload: true,
-            dontRemoveFromList: true
-          },
-          {
-            voiceName: "Onnx - Kokoro WebGPU (beta)",
-            onnxPath: "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/main/onnx/model.onnx",
-            jsonPath: `{"voice":"af_heart", "chunkSize":140}`,
-            region: "en-us",
-            readtype: "readsentences",
-            needsDownload: true,
-            dontRemoveFromList: true,
-            oneOfAKind: true
-          }
-        ]
-      },
-      function(items) {
-        processPresetList(items);
-      }
-    );
-  }
-  function processPresetList(items) {
-    G.hasGoogleOrMobileWordBoundaryData = false;
-    var replace = "";
-    var spacetoplay = "";
-    var autoplay = "";
-    let blacklist = items.blacklist;
-    let blackListedVar = false;
-    if (isBlacklisted(blacklist.split(/\r?\n/))) {
-      if (G.canceled != true) {
-        pause();
-        removeMultipleNodeHilights();
-      }
-      items.replaceStr = "";
-      items.spacetoplay = "";
-      items.autoplay = "";
-      items.clickValue = false;
-      items.slideValue = false;
-      items.spacebarValue = false;
-      blackListedVar = true;
-    }
-    G.canClick = items.clickValue;
-    G.useDoubleClick = items.useDoubleClick;
-    G.hasspeechCircle = items.slideValue;
-    G.rescan = items.rescan;
-    G.listenForShiftKey = items.listenForShiftKey;
-    items.continousValue = true;
-    if (G.readMultipleNodes != items.continousValue) {
-      if (G.nodesToWords) {
-        removeMultipleNodeHilights();
-      }
-      G.nodesToWords = [];
-      G.wordsToNodes = [];
-      G.alldescendants = [];
-      if (G.x && G.x.length > 0 && G.canceled == false) {
-        G.x = "";
-        pause();
-      }
-      removeMyHighlight();
-      clickorendHighlightReset();
-    }
-    G.readMultipleNodes = items.continousValue;
-    G.autoscroll = items.autoscrollValue;
-    if (!inIframe() && !blackListedVar) {
-      checkIfShouldLoadOCR();
-    }
-    initSpeecCircle(G.hasspeechCircle, items);
-    if (G.touch_capable == false) {
-      if (G.hasspeechCircle) {
-        if (!G.autoHideIndicator) {
-          G.autoHideIndicator = new AutoHideIndicator(".speech-circle", 3e3);
-        }
-        if (G.hasspeechCircle) {
-          G.autoHideIndicator.start();
-        } else {
-          G.autoHideIndicator.stop();
-        }
-      }
-    }
-    G.currentVoice = items.voiceIndex;
-    G.voiceName = items.voiceName;
-    G.speechRate = items.voiceSeed / 100;
-    replace = items.replaceStr;
-    G.highlightColor = items.highlightColor;
-    G.myBackgroundColor = items.myBackgroundColor;
-    spacetoplay = items.spacetoplay;
-    autoplay = items.autoplay;
-    G.NotOnboundary = items.divhilight;
-    G.yellowHighlightOnly = items.yhighlightonly;
-    let onnxVoiceList = items.onnxVoiceList;
-    let serverAddressWasSet = false;
-    let lastServerAddress = G.serverAddress;
-    let fixedVoiceName = G.voiceName.replace(/\\/g, "").trim();
-    let lowerVoiceName = fixedVoiceName.toLowerCase();
-    let voiceEntry = onnxVoiceList.find((v) => v.voiceName === fixedVoiceName);
-    let shouldUpdateDictonary = false;
-    if (lowerVoiceName.startsWith("remote -") && voiceEntry) {
-      G.serverAddress = voiceEntry.aiserver;
-      G.speakerId = voiceEntry.aiparams;
-      G.authKey = voiceEntry.aikey;
-      G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
-      serverAddressWasSet = true;
-    }
-    if (!replace.includes(G.numberWordRegex.source)) {
-      delete G.replaceDictionary[G.numberWordRegex.source];
-    }
-    if (lowerVoiceName.startsWith("onnx")) {
-      G.serverAddress = "piper";
-      updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
-      shouldUpdateDictonary = true;
-      st.maxAttempts = 50;
-      if (voiceEntry) {
-        G.readWholeParagraphs = voiceEntry.readtype === "paragraphs";
-      }
-      serverAddressWasSet = true;
-    }
-    if (serverAddressWasSet == false) {
-      st.maxAttempts = 25;
-      G.serverAddress = "";
-      G.readWholeParagraphs = true;
-    }
-    if (G.serverAddress.trim() == "" != (lastServerAddress.trim() == "") && G.canceled == false) {
-      let temporary = G.serverAddress;
-      G.serverAddress = lastServerAddress;
-      pause();
-      G.serverAddress = temporary;
-      if (G.readingFromOCR) {
-        resetOCR();
-      }
-    }
-    if (st.replaceLen == null || st.replaceLen != replace) {
-      G.replaceDictionary = {
-        "[\u0300-\u036F]": "",
-        "[\u201C\u201D]": '"'
-      };
-      G.eraseDictionary = {};
-      G.autoPlayList = {};
-      G.domain = "All";
-      G.attributeName = null;
-      G.attributeValue = null;
-      G.removeNickNames = null;
-      G.listOfVoices = "united states|new zealand|canda|united kingdom|australia|south africa";
-      G.listOfLocales = "english";
-      G.EngVoicesArr = [];
-      shouldUpdateDictonary = true;
-      if (serverAddressWasSet == false) {
-        G.serverAddress = "";
-        G.speakerId = "";
-        G.authKey = "";
-      }
-      G.filterValues = [];
-      G.outputOriginalText = false;
-      G.outputWhatIsBeingRead = false;
-      G.defaultKey = true;
-      G.playPauseShortcutKey = "";
-      processLines(replace.split(/\r?\n/));
-      st.directiveShortcutKey = G.playPauseShortcutKey;
-      G.urlDataArray = [];
-      processLines(spacetoplay.split(/\r?\n/), 0);
-      if (G.urlDataArray.length > 0) {
-        addToAutoPlay(G.urlDataArray[0].website, G.urlDataArray[0].nt);
-      }
-      if (st.replaceLen == null) {
-        G.urlDataArray = [];
-        processLines(autoplay.split(/\r?\n/), 1);
-        if (G.urlDataArray.length > 0) {
-          autoClickToStart(G.urlDataArray[0].website, G.urlDataArray[0].nt, G.urlDataArray[0].text);
-        }
-      }
-      if (shouldUpdateDictonary) {
-        updateReplaceDictionary(G.serverAddress, voiceEntry, replace);
-      }
-      G.replaceDictionary["\\s{2,}"] = " ";
-      if (G.lastReplaceDictionaryStr != objToString(G.replaceDictionary) || G.lastEraseDictionary != objToString(G.eraseDictionary)) {
-        G.alldescendants = [];
-        G._ultra_Xstr = "";
-        G.x = null;
-        if (!G.canceled && G._ultra_index != 0 && G.docsFirstChild) {
-          playAfterOptionsUpdate();
-        }
-      }
-    }
-    G.playPauseShortcutKey = st.directiveShortcutKey || items.playPauseShortcutKey;
-    G.lastReplaceDictionaryStr = objToString(G.replaceDictionary);
-    G.lastEraseDictionary = objToString(G.eraseDictionary);
-    st.replaceLen = replace;
-    if (items.spacebarValue || items.listenForShiftKey) {
-      document.addEventListener("keydown", logKey);
-      if (items.listenForShiftKey) {
-        document.addEventListener("keyup", logKey);
-        window.addEventListener("focus", resetShiftKeyState);
-      }
-    } else {
-      document.removeEventListener("keydown", logKey);
-      document.removeEventListener("keyup", logKey);
-      window.removeEventListener("focus", resetShiftKeyState);
-    }
-    G.spacebarValue = items.spacebarValue;
-  }
-  function updateReplaceDictionary(serverAddress, voiceEntry, replace) {
-    if (serverAddress === "piper" && voiceEntry && voiceEntry?.jsonPath?.startsWith("{")) {
-      G.replaceDictionary[G.numberWordRegex.source] ??= {
-        value: "{replaceNumbers}",
-        params: "igmu"
-      };
-    } else {
-      if (!replace.includes(G.numberWordRegex.source)) {
-        delete G.replaceDictionary[G.numberWordRegex.source];
-      }
-    }
-  }
-  function isBlacklisted(lines) {
-    if (G._currentURL == null) {
-      G._currentURL = window.location.href;
-    }
-    for (var i = 0; i < lines.length; i++) {
-      if (lines[i].trim().length > 4) {
-        const pattern = new RegExp(regexEscape(lines[i]));
-        if (G._currentURL.match(pattern)) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-  function addToAutoPlay(website, classname) {
-    G.autoPlayList[website] = classname;
-  }
-  function autoClickToStart(website, nt, text) {
-    let currentURL = window.location.href;
-    const pattern = new RegExp(website);
-    if (!inIframe() && currentURL.match(pattern) && G.oncePerPage == false && G.pressedOnBookmarkOrPlay == false) {
-      G.oncePerPage = true;
-      G.nextTrigger = nt;
-      G.nextTriggerText = text;
-      let interval2 = 3e3;
-      setTimeout(function() {
-        if (G.oncePerPage && !inIframe() && !trimmer(G.bookmarkString).length > 0 && G.canceled == true && autoPlayThisSite(false)) {
-          G.autoReadContainer = autoPlayThisSite();
-          G.pressedOnBookmarkOrPlay = false;
-          clearSelection();
-          spaceBarWasPressed();
-        } else {
-        }
-      }, interval2);
-    }
-  }
-  function justLoaded() {
-    chrome.storage.local.get(
-      {
-        onOff: "on"
-      },
-      function(data) {
-        if (data.onOff === "off" && G.canceled == true) {
-          st.extentionIsOn = false;
-        } else {
-          st.extentionIsOn = true;
-          loadDelayedPresets();
-        }
-      }
-    );
-  }
-
-  // src/storage.js
-  function bookmarkPauseLocation() {
-    let passvalue = G.childsNodeValue;
-    if (G.serverAddress?.trim() != "" && (passvalue == null || passvalue == "" || passvalue == void 0)) {
-      passvalue = G.lastDoc?.firstChild?.nodeValue;
-    }
-    if (G.lastDoc) {
-      saveBookmarkToStorage(window.location.href, passvalue);
-    }
-  }
-  function saveBookmarkToStorage(key, value) {
-    if (trimmer(key).length > 2500 || trimmer(value).length > 2500) {
-      return;
-    }
-    chrome.storage.local.get(
-      {
-        storedUrlArray: {},
-        indexedArray: []
-      },
-      function(data) {
-        let urlArray = data.storedUrlArray;
-        let indexedArray = data.indexedArray;
-        indexedArray = pushKey(indexedArray, key, urlArray);
-        urlArray[key] = value;
-        chrome.storage.local.set({
-          storedUrlArray: urlArray,
-          indexedArray
-        });
-      }
-    );
-  }
-  function pushKey(indexedArray, key, urlArray) {
-    var newArray = [];
-    var j = 0;
-    for (let i = 0; indexedArray != null && i < indexedArray.length; i++) {
-      if (indexedArray[i] == key) {
-      } else {
-        newArray[j] = indexedArray[i];
-        j++;
-      }
-    }
-    newArray.push(key);
-    if (newArray.length > 250) {
-      const firstElement = newArray.shift();
-      delete urlArray[firstElement];
-    }
-    return newArray;
-  }
-  function getBookmarkFromStorage(key) {
-    chrome.storage.local.get(
-      {
-        storedUrlArray: {}
-      },
-      function(data) {
-        let urlArray = data.storedUrlArray;
-        G.bookmarkString = urlArray[key];
-        changeSpeechCircleColor();
-      }
-    );
-  }
-
-  // src/dragula.js
-  var DragElement = class {
-    constructor({ hasSelection: hasSelection2, showOCRreader: showOCRreader2, sendClick: sendClick2, togglePlayButton: togglePlayButton2 }) {
-      this.wasDragged = false;
-      this.hasSelection = hasSelection2;
-      this.showOCRreader = showOCRreader2;
-      this.sendClick = sendClick2;
-      this.togglePlayButton = togglePlayButton2;
-      this.onDragElementContextMenu = this.onDragElementContextMenu.bind(this);
-    }
-    updateDragged(bln) {
-      this.wasDragged = bln;
-    }
-    onDragElementContextMenu(e) {
-      e.preventDefault();
-      if (!inIframe()) {
-        this.showOCRreader();
-      }
-    }
-    dragElement(elmnt) {
-      this.elmnt = elmnt;
-      const self = this;
-      elmnt.removeEventListener("contextmenu", this.onDragElementContextMenu);
-      elmnt.addEventListener("contextmenu", this.onDragElementContextMenu);
-      function is_touch_device() {
-        try {
-          document.createEvent("TouchEvent");
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-      var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-      var currentTarget = [];
-      var clickXpos;
-      var clickYpos;
-      var startPosX, startPosY;
-      G.touch_capable = is_touch_device();
-      var wasPressed = false;
-      elmnt.ontouchstart = dragMouseDown;
-      elmnt.onmousedown = dragMouseDown;
-      function dragMouseDown(e) {
-        const isTouch = e.touches && e.touches.length > 0;
-        if (!isTouch && e.button !== 0) {
-          document.onmouseup = null;
-          document.onmousemove = null;
-          return;
-        }
-        wasPressed = true;
-        elmnt.style.transition = null;
-        e.preventDefault();
-        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
-        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
-        pos3 = clientX;
-        pos4 = clientY;
-        startPosX = clientX;
-        startPosY = clientY;
-        document.ontouchend = closeDragElement;
-        document.addEventListener("touchmove", elementDrag, { passive: false });
-        document.onmouseup = closeDragElement;
-        document.onmousemove = elementDrag;
-      }
-      function elementDrag(e) {
-        e.preventDefault();
-        const isTouch = e.touches && e.touches.length > 0;
-        const clientX = isTouch ? e.touches[0].pageX : e.clientX;
-        const clientY = isTouch ? e.touches[0].pageY : e.clientY;
-        pos1 = pos3 - clientX;
-        pos2 = pos4 - clientY;
-        pos3 = clientX;
-        pos4 = clientY;
-        if (elmnt.style.left && elmnt.style.top) {
-          clickXpos = parseInt(elmnt.style.left) - 3;
-          clickYpos = parseInt(elmnt.style.top);
-        }
-        elmnt.style.top = elmnt.offsetTop - pos2 + "px";
-        elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
-      }
-      function closeDragElement() {
-        document.ontouchend = null;
-        document.removeEventListener("touchmove", elementDrag, {
-          passive: false
-        });
-        document.onmouseup = null;
-        document.onmousemove = null;
-        elmnt.style.bottom = G.circlebottom;
-        elmnt.style.right = G.circleright;
-        elmnt.style.left = G.circleleft;
-        elmnt.style.top = G.circletop;
-        if (clickXpos == void 0 || clickYpos == void 0) {
-          clickXpos = pos3;
-          clickYpos = pos4;
-        }
-        temporarilyHideSpeechCircle();
-        if (self.hasSelection() && wasDragged(startPosX, pos3, startPosY, pos4) == false || G.canceled == false && wasDragged(startPosX, pos3, startPosY, pos4) == false) {
-          clickXpos = pos3;
-          clickYpos = pos4;
-          trigger(true);
-        } else if (clickXpos && clickYpos && wasPressed) {
-          wasPressed = false;
-          currentTarget = [];
-          var elms = document.elementFromPoint(
-            clickXpos + G.dragsizeValue / 2,
-            clickYpos + G.dragsizeValue / 2
-          );
-          if (elms) {
-            currentTarget.push(elms);
-          }
-          elms = document.elementsFromPoint(
-            clickXpos + G.dragsizeValue / 2,
-            clickYpos + G.dragsizeValue / 2
-          );
-          if (elms && elms.length > 1) {
-            currentTarget.push(
-              document.elementsFromPoint(
-                clickXpos + G.dragsizeValue / 2,
-                clickYpos + G.dragsizeValue / 2
-              )[1]
-            );
-          }
-          if (wasDragged(startPosX, pos3, startPosY, pos4) == false) {
-            if (G._ultrafast && G.pressedOnBookmarkOrPlay == false && trimmer(G.bookmarkString).length > 0) {
-              if (autoPlayThisSite(false)) {
-                G.autoReadContainer = autoPlayThisSite();
-              }
-              G.pressedOnBookmarkOrPlay = true;
-              currentTarget = [];
-              currentTarget.push("bookmark");
-              trigger(false);
-              return;
-            }
-            trigger(true);
-            return;
-          }
-          G.px = clickXpos + G.dragsizeValue / 2;
-          G.py = clickYpos + G.dragsizeValue / 2;
-          if (currentTarget && currentTarget.length > 0) {
-            trigger();
-          }
-        }
-      }
-      function wasDragged(x1, x2, y1, y2) {
-        if (x1 && x2 && y1 && y2 && Math.abs(x1 - x2) < 10 && Math.abs(y1 - y2) < 10) {
-          self.updateDragged(false);
-          return false;
-        }
-        self.updateDragged(true);
-        return true;
-      }
-      function trigger(toggle = false) {
-        if (G.canceled == false) {
-          if (toggle) {
-            self.togglePlayButton();
-          } else {
-            G.allowEditableScan = false;
-            self.sendClick(null, currentTarget);
-            G.allowEditableScan = true;
-          }
-        } else {
-          chrome.storage.local.get(
-            {
-              onOff: "on",
-              isPlaying: "off"
-            },
-            function(data) {
-              if (data.onOff !== "off" && data.isPlaying == "off") {
-                if (toggle) {
-                  if (self.hasSelection()) {
-                    G.allowEditableScan = false;
-                    self.sendClick(null, window.getSelection().anchorNode.parentNode);
-                    G.allowEditableScan = true;
-                  } else {
-                    if (G.x == null) {
-                      sendMessageToBackground("play-selection");
-                    }
-                    self.togglePlayButton();
-                  }
-                } else {
-                  G.allowEditableScan = false;
-                  self.sendClick(null, currentTarget);
-                  G.allowEditableScan = true;
-                }
-              }
-            }
-          );
-        }
-      }
-      function temporarilyHideSpeechCircle() {
-        if ((G.circletop == "10px" || G.x == null) && self.hasSelection() == false && wasDragged(startPosX, pos3, startPosY, pos4) == false && G.canceled == true && (trimmer(G.bookmarkString).length == 0 || G.pressedOnBookmarkOrPlay == true)) {
-          G.oncePerPage = false;
-          moveCircle(null, "100px");
-          unhideAfterDelay();
-        }
-      }
-      function unhideAfterDelay() {
-        var interval2 = setInterval(function() {
-          moveCircle(null, "10px");
-          clearInterval(interval2);
-        }, 2e3);
-      }
-      function moveCircle(left, right) {
-        let speechCircle = self.elmnt;
-        if (speechCircle && speechCircle.style) {
-          speechCircle.style.transition = "all .5s ease-in-out";
-          speechCircle.style.left = left;
-          speechCircle.style.right = right;
-        }
-      }
-    }
-  };
-
   // src/circle.js
   function changeSpeechCircleColor() {
     try {
@@ -4664,77 +4657,77 @@
       return;
     }
     try {
-      var MySettingsbutton = document.createElement("BUTTON");
-      MySettingsbutton.innerHTML = "...";
-      MySettingsbutton.addEventListener("click", openDialog);
-      node.appendChild(MySettingsbutton);
-      G.Mydialog = document.createElement("DIALOG");
-      var form = document.createElement("form");
-      var Mylabel = document.createTextNode("Change Voice");
-      var para = document.createElement("P");
-      var selectList = document.createElement("select");
-      var myMenu = document.createElement("MENU");
-      var MyOKbutton = document.createElement("BUTTON");
-      var MyCancelbutton = document.createElement("BUTTON");
-      var mySpeed = document.createElement("span");
-      var myInput = document.createElement("input");
-      form.setAttribute("method", "dialog");
-      para.innerText = "";
-      G.Mydialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
-      myMenu.setAttribute("style", "text-align: right");
-      MyOKbutton.innerHTML = "OK";
-      MyOKbutton.value = G.currentVoice;
-      MyCancelbutton.innerHTML = "Cancel";
-      MyCancelbutton.value = "cancel";
-      mySpeed.innerText = G.speechRate;
-      myInput.type = "range";
-      myInput.min = "50";
-      myInput.max = "200";
-      myInput.value = G.speechRate * 100;
-      myInput.step = "10";
-      G.Mydialog.appendChild(form);
-      form.appendChild(Mylabel);
-      form.appendChild(para);
-      form.appendChild(selectList);
-      form.appendChild(para.cloneNode());
-      form.appendChild(myInput);
-      form.appendChild(mySpeed);
-      myMenu.appendChild(MyOKbutton);
-      myMenu.appendChild(document.createTextNode(" "));
-      myMenu.appendChild(MyCancelbutton);
-      form.appendChild(myMenu);
-      node.appendChild(G.Mydialog);
-      myInput.addEventListener("input", function() {
-        mySpeed.innerHTML = this.value / 100;
+      const settingsButton = document.createElement("button");
+      settingsButton.textContent = "...";
+      settingsButton.addEventListener("click", openDialog);
+      node.appendChild(settingsButton);
+      const dialog = document.createElement("dialog");
+      G.Mydialog = dialog;
+      dialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
+      const form = document.createElement("form");
+      form.method = "dialog";
+      const selectList = document.createElement("select");
+      const speedInput = document.createElement("input");
+      speedInput.type = "range";
+      speedInput.min = "50";
+      speedInput.max = "200";
+      speedInput.step = "10";
+      speedInput.value = G.speechRate * 100;
+      const speedLabel = document.createElement("span");
+      speedLabel.textContent = G.speechRate;
+      speedInput.addEventListener("input", () => {
+        speedLabel.textContent = speedInput.value / 100;
       });
-      selectList.addEventListener("change", function onSelect(e) {
-        MyOKbutton.value = selectList.value;
+      const okButton = document.createElement("button");
+      okButton.textContent = "OK";
+      okButton.value = "ok";
+      const cancelButton = document.createElement("button");
+      cancelButton.textContent = "Cancel";
+      cancelButton.value = "cancel";
+      const menu = document.createElement("menu");
+      menu.style.textAlign = "right";
+      menu.append(okButton, " ", cancelButton);
+      form.append(
+        "Change Voice",
+        document.createElement("p"),
+        selectList,
+        document.createElement("p"),
+        speedInput,
+        speedLabel,
+        menu
+      );
+      dialog.appendChild(form);
+      node.appendChild(dialog);
+      chrome.storage.local.get({ onnxVoiceList: [] }, ({ onnxVoiceList }) => {
+        const current = G.voiceName.replace(/\\/g, "").trim();
+        const names = [
+          ...onnxVoiceList.map((v) => v.voiceName),
+          ...refreshVoices().map((v) => v.name)
+        ];
+        let selected = names.indexOf(current);
+        if (selected < 0) selected = names.findIndex((n) => n.includes(current));
+        names.forEach((name, i) => {
+          if (onnxVoiceList[i]?.needsDownload) return;
+          selectList.add(new Option(name, i, false, i === selected));
+        });
       });
-      G.Mydialog.addEventListener("close", function onClose() {
+      dialog.addEventListener("close", () => {
         st.dialogIsOpen = false;
-        if (G.Mydialog.returnValue != "cancel") {
-          G.speechRate = mySpeed.innerHTML;
-          if (G.Mydialog.returnValue !== "") {
-            G.currentVoice = G.Mydialog.returnValue;
-            G.voiceName = regexEscape(voices[G.Mydialog.returnValue].name);
-          }
-          if (G.serverAddress == "piper") {
-            G.serverAddress = "";
-          }
-          chrome.runtime.sendMessage({ type: "setCondition", value: false });
-          savePresets();
+        if (dialog.returnValue !== "ok") return;
+        dialog.returnValue = "";
+        G.speechRate = speedInput.value / 100;
+        const update2 = { voiceSeed: Number(speedInput.value) };
+        const option = selectList.selectedOptions[0];
+        if (option) {
+          update2.voiceName = regexEscape(option.text);
+          update2.voiceIndex = option.value;
+          chrome.runtime.sendMessage({
+            type: "setCondition",
+            value: option.text.includes("WebGPU") || option.text.startsWith("Remote")
+          });
         }
+        chrome.storage.local.set(update2, loadPresets);
       });
-      for (var i = 0; i < voices.length; i++) {
-        G.currentVoice = selectVoice(G.voiceName, 0);
-        var option = document.createElement("option");
-        option.setAttribute("value", i);
-        option.text = voices[i].name;
-        selectList.appendChild(option);
-        if (i == G.currentVoice) {
-          option.selected = "true";
-        }
-      }
     } catch (ex) {
       console.log(ex);
     }
@@ -7073,7 +7066,9 @@
     });
     const path = document.createElementNS(svgns, "path");
     path.setAttribute("d", pathData.trim());
-    path.setAttribute("fill", normalizeHighlightColor(G.highlightColor));
+    path.style.setProperty("fill", normalizeHighlightColor(G.highlightColor), "important");
+    path.style.setProperty("fill-opacity", "1", "important");
+    path.style.setProperty("opacity", "1", "important");
     path.setAttribute("fill-rule", "nonzero");
     svg.appendChild(path);
     document.body.appendChild(svg);
@@ -7082,15 +7077,12 @@
     return currentHighlights;
   }
   function normalizeHighlightColor(color, alpha = 0.3) {
-    const el2 = document.createElement("div");
-    el2.style.color = color;
-    document.body.appendChild(el2);
-    const computed = getComputedStyle(el2).color;
-    document.body.removeChild(el2);
-    const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-    if (!match) return `rgba(255,255,0,${alpha})`;
-    const [, r, g, b, a] = match;
-    if (a !== void 0) return `rgba(${r},${g},${b},${a})`;
+    const ctx2 = document.createElement("canvas").getContext("2d");
+    ctx2.fillStyle = "#ffff00";
+    ctx2.fillStyle = color;
+    const c = ctx2.fillStyle;
+    if (!c.startsWith("#")) return c;
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     return `rgba(${r},${g},${b},${alpha})`;
   }
 
