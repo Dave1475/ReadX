@@ -4,6 +4,10 @@ import {
   LinkedList, insertListToTail, replaceValuesInList
 } from './linkedlist.js';
 
+import {
+    SpeechSynthesisMessage,
+} from './contentstate.js';
+
 
 import {
     stopOrPauseSynthesis, eraseWords, confirmExit
@@ -1688,7 +1692,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
         const oldOffset = G.offset;
         const oldBeforeLastOffset = G.beforelastoffset;
 
-        let latest = OCRdataBundle[0];
+        let latest = this.OCRdataBundle[0];
         G.lastoffset = latest.lastoffset;
         G.offset = latest.offset;
         G.beforelastoffset = latest.beforelastoffset;

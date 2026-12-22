@@ -232,7 +232,7 @@ export function hasSelection() {
     return false;
   }
 
-  selection = window.getSelection();
+  let selection = window.getSelection();
   if (
     (selection && selection.rangeCount > 0) ||
     (selection.focusNode != null && selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0)
@@ -272,7 +272,7 @@ export function compareSelectionPosition(selection) {
 
 /*gets the index of the selected word*/
 export function getWordClicked() {
-  selection = window.getSelection();
+  let selection = window.getSelection();
 
   if (
     (selection && selection.rangeCount > 0) ||
@@ -309,7 +309,7 @@ export function getWordClicked() {
     }
 
     var word_regexp = /\s+/;
-    trigger = findTrigger();
+    let trigger = findTrigger();
 
     if (node.textContent == "" && trigger < 0) {
       return null;

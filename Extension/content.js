@@ -1,6 +1,6 @@
 (() => {
   // src/contentstate.js
-  var SpeechSynthesisMessage2 = new SpeechSynthesisUtterance();
+  var SpeechSynthesisMessage = new SpeechSynthesisUtterance();
   var voices2 = speechSynthesis.getVoices();
   var updating = 0;
   var st = {
@@ -244,10 +244,10 @@
       G.currentlyPlayingAudio?.audio?.pause();
       G.currentAudio = -2;
       G.audioTracker++;
-      for (var i2 = 0; i2 < 2; i2++) {
-        if (i2 === playingSlot) continue;
-        if (G._audio[i2]?.played === false) continue;
-        cleanupAudio(i2);
+      for (var i = 0; i < 2; i++) {
+        if (i === playingSlot) continue;
+        if (G._audio[i]?.played === false) continue;
+        cleanupAudio(i);
       }
       G.richCaretIndexArray = [];
     } else {
@@ -292,8 +292,8 @@
         var my_end = my_start + result[0].length;
         var firstHalf = OriginalStr.substring(0, my_start);
         let str = OriginalStr.substring(my_start, my_end);
-        let regex2 = new RegExp(/[^\n]/, "gi");
-        let erased = str.replace(regex2, " ");
+        let regex = new RegExp(/[^\n]/, "gi");
+        let erased = str.replace(regex, " ");
         var lastHalf = OriginalStr.substring(my_end);
         OriginalStr = firstHalf + erased + lastHalf;
         if (reg.lastIndex === 0) {
@@ -451,18 +451,18 @@
     if (G.EngVoicesArr.length > 0) {
       return;
     }
-    for (let i2 = 1; i2 < voices.length; i2++) {
+    for (let i = 1; i < voices.length; i++) {
       const LoVreg = new RegExp(G.listOfVoices, "ig");
       const LoLreg = new RegExp(G.listOfLocales, "ig");
-      if (voices[i2].name.match(LoVreg) && voices[i2].name.match(LoLreg)) {
-        G.EngVoicesArr.push(i2);
+      if (voices[i].name.match(LoVreg) && voices[i].name.match(LoLreg)) {
+        G.EngVoicesArr.push(i);
       }
     }
   }
   function getHash(input) {
     var hash = 0, len = input.length;
-    for (var i2 = 0; i2 < len; i2++) {
-      hash = (hash << 5) - hash + input.charCodeAt(i2);
+    for (var i = 0; i < len; i++) {
+      hash = (hash << 5) - hash + input.charCodeAt(i);
       hash++;
       hash |= 0;
     }
@@ -487,10 +487,10 @@
     return G.currentVoice;
   }
   function selectVoice(strMatch, current2) {
-    var i2;
-    for (i2 = 0; i2 < voices.length; i2++) {
-      if (voices[i2].name.match(strMatch)) {
-        return i2;
+    var i;
+    for (i = 0; i < voices.length; i++) {
+      if (voices[i].name.match(strMatch)) {
+        return i;
       }
     }
     return current2;
@@ -672,17 +672,17 @@
     }
     options = caseInsensitiveSplit(eachLine, "#debugoutput:");
     if (options.length == 2) {
-      const selection2 = options[1].trim().toLowerCase();
-      const isEnabled = selection2.includes("yes") || selection2.includes("1");
+      const selection = options[1].trim().toLowerCase();
+      const isEnabled = selection.includes("yes") || selection.includes("1");
       G.debugOutputVar = isEnabled;
-      G.debugSelectionVar = isEnabled && /\d/.test(selection2) ? parseInt(selection2.match(/\d/)[0]) : 0;
+      G.debugSelectionVar = isEnabled && /\d/.test(selection) ? parseInt(selection.match(/\d/)[0]) : 0;
     }
     options = caseInsensitiveSplit(eachLine, "#detectpagechanges:");
     if (options.length == 2) {
-      const selection2 = options[1].trim().toLowerCase();
-      const isEnabled = selection2.includes("limited") || selection2.includes("yes");
+      const selection = options[1].trim().toLowerCase();
+      const isEnabled = selection.includes("limited") || selection.includes("yes");
       G.emergencyRescanEnabled = isEnabled;
-      G.trackChanges = isEnabled && selection2.includes("yes");
+      G.trackChanges = isEnabled && selection.includes("yes");
     }
   }
   function debugOutput(source, string = "", color = "black") {
@@ -694,11 +694,11 @@
     }
   }
   function processLines(lines, type = -1) {
-    for (var i2 = 0; i2 < lines.length; i2++) {
-      var eachLine = lines[i2].split("=>");
-      if ((lines[i2] || "").startsWith("//")) {
+    for (var i = 0; i < lines.length; i++) {
+      var eachLine = lines[i].split("=>");
+      if ((lines[i] || "").startsWith("//")) {
         continue;
-      } else if (type < 0 && checkDomain(lines[i2], eachLine.length == 1)) {
+      } else if (type < 0 && checkDomain(lines[i], eachLine.length == 1)) {
         continue;
       }
       if (eachLine && eachLine[0] && eachLine.length > 1) {
@@ -819,9 +819,9 @@
       str = str.slice(0, -3);
     }
     let words = [];
-    for (let i2 = 0; i2 < groups.length; i2++) {
-      let g = parseInt(groups[i2], 10);
-      let scale = scales[groups.length - 1 - i2] || "";
+    for (let i = 0; i < groups.length; i++) {
+      let g = parseInt(groups[i], 10);
+      let scale = scales[groups.length - 1 - i] || "";
       if (g === 0) continue;
       words.push(g + (scale ? " " + scale : ""));
     }
@@ -915,24 +915,24 @@
       if (/^0+$/.test(numStr)) {
         const zeroCount = numStr.length;
         const zeros = [];
-        for (let i2 = 0; i2 < zeroCount; i2++) {
+        for (let i = 0; i < zeroCount; i++) {
           zeros.push("zero");
         }
         return zeros.join(" ");
       }
       const parts = numStr.split(".");
       let result = "";
-      for (let i2 = 0; i2 < parts.length; i2++) {
-        const part = parts[i2];
-        if (i2 === 0 && part !== "") {
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (i === 0 && part !== "") {
           const mainNum = parseFloat(part);
           if (!isNaN(mainNum)) {
             result += convertToWords(mainNum);
           } else if (part !== "") {
             return originalStr;
           }
-        } else if (part !== "" || i2 > 0 && i2 < parts.length - 1) {
-          if (result !== "" || i2 > 0) {
+        } else if (part !== "" || i > 0 && i < parts.length - 1) {
+          if (result !== "" || i > 0) {
             result += " point";
           } else {
             result += "point";
@@ -1008,8 +1008,8 @@
           decimalStr = decimalPart.toFixed(decimalDigits).split(".")[1];
         }
         result += " point";
-        for (let i2 = 0; i2 < decimalStr.length; i2++) {
-          const digit = parseInt(decimalStr[i2]);
+        for (let i = 0; i < decimalStr.length; i++) {
+          const digit = parseInt(decimalStr[i]);
           result += " " + ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][digit];
         }
       }
@@ -1052,6 +1052,32 @@
     }
     return input;
   }
+  function romanToInt(roman) {
+    const romanMap = {
+      "I": 1,
+      "V": 5,
+      "X": 10,
+      "L": 50,
+      "C": 100,
+      "D": 500,
+      "M": 1e3
+    };
+    let total = 0;
+    let prevValue = 0;
+    for (let i = roman.length - 1; i >= 0; i--) {
+      const currentValue = romanMap[roman[i]];
+      if (currentValue < prevValue) {
+        total -= currentValue;
+      } else {
+        total += currentValue;
+      }
+      prevValue = currentValue;
+    }
+    if (total == 0) {
+      return "";
+    }
+    return total;
+  }
 
   // src/delimiterallignment.js
   function isSimilarWord(word1, word2, threshold = 0.7) {
@@ -1065,20 +1091,20 @@
     }
     function levenshteinDistance(s1, s2) {
       const memo = {};
-      function compute(i2, j) {
-        if (i2 === 0) return j;
-        if (j === 0) return i2;
-        const key = `${i2}-${j}`;
+      function compute(i, j) {
+        if (i === 0) return j;
+        if (j === 0) return i;
+        const key = `${i}-${j}`;
         if (key in memo) return memo[key];
-        if (s1[i2 - 1] === s2[j - 1]) {
-          memo[key] = compute(i2 - 1, j - 1);
+        if (s1[i - 1] === s2[j - 1]) {
+          memo[key] = compute(i - 1, j - 1);
         } else {
           const cost = 1 + Math.min(
-            compute(i2 - 1, j),
+            compute(i - 1, j),
             // deletion
-            compute(i2, j - 1),
+            compute(i, j - 1),
             // insertion
-            compute(i2 - 1, j - 1)
+            compute(i - 1, j - 1)
             // substitution
           );
           memo[key] = cost;
@@ -1151,26 +1177,26 @@
       const skipPenalty = 0.7;
       const maxSkipScore = remainingActualWords.length * skipPenalty;
       let best = { idx: -1, score: 0 };
-      for (let i2 = 0; i2 < remainingActualWords.length; i2++) {
-        const base = scoreWord(inputWord, remainingActualWords[i2]);
+      for (let i = 0; i < remainingActualWords.length; i++) {
+        const base = scoreWord(inputWord, remainingActualWords[i]);
         if (!base) continue;
-        const skipped = i2;
+        const skipped = i;
         let neighbor = 0;
-        if (i2 > 0) {
+        if (i > 0) {
           neighbor += scoreWord(
             linesArray[inputIndex - 1]?.words?.toLowerCase() ?? "",
-            remainingActualWords[i2 - 1]
+            remainingActualWords[i - 1]
           ) * 0.4;
         }
-        if (i2 + 1 < remainingActualWords.length) {
+        if (i + 1 < remainingActualWords.length) {
           neighbor += scoreWord(
             linesArray[inputIndex + 1]?.words?.toLowerCase() ?? "",
-            remainingActualWords[i2 + 1]
+            remainingActualWords[i + 1]
           ) * 0.4;
         }
         const adjusted = base + neighbor + maxSkipScore - skipped * skipPenalty;
         if (adjusted > best.score) {
-          best = { idx: i2, score: adjusted };
+          best = { idx: i, score: adjusted };
         }
       }
       let matchIndex = best.score >= 0.6 ? best.idx : -1;
@@ -1182,7 +1208,7 @@
       } else {
         canupdateTime = true;
       }
-      for (let i2 = 0; i2 < matchIndex; i2++) {
+      for (let i = 0; i < matchIndex; i++) {
         result.push(`${lastValidTime} ${actualWords[result.length]}`);
       }
       if (result.length < actualWords.length) {
@@ -1267,8 +1293,8 @@
   function inputTexttoLinesArray(inputText) {
     const lines = inputText.split("\n").map((line) => line.trim()).filter((line) => line.length > 0);
     let linesArray = [];
-    for (let i2 = 0; i2 < lines.length; i2++) {
-      const [time, wordParts] = lines[i2].split(" ");
+    for (let i = 0; i < lines.length; i++) {
+      const [time, wordParts] = lines[i].split(" ");
       linesArray.push({
         time,
         words: wordParts
@@ -1284,8 +1310,8 @@
     if (lines.length !== linesArray.length) {
       return linesArray;
     }
-    linesArray.forEach((line, i2) => {
-      line.words = lines[i2];
+    linesArray.forEach((line, i) => {
+      line.words = lines[i];
     });
     return linesArray;
   }
@@ -1331,10 +1357,10 @@
     let padding = text.match(/^ */)[0].length;
     text = text.trim();
     const result = [];
-    const regex2 = /(?:(?<![^\s,.;!?"()\[\]\\{}])\d{1,}(?:[,.]\d{1,})*(?:[\.,]\d+)?(?![^\s,.;!?"()\[\]\\{}]))|(?:[^\s,.;!?"()\[\]\\{}]+)/g;
+    const regex = /(?:(?<![^\s,.;!?"()\[\]\\{}])\d{1,}(?:[,.]\d{1,})*(?:[\.,]\d+)?(?![^\s,.;!?"()\[\]\\{}]))|(?:[^\s,.;!?"()\[\]\\{}]+)/g;
     let match;
     let wordIndex = 0;
-    while ((match = regex2.exec(text)) !== null) {
+    while ((match = regex.exec(text)) !== null) {
       const word = match[0];
       if (word === "." || word === "," || word === "-" || isItAWord(word, "Multilingual").length === 0) {
         continue;
@@ -1354,7 +1380,7 @@
         break;
       }
     }
-    for (i = 0; i < result.length - 1; i++) {
+    for (let i = 0; i < result.length - 1; i++) {
       if (result[i].synthesizedTimeIndex == result[i + 1].synthesizedTimeIndex) {
         result[i + 1].charLength = result[i + 1].charIndex - result[i].charIndex + result[i + 1].charLength;
         result[i + 1].charIndex = result[i].charIndex;
@@ -1396,13 +1422,13 @@
     try {
       inputText = inputText.replace(/Converting (0) phoneme\(s\)/g, "");
       text = text.replace(/\.{2,}/g, (match2) => " " + " ".repeat(match2.length - 1)).trimEnd();
-      const regex2 = /Converting (\d+) phoneme\(s\) to ids: (.*?)(.)\s*\[.*?\]\s*\[.*?\]\s*\[.*?\]\s*Synthesized (\d+\.\d+) second\(s\)/gs;
+      const regex = /Converting (\d+) phoneme\(s\) to ids: (.*?)(.)\s*\[.*?\]\s*\[.*?\]\s*\[.*?\]\s*Synthesized (\d+\.\d+) second\(s\)/gs;
       var matches = [];
       var tmpMatch = [];
       let match;
       let cumulativeDuration = 0;
       let lastSubtracted = 0;
-      while ((match = regex2.exec(inputText)) !== null) {
+      while ((match = regex.exec(inputText)) !== null) {
         if (match[1] != null && match[1] != "0" && match[3].match(/[!?,.]/)) {
           matches.push({
             charIndex: -1,
@@ -1442,16 +1468,16 @@
         matches = tmpMatch;
       }
       let currentIndex = 0;
-      for (let i2 = 0; i2 < matches.length; i2++) {
-        const { lastCharacter } = matches[i2];
+      for (let i = 0; i < matches.length; i++) {
+        const { lastCharacter } = matches[i];
         let padding = 0;
-        let phonemeLength = matches[i2].englishPhonemeString.length;
+        let phonemeLength = matches[i].englishPhonemeString.length;
         if (phonemeLength > 6) {
           padding = phonemeLength / 2;
         }
         let charIndex = findNonNumericChar(text, lastCharacter, currentIndex + padding);
         if (lastCharacter === ",") {
-          let commaCount = countCommas(matches[i2].englishPhonemeString);
+          let commaCount = countCommas(matches[i].englishPhonemeString);
           for (let c = 0; c <= commaCount; c++) {
             charIndex = text.indexOf(lastCharacter, currentIndex + 1);
           }
@@ -1462,23 +1488,23 @@
         if (lastCharacter.match(/[^!?,.]/)) {
           charIndex = text.length - 1;
         }
-        if (charIndex == -1 && i2 > 0) {
+        if (charIndex == -1 && i > 0) {
           charIndex = text.length - 1;
         }
-        if (i2 == matches.length - 1) {
+        if (i == matches.length - 1) {
           charIndex = charIndex < text.length - 2 ? text.length - 1 : charIndex;
         }
         if (matches.length == 1) {
-          matches[i2].charIndex = 0;
-          matches[i2].charLength = text.length;
+          matches[i].charIndex = 0;
+          matches[i].charLength = text.length;
           continue;
         } else if (matches.length != 1 && charIndex !== -1) {
-          matches[i2].charIndex = currentIndex === 0 ? 0 : matches[i2 - 1].charIndex + matches[i2 - 1].charLength + 1;
-          matches[i2].charLength = charIndex - matches[i2].charIndex + 1;
+          matches[i].charIndex = currentIndex === 0 ? 0 : matches[i - 1].charIndex + matches[i - 1].charLength + 1;
+          matches[i].charLength = charIndex - matches[i].charIndex + 1;
           currentIndex = charIndex + 1;
         } else {
-          matches[i2].charIndex = 0;
-          matches[i2].charLength = 0;
+          matches[i].charIndex = 0;
+          matches[i].charLength = 0;
         }
       }
       return matches;
@@ -1490,8 +1516,8 @@
   function findNonNumericChar(text, char, currentIndex) {
     currentIndex = Math.floor(currentIndex);
     const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const regex2 = char.match(/[.!?]/) ? new RegExp(`([.!?])(?!\\.*[.!?])(?!\\d)`) : new RegExp(`${escapedChar}(?!\\d)`);
-    const match = text.slice(currentIndex).match(regex2);
+    const regex = char.match(/[.!?]/) ? new RegExp(`([.!?])(?!\\.*[.!?])(?!\\d)`) : new RegExp(`${escapedChar}(?!\\d)`);
+    const match = text.slice(currentIndex).match(regex);
     return match ? currentIndex + match.index : -1;
   }
   function countCommas(text) {
@@ -1573,15 +1599,15 @@
     if (!transcription) return "";
     let result = transcription;
     const phonemePattern = Object.keys(phonemeToEnglishMap).sort((a, b) => b.length - a.length).map((phoneme) => phoneme.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-    const regex2 = new RegExp(phonemePattern, "g");
-    result = result.replace(regex2, (match) => phonemeToEnglishMap[match] || match);
+    const regex = new RegExp(phonemePattern, "g");
+    result = result.replace(regex, (match) => phonemeToEnglishMap[match] || match);
     result = result.replace(/\s+/g, " ").trim();
     result = result.charAt(0).toUpperCase() + result.slice(1);
     result = result.replace(/[ˈˌː]/g, "");
     return result;
   }
-  function PtoEConv(txt2) {
-    return convertPhonemeTranscriptionToEnglish(txt2);
+  function PtoEConv(txt) {
+    return convertPhonemeTranscriptionToEnglish(txt);
   }
   function isItAWord(msgStr, currentVoice) {
     if (G.serverAddress && G.serverAddress.trim().length > 0) {
@@ -1589,23 +1615,23 @@
     }
     var extras = "^@#$%^&*=";
     if (currentVoice.match(/Multilingual/gi) != null) {
-      let regex2 = new RegExp(
+      let regex = new RegExp(
         /[^@#$%^&*=0-9\u0041-\u005A\u0061-\u007A\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02C1\u02C6-\u02D1\u02E0-\u02E4\u02EC\u02EE\u0370-\u0374\u0376\u0377\u037A-\u037D\u0386\u0388-\u038A\u038C\u038E-\u03A1\u03A3-\u03F5\u03F7-\u0481\u048A-\u0527\u0531-\u0556\u0559\u0561-\u0587\u05D0-\u05EA\u05F0-\u05F2\u0620-\u064A\u066E\u066F\u0671-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FC\u06FF\u0710\u0712-\u072F\u074D-\u07A5\u07B1\u07CA-\u07EA\u07F4\u07F5\u07FA\u0800-\u0815\u081A\u0824\u0828\u0840-\u0858\u08A0\u08A2-\u08AC\u0904-\u0939\u093D\u0950\u0958-\u0961\u0971-\u0977\u0979-\u097F\u0985-\u098C\u098F\u0990\u0993-\u09A8\u09AA-\u09B0\u09B2\u09B6-\u09B9\u09BD\u09CE\u09DC\u09DD\u09DF-\u09E1\u09F0\u09F1\u0A05-\u0A0A\u0A0F\u0A10\u0A13-\u0A28\u0A2A-\u0A30\u0A32\u0A33\u0A35\u0A36\u0A38\u0A39\u0A59-\u0A5C\u0A5E\u0A72-\u0A74\u0A85-\u0A8D\u0A8F-\u0A91\u0A93-\u0AA8\u0AAA-\u0AB0\u0AB2\u0AB3\u0AB5-\u0AB9\u0ABD\u0AD0\u0AE0\u0AE1\u0B05-\u0B0C\u0B0F\u0B10\u0B13-\u0B28\u0B2A-\u0B30\u0B32\u0B33\u0B35-\u0B39\u0B3D\u0B5C\u0B5D\u0B5F-\u0B61\u0B71\u0B83\u0B85-\u0B8A\u0B8E-\u0B90\u0B92-\u0B95\u0B99\u0B9A\u0B9C\u0B9E\u0B9F\u0BA3\u0BA4\u0BA8-\u0BAA\u0BAE-\u0BB9\u0BD0\u0C05-\u0C0C\u0C0E-\u0C10\u0C12-\u0C28\u0C2A-\u0C33\u0C35-\u0C39\u0C3D\u0C58\u0C59\u0C60\u0C61\u0C85-\u0C8C\u0C8E-\u0C90\u0C92-\u0CA8\u0CAA-\u0CB3\u0CB5-\u0CB9\u0CBD\u0CDE\u0CE0\u0CE1\u0CF1\u0CF2\u0D05-\u0D0C\u0D0E-\u0D10\u0D12-\u0D3A\u0D3D\u0D4E\u0D60\u0D61\u0D7A-\u0D7F\u0D85-\u0D96\u0D9A-\u0DB1\u0DB3-\u0DBB\u0DBD\u0DC0-\u0DC6\u0E01-\u0E30\u0E32\u0E33\u0E40-\u0E46\u0E81\u0E82\u0E84\u0E87\u0E88\u0E8A\u0E8D\u0E94-\u0E97\u0E99-\u0E9F\u0EA1-\u0EA3\u0EA5\u0EA7\u0EAA\u0EAB\u0EAD-\u0EB0\u0EB2\u0EB3\u0EBD\u0EC0-\u0EC4\u0EC6\u0EDC-\u0EDF\u0F00\u0F40-\u0F47\u0F49-\u0F6C\u0F88-\u0F8C\u1000-\u102A\u103F\u1050-\u1055\u105A-\u105D\u1061\u1065\u1066\u106E-\u1070\u1075-\u1081\u108E\u10A0-\u10C5\u10C7\u10CD\u10D0-\u10FA\u10FC-\u1248\u124A-\u124D\u1250-\u1256\u1258\u125A-\u125D\u1260-\u1288\u128A-\u128D\u1290-\u12B0\u12B2-\u12B5\u12B8-\u12BE\u12C0\u12C2-\u12C5\u12C8-\u12D6\u12D8-\u1310\u1312-\u1315\u1318-\u135A\u1380-\u138F\u13A0-\u13F4\u1401-\u166C\u166F-\u167F\u1681-\u169A\u16A0-\u16EA\u1700-\u170C\u170E-\u1711\u1720-\u1731\u1740-\u1751\u1760-\u176C\u176E-\u1770\u1780-\u17B3\u17D7\u17DC\u1820-\u1877\u1880-\u18A8\u18AA\u18B0-\u18F5\u1900-\u191C\u1950-\u196D\u1970-\u1974\u1980-\u19AB\u19C1-\u19C7\u1A00-\u1A16\u1A20-\u1A54\u1AA7\u1B05-\u1B33\u1B45-\u1B4B\u1B83-\u1BA0\u1BAE\u1BAF\u1BBA-\u1BE5\u1C00-\u1C23\u1C4D-\u1C4F\u1C5A-\u1C7D\u1CE9-\u1CEC\u1CEE-\u1CF1\u1CF5\u1CF6\u1D00-\u1DBF\u1E00-\u1F15\u1F18-\u1F1D\u1F20-\u1F45\u1F48-\u1F4D\u1F50-\u1F57\u1F59\u1F5B\u1F5D\u1F5F-\u1F7D\u1F80-\u1FB4\u1FB6-\u1FBC\u1FBE\u1FC2-\u1FC4\u1FC6-\u1FCC\u1FD0-\u1FD3\u1FD6-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FF4\u1FF6-\u1FFC\u2071\u207F\u2090-\u209C\u2102\u2107\u210A-\u2113\u2115\u2119-\u211D\u2124\u2126\u2128\u212A-\u212D\u212F-\u2139\u213C-\u213F\u2145-\u2149\u214E\u2183\u2184\u2C00-\u2C2E\u2C30-\u2C5E\u2C60-\u2CE4\u2CEB-\u2CEE\u2CF2\u2CF3\u2D00-\u2D25\u2D27\u2D2D\u2D30-\u2D67\u2D6F\u2D80-\u2D96\u2DA0-\u2DA6\u2DA8-\u2DAE\u2DB0-\u2DB6\u2DB8-\u2DBE\u2DC0-\u2DC6\u2DC8-\u2DCE\u2DD0-\u2DD6\u2DD8-\u2DDE\u2E2F\u3005\u3006\u3031-\u3035\u303B\u303C\u3041-\u3096\u309D-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3105-\u312D\u3131-\u318E\u31A0-\u31BA\u31F0-\u31FF\u3400-\u4DB5\u4E00-\u9FCC\uA000-\uA48C\uA4D0-\uA4FD\uA500-\uA60C\uA610-\uA61F\uA62A\uA62B\uA640-\uA66E\uA67F-\uA697\uA6A0-\uA6E5\uA717-\uA71F\uA722-\uA788\uA78B-\uA78E\uA790-\uA793\uA7A0-\uA7AA\uA7F8-\uA801\uA803-\uA805\uA807-\uA80A\uA80C-\uA822\uA840-\uA873\uA882-\uA8B3\uA8F2-\uA8F7\uA8FB\uA90A-\uA925\uA930-\uA946\uA960-\uA97C\uA984-\uA9B2\uA9CF\uAA00-\uAA28\uAA40-\uAA42\uAA44-\uAA4B\uAA60-\uAA76\uAA7A\uAA80-\uAAAF\uAAB1\uAAB5\uAAB6\uAAB9-\uAABD\uAAC0\uAAC2\uAADB-\uAADD\uAAE0-\uAAEA\uAAF2-\uAAF4\uAB01-\uAB06\uAB09-\uAB0E\uAB11-\uAB16\uAB20-\uAB26\uAB28-\uAB2E\uABC0-\uABE2\uAC00-\uD7A3\uD7B0-\uD7C6\uD7CB-\uD7FB\uF900-\uFA6D\uFA70-\uFAD9\uFB00-\uFB06\uFB13-\uFB17\uFB1D\uFB1F-\uFB28\uFB2A-\uFB36\uFB38-\uFB3C\uFB3E\uFB40\uFB41\uFB43\uFB44\uFB46-\uFBB1\uFBD3-\uFD3D\uFD50-\uFD8F\uFD92-\uFDC7\uFDF0-\uFDFB\uFE70-\uFE74\uFE76-\uFEFC\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFFBE\uFFC2-\uFFC7\uFFCA-\uFFCF\uFFD2-\uFFD7\uFFDA-\uFFDC]+/,
         "g"
       );
-      msgStr = msgStr.replace(regex2, "");
+      msgStr = msgStr.replace(regex, "");
     } else if (currentVoice.match(/english/gi) != null) {
-      let regex2 = new RegExp("[" + extras + "a-z0-9]", "gi");
-      msgStr = msgStr.replace(regex2, "");
+      let regex = new RegExp("[" + extras + "a-z0-9]", "gi");
+      msgStr = msgStr.replace(regex, "");
     } else if (currentVoice.match(/русский|russian/gi) != null) {
-      let regex2 = new RegExp("[" + extras + "a-z0-9\u0430-\u044F]", "gi");
-      msgStr = msgStr.replace(regex2, "");
+      let regex = new RegExp("[" + extras + "a-z0-9\u0430-\u044F]", "gi");
+      msgStr = msgStr.replace(regex, "");
     } else {
-      let regex2 = new RegExp(
+      let regex = new RegExp(
         /[^0-9\u0041-\u005A\u0061-\u007A\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02C1\u02C6-\u02D1\u02E0-\u02E4\u02EC\u02EE\u0370-\u0374\u0376\u0377\u037A-\u037D\u0386\u0388-\u038A\u038C\u038E-\u03A1\u03A3-\u03F5\u03F7-\u0481\u048A-\u0527\u0531-\u0556\u0559\u0561-\u0587\u05D0-\u05EA\u05F0-\u05F2\u0620-\u064A\u066E\u066F\u0671-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FC\u06FF\u0710\u0712-\u072F\u074D-\u07A5\u07B1\u07CA-\u07EA\u07F4\u07F5\u07FA\u0800-\u0815\u081A\u0824\u0828\u0840-\u0858\u08A0\u08A2-\u08AC\u0904-\u0939\u093D\u0950\u0958-\u0961\u0971-\u0977\u0979-\u097F\u0985-\u098C\u098F\u0990\u0993-\u09A8\u09AA-\u09B0\u09B2\u09B6-\u09B9\u09BD\u09CE\u09DC\u09DD\u09DF-\u09E1\u09F0\u09F1\u0A05-\u0A0A\u0A0F\u0A10\u0A13-\u0A28\u0A2A-\u0A30\u0A32\u0A33\u0A35\u0A36\u0A38\u0A39\u0A59-\u0A5C\u0A5E\u0A72-\u0A74\u0A85-\u0A8D\u0A8F-\u0A91\u0A93-\u0AA8\u0AAA-\u0AB0\u0AB2\u0AB3\u0AB5-\u0AB9\u0ABD\u0AD0\u0AE0\u0AE1\u0B05-\u0B0C\u0B0F\u0B10\u0B13-\u0B28\u0B2A-\u0B30\u0B32\u0B33\u0B35-\u0B39\u0B3D\u0B5C\u0B5D\u0B5F-\u0B61\u0B71\u0B83\u0B85-\u0B8A\u0B8E-\u0B90\u0B92-\u0B95\u0B99\u0B9A\u0B9C\u0B9E\u0B9F\u0BA3\u0BA4\u0BA8-\u0BAA\u0BAE-\u0BB9\u0BD0\u0C05-\u0C0C\u0C0E-\u0C10\u0C12-\u0C28\u0C2A-\u0C33\u0C35-\u0C39\u0C3D\u0C58\u0C59\u0C60\u0C61\u0C85-\u0C8C\u0C8E-\u0C90\u0C92-\u0CA8\u0CAA-\u0CB3\u0CB5-\u0CB9\u0CBD\u0CDE\u0CE0\u0CE1\u0CF1\u0CF2\u0D05-\u0D0C\u0D0E-\u0D10\u0D12-\u0D3A\u0D3D\u0D4E\u0D60\u0D61\u0D7A-\u0D7F\u0D85-\u0D96\u0D9A-\u0DB1\u0DB3-\u0DBB\u0DBD\u0DC0-\u0DC6\u0E01-\u0E30\u0E32\u0E33\u0E40-\u0E46\u0E81\u0E82\u0E84\u0E87\u0E88\u0E8A\u0E8D\u0E94-\u0E97\u0E99-\u0E9F\u0EA1-\u0EA3\u0EA5\u0EA7\u0EAA\u0EAB\u0EAD-\u0EB0\u0EB2\u0EB3\u0EBD\u0EC0-\u0EC4\u0EC6\u0EDC-\u0EDF\u0F00\u0F40-\u0F47\u0F49-\u0F6C\u0F88-\u0F8C\u1000-\u102A\u103F\u1050-\u1055\u105A-\u105D\u1061\u1065\u1066\u106E-\u1070\u1075-\u1081\u108E\u10A0-\u10C5\u10C7\u10CD\u10D0-\u10FA\u10FC-\u1248\u124A-\u124D\u1250-\u1256\u1258\u125A-\u125D\u1260-\u1288\u128A-\u128D\u1290-\u12B0\u12B2-\u12B5\u12B8-\u12BE\u12C0\u12C2-\u12C5\u12C8-\u12D6\u12D8-\u1310\u1312-\u1315\u1318-\u135A\u1380-\u138F\u13A0-\u13F4\u1401-\u166C\u166F-\u167F\u1681-\u169A\u16A0-\u16EA\u1700-\u170C\u170E-\u1711\u1720-\u1731\u1740-\u1751\u1760-\u176C\u176E-\u1770\u1780-\u17B3\u17D7\u17DC\u1820-\u1877\u1880-\u18A8\u18AA\u18B0-\u18F5\u1900-\u191C\u1950-\u196D\u1970-\u1974\u1980-\u19AB\u19C1-\u19C7\u1A00-\u1A16\u1A20-\u1A54\u1AA7\u1B05-\u1B33\u1B45-\u1B4B\u1B83-\u1BA0\u1BAE\u1BAF\u1BBA-\u1BE5\u1C00-\u1C23\u1C4D-\u1C4F\u1C5A-\u1C7D\u1CE9-\u1CEC\u1CEE-\u1CF1\u1CF5\u1CF6\u1D00-\u1DBF\u1E00-\u1F15\u1F18-\u1F1D\u1F20-\u1F45\u1F48-\u1F4D\u1F50-\u1F57\u1F59\u1F5B\u1F5D\u1F5F-\u1F7D\u1F80-\u1FB4\u1FB6-\u1FBC\u1FBE\u1FC2-\u1FC4\u1FC6-\u1FCC\u1FD0-\u1FD3\u1FD6-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FF4\u1FF6-\u1FFC\u2071\u207F\u2090-\u209C\u2102\u2107\u210A-\u2113\u2115\u2119-\u211D\u2124\u2126\u2128\u212A-\u212D\u212F-\u2139\u213C-\u213F\u2145-\u2149\u214E\u2183\u2184\u2C00-\u2C2E\u2C30-\u2C5E\u2C60-\u2CE4\u2CEB-\u2CEE\u2CF2\u2CF3\u2D00-\u2D25\u2D27\u2D2D\u2D30-\u2D67\u2D6F\u2D80-\u2D96\u2DA0-\u2DA6\u2DA8-\u2DAE\u2DB0-\u2DB6\u2DB8-\u2DBE\u2DC0-\u2DC6\u2DC8-\u2DCE\u2DD0-\u2DD6\u2DD8-\u2DDE\u2E2F\u3005\u3006\u3031-\u3035\u303B\u303C\u3041-\u3096\u309D-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3105-\u312D\u3131-\u318E\u31A0-\u31BA\u31F0-\u31FF\u3400-\u4DB5\u4E00-\u9FCC\uA000-\uA48C\uA4D0-\uA4FD\uA500-\uA60C\uA610-\uA61F\uA62A\uA62B\uA640-\uA66E\uA67F-\uA697\uA6A0-\uA6E5\uA717-\uA71F\uA722-\uA788\uA78B-\uA78E\uA790-\uA793\uA7A0-\uA7AA\uA7F8-\uA801\uA803-\uA805\uA807-\uA80A\uA80C-\uA822\uA840-\uA873\uA882-\uA8B3\uA8F2-\uA8F7\uA8FB\uA90A-\uA925\uA930-\uA946\uA960-\uA97C\uA984-\uA9B2\uA9CF\uAA00-\uAA28\uAA40-\uAA42\uAA44-\uAA4B\uAA60-\uAA76\uAA7A\uAA80-\uAAAF\uAAB1\uAAB5\uAAB6\uAAB9-\uAABD\uAAC0\uAAC2\uAADB-\uAADD\uAAE0-\uAAEA\uAAF2-\uAAF4\uAB01-\uAB06\uAB09-\uAB0E\uAB11-\uAB16\uAB20-\uAB26\uAB28-\uAB2E\uABC0-\uABE2\uAC00-\uD7A3\uD7B0-\uD7C6\uD7CB-\uD7FB\uF900-\uFA6D\uFA70-\uFAD9\uFB00-\uFB06\uFB13-\uFB17\uFB1D\uFB1F-\uFB28\uFB2A-\uFB36\uFB38-\uFB3C\uFB3E\uFB40\uFB41\uFB43\uFB44\uFB46-\uFBB1\uFBD3-\uFD3D\uFD50-\uFD8F\uFD92-\uFDC7\uFDF0-\uFDFB\uFE70-\uFE74\uFE76-\uFEFC\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFFBE\uFFC2-\uFFC7\uFFCA-\uFFCF\uFFD2-\uFFD7\uFFDA-\uFFDC]+/,
         "g"
       );
-      msgStr = msgStr.replace(regex2, "");
+      msgStr = msgStr.replace(regex, "");
     }
     return msgStr;
   }
@@ -1684,9 +1710,9 @@
 
   // src/linkedlist.js
   var LinkNode = class {
-    constructor(data, realIndex, extra2 = null, next = null, lastIndex = null) {
+    constructor(data, realIndex, extra = null, next = null, lastIndex = null) {
       this.data = data;
-      this.extra = extra2;
+      this.extra = extra;
       this.realIndex = realIndex;
       this.lastIndex = lastIndex;
       this.next = next;
@@ -1701,8 +1727,8 @@
       this.resumeNode = null;
     }
     /*Insert into the tail if nothing was deleted, would have to update tail otherwise*/
-    insertToTail(data, realIndex, extra2 = null, next = null, lastIndex = null) {
-      const node = new LinkNode(data, realIndex, extra2, next, lastIndex);
+    insertToTail(data, realIndex, extra = null, next = null, lastIndex = null) {
+      const node = new LinkNode(data, realIndex, extra, next, lastIndex);
       if (this.tail == null) {
         this.next = node;
         this.tail = node;
@@ -1750,23 +1776,23 @@
       if (this.size < myStart + myLength) {
         return false;
       }
-      var i2 = 0;
+      var i = 0;
       if (this.resumeFrom && myStart > this.resumeFrom) {
-        i2 = this.resumeFrom;
+        i = this.resumeFrom;
         current2 = this.resumeNode;
       }
-      for (; current2.next != null && i2 < myStart; i2++) {
+      for (; current2.next != null && i < myStart; i++) {
         current2 = current2.next;
       }
-      this.resumeFrom = i2;
+      this.resumeFrom = i;
       this.resumeNode = current2;
       if (current2.next != null) {
         var firstIndex = current2.next.realIndex;
-        var extra2 = current2.next.extra;
+        var extra = current2.next.extra;
         var lastExtra = current2.next.extra;
       } else {
         firstIndex = myLength * -1;
-        extra2 = { nodeIndex: -1 };
+        extra = { nodeIndex: -1 };
         lastExtra = { nodeIndex: -1 };
       }
       var lastIndex = 0;
@@ -1778,8 +1804,8 @@
         }
         lastExtra = current2.next.extra;
       }
-      for (var i2 = 0; i2 < myLength; i2++) {
-        if (i2 + 1 == myLength) {
+      for (var i = 0; i < myLength; i++) {
+        if (i + 1 == myLength) {
           if (current2.next.lastIndex != null) {
             lastIndex = current2.next.lastIndex;
           } else {
@@ -1791,22 +1817,22 @@
         this.size--;
       }
       var myStringArray = Array.from(newString);
-      for (var i2 = 0; i2 < myStringArray.length; i2++) {
-        const node = new LinkNode(myStringArray[i2], firstIndex);
+      for (var i = 0; i < myStringArray.length; i++) {
+        const node = new LinkNode(myStringArray[i], firstIndex);
         if (myStringArray.length == 1) {
           node.realIndex = firstIndex;
         } else {
-          if (i2 + 1 == myStringArray.length) {
+          if (i + 1 == myStringArray.length) {
             node.realIndex = lastIndex;
           }
         }
-        if (i2 > 0) {
-          if (lastExtra != extra2) {
+        if (i > 0) {
+          if (lastExtra != extra) {
             node.realIndex = 0;
           }
           node.extra = lastExtra;
         } else {
-          node.extra = extra2;
+          node.extra = extra;
         }
         node.lastIndex = lastIndex;
         node.next = current2.next;
@@ -1818,13 +1844,13 @@
     }
   };
   function insertListToTail(str, start = 0) {
-    extra = { nodeIndex: G._allDescendantsCounter };
-    for (var i2 = 0; i2 < str.length; i2++) {
+    const extra = { nodeIndex: G._allDescendantsCounter };
+    for (var i = 0; i < str.length; i++) {
       let index = start;
       if (start < 0) {
         index = 0;
       }
-      G._globalLinkedList.insertToTail(str.substring(i2, i2 + 1), index, extra);
+      G._globalLinkedList.insertToTail(str.substring(i, i + 1), index, extra);
       start++;
     }
   }
@@ -1832,7 +1858,7 @@
     var OriginalStr = linkedList.giveMeTheString();
     for (const [key, value] of Object.entries(G.replaceDictionary)) {
       try {
-        regex = new RegExp(G.spaceAlternative, "g");
+        const regex = new RegExp(G.spaceAlternative, "g");
         OriginalStr = OriginalStr.replace(regex, " ");
         OriginalStr = processKeyValuesForReplace(key, value, linkedList, OriginalStr);
       } catch (ex) {
@@ -1875,10 +1901,10 @@
         my_tmpStr = replaceNumbers(result[0], excludeList);
       }
       if (value.match(/\$\d/gi)) {
-        for (let i2 = 1; i2 < result.length; i2++) {
-          const tmpResult = result[i2];
+        for (let i = 1; i < result.length; i++) {
+          const tmpResult = result[i];
           if (typeof tmpResult !== "undefined") {
-            const myExp = new RegExp("\\$" + i2, "ig");
+            const myExp = new RegExp("\\$" + i, "ig");
             my_tmpStr = my_tmpStr.replace(myExp, tmpResult);
           }
         }
@@ -2128,8 +2154,8 @@
     }
     let currentEl = el2;
     while (currentEl) {
-      for (let i2 = 0; currentEl instanceof HTMLElement && i2 < G.filterValues.length; i2++) {
-        const filter = G.filterValues[i2];
+      for (let i = 0; currentEl instanceof HTMLElement && i < G.filterValues.length; i++) {
+        const filter = G.filterValues[i];
         if (currentEl.hasAttribute(filter.attributeName)) {
           const elValue = currentEl.getAttribute(filter.attributeName);
           const filterValueParts = filter.attributeValue.split(" ");
@@ -2490,24 +2516,24 @@
             canRunThisTrun = false;
           }
         } else if (lookingFor?.nodeName === "LI") {
-          let txt2 = lookingFor?.innerText ?? "";
+          let txt = lookingFor?.innerText ?? "";
           let id = lookingFor?.parentNode?.id;
           if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
             continue;
           }
-          if (txt2.trim() != "") {
+          if (txt.trim() != "") {
             canRunThisTrun && somethingChanged(mutation);
             subtractor = 0;
             canRunThisTrun = false;
           }
         } else if (mutation?.target?.nodeName === "P") {
           let lookingFor2 = mutation?.target;
-          let txt2 = lookingFor2?.innerText ?? "";
+          let txt = lookingFor2?.innerText ?? "";
           let id = lookingFor2?.id;
           if (id && id.trim().length > 0 && (id.includes("ttsh") || id.includes("readx"))) {
             continue;
           }
-          if (txt2.trim() != "") {
+          if (txt.trim() != "") {
             canRunThisTrun && somethingChanged(mutation);
             subtractor = 0;
             canRunThisTrun = false;
@@ -2645,7 +2671,7 @@
       console.log(myRes.i);
       return;
     }
-    for (let i2 = 0; i2 < startLoc; i2++) {
+    for (let i = 0; i < startLoc; i++) {
       if (!current2 || !current2.next) {
         break;
       }
@@ -2671,12 +2697,12 @@
     let reg = new RegExp(escapedSearchText, "ig");
     let concatenatedText = "";
     let nodePositions = [];
-    for (let i2 = 0; i2 < G._ultra_descendants.length; i2++) {
-      if (G._ultra_descendants[i2].nodeValue != null && !myFilterByAttributeNameAndValue(G._ultra_descendants[i2])) {
+    for (let i = 0; i < G._ultra_descendants.length; i++) {
+      if (G._ultra_descendants[i].nodeValue != null && !myFilterByAttributeNameAndValue(G._ultra_descendants[i])) {
         let textNodes = {
-          index: i2,
-          text: G._ultra_descendants[i2].nodeValue.replace(/[\s.]/g, ""),
-          originalText: G._ultra_descendants[i2].nodeValue
+          index: i,
+          text: G._ultra_descendants[i].nodeValue.replace(/[\s.]/g, ""),
+          originalText: G._ultra_descendants[i].nodeValue
         };
         nodePositions.push({
           originalIndex: textNodes.index,
@@ -2698,15 +2724,15 @@
     if (matches.length === 1) {
       match = matches[0];
       let matchIndex = match.index;
-      for (let i2 = 0; i2 < nodePositions.length; i2++) {
-        let currentStart = nodePositions[i2].startPos;
-        let nextStart = i2 < nodePositions.length - 1 ? nodePositions[i2 + 1].startPos : concatenatedText.length;
+      for (let i = 0; i < nodePositions.length; i++) {
+        let currentStart = nodePositions[i].startPos;
+        let nextStart = i < nodePositions.length - 1 ? nodePositions[i + 1].startPos : concatenatedText.length;
         if (matchIndex >= currentStart && matchIndex < nextStart) {
-          let originalNodeIndex = nodePositions[i2].originalIndex;
+          let originalNodeIndex = nodePositions[i].originalIndex;
           G._curentTarget = G._ultra_descendants[originalNodeIndex];
           let substring = emergency_rescan_contents.substring(0, 10);
-          debugOutput("SUBSTR:" + emergency_rescan_contents.substring(0, 10), nodePositions[i2].originalText);
-          let original = nodePositions[i2].originalText.replace(/\s{2,}/, " ");
+          debugOutput("SUBSTR:" + emergency_rescan_contents.substring(0, 10), nodePositions[i].originalText);
+          let original = nodePositions[i].originalText.replace(/\s{2,}/, " ");
           let index = original.indexOf(substring);
           if (index >= 0) {
             G.lastoffset = G.lastoffset + index;
@@ -2853,15 +2879,15 @@
   // src/scan.js
   function MapForReplace(OriginalStr) {
     const linkedList = new LinkedList();
-    for (var i2 = 0; i2 < OriginalStr.length; i2++) {
-      linkedList.insertToTail(OriginalStr.substring(i2, i2 + 1), i2);
+    for (var i = 0; i < OriginalStr.length; i++) {
+      linkedList.insertToTail(OriginalStr.substring(i, i + 1), i);
     }
     replaceValuesInList(linkedList);
     return linkedList;
   }
   function replaceGlobally(original, searchTxt, replaceTxt) {
-    const regex2 = new RegExp(searchTxt, "gi");
-    return original.replace(regex2, replaceTxt);
+    const regex = new RegExp(searchTxt, "gi");
+    return original.replace(regex, replaceTxt);
   }
   function addXLength(tmpLength) {
     if (G._mapping_xLength) {
@@ -2878,26 +2904,26 @@
       }
     } else {
       if (isItHidden(el2) == false) {
-        for (let i2 = 0; i2 < children.length; i2++) {
-          if (children[i2].shadowRoot) {
-            recurseAndAdd(children[i2].shadowRoot, descendants, true, findshadow);
-            findshadow && descendants.push(children[i2]);
+        for (let i = 0; i < children.length; i++) {
+          if (children[i].shadowRoot) {
+            recurseAndAdd(children[i].shadowRoot, descendants, true, findshadow);
+            findshadow && descendants.push(children[i]);
           }
-          recurseAndAdd(children[i2], descendants, fromshadow, findshadow);
+          recurseAndAdd(children[i], descendants, fromshadow, findshadow);
         }
       }
     }
   }
-  function findShadowChild(el2, selection2) {
+  function findShadowChild(el2, selection) {
     let recursed = false;
     if (G.shadow_descendants.length == 0) {
       recurseAndAdd(el2, G.shadow_descendants, false, true);
       recursed = true;
     }
     for (let j = 0; j < 2; j++) {
-      for (let i2 = 0; i2 < G.shadow_descendants.length; i2++) {
-        if (G.shadow_descendants[i2].shadowRoot) {
-          let sel = G.shadow_descendants[i2].shadowRoot.getSelection();
+      for (let i = 0; i < G.shadow_descendants.length; i++) {
+        if (G.shadow_descendants[i].shadowRoot) {
+          let sel = G.shadow_descendants[i].shadowRoot.getSelection();
           if (sel?.anchorNode?.nodeValue != null) {
             return sel;
           }
@@ -2910,17 +2936,17 @@
       recurseAndAdd(el2, G.shadow_descendants, false, true);
       recursed = true;
     }
-    return selection2;
+    return selection;
   }
   function mapNodesFromRootVal(t, descendants) {
     if (document && document.body && document.body.children) {
-      for (let i2 = 0; i2 < t.length; i2++) {
+      for (let i = 0; i < t.length; i++) {
         var tmpNode;
-        if (t[i2].shadowRoot) {
-          tmpNode = t[i2].shadowRoot;
+        if (t[i].shadowRoot) {
+          tmpNode = t[i].shadowRoot;
           recurseAndAdd(tmpNode, descendants, true);
         }
-        tmpNode = t[i2];
+        tmpNode = t[i];
         if (isItHidden(tmpNode, false) == false && checker(tmpNode.tagName.toLowerCase())) {
           recurseAndAdd(tmpNode, descendants);
         }
@@ -2928,18 +2954,18 @@
     }
   }
   function getNextTarget(_curentTarget) {
-    let i2 = G._ultra_index;
+    let i = G._ultra_index;
     if (G.resumeFromTarget > 0) {
-      i2 = G.resumeFromTarget;
+      i = G.resumeFromTarget;
       G.resumeFromTarget = 0;
     }
-    for (; i2 < G._ultra_descendants.length; i2++) {
+    for (; i < G._ultra_descendants.length; i++) {
       var targetIndex = -1;
       if (G._ultra_index == 0) {
-        if (_curentTarget == G._ultra_descendants[i2].parentNode || _curentTarget == G._ultra_descendants[i2] || isBookMark(G._ultra_descendants[i2])) {
-          targetIndex = i2;
+        if (_curentTarget == G._ultra_descendants[i].parentNode || _curentTarget == G._ultra_descendants[i] || isBookMark(G._ultra_descendants[i])) {
+          targetIndex = i;
         } else {
-          G._ultra_xLengthRead += trimmer(G._ultra_descendants[i2].nodeValue).length;
+          G._ultra_xLengthRead += trimmer(G._ultra_descendants[i].nodeValue).length;
         }
       } else {
         targetIndex = G._ultra_index;
@@ -3201,9 +3227,9 @@
     G._allDescendantsCounter = 0;
   }
   function getTargetBuffer() {
-    var i2;
+    var i;
     var nextTarget;
-    for (i2 = 0; G._curentTarget && (nextTarget = getNextTarget(G._curentTarget)) != null; i2++) {
+    for (i = 0; G._curentTarget && (nextTarget = getNextTarget(G._curentTarget)) != null; i++) {
       if (nextTarget && nextTarget[0]) {
         if (!nextTarget[0].nodeName.match(/\bbr\b|\bp\b/gi)) {
           G.alldescendants.push(nextTarget[0]);
@@ -3212,7 +3238,7 @@
       } else {
         break;
       }
-      G._ultra_Loops = i2;
+      G._ultra_Loops = i;
       var readTargetsValues = traverseTargets(G._ultra_index, false);
       var readTargets = readTargetsValues[0];
       if (readTargets && (G.richCaretIndex == 0 || !insideCur(readTargets, G._curentTarget)) && readTargets.parentNode !== nextTarget[0].parentNode) {
@@ -3222,15 +3248,15 @@
               break;
             }
           }
-        } else if ((G._ultra_xLengthBuffer > 600 || G._ultra_xLengthBuffer > 400 && i2 > 30) && isCurrentItemFollowedByANewLine()) {
+        } else if ((G._ultra_xLengthBuffer > 600 || G._ultra_xLengthBuffer > 400 && i > 30) && isCurrentItemFollowedByANewLine()) {
           break;
-        } else if ((G._ultra_xLengthBuffer > 2500 || G._ultra_xLengthBuffer > 1500 && i2 > 40) && isCurrentItemFollowedByANewLine()) {
+        } else if ((G._ultra_xLengthBuffer > 2500 || G._ultra_xLengthBuffer > 1500 && i > 40) && isCurrentItemFollowedByANewLine()) {
           break;
         }
       }
     }
     G._curentTarget = nextTarget;
-    G._ultra_Loops = i2;
+    G._ultra_Loops = i;
   }
   function mapSpanX() {
     var curLength = 0;
@@ -3242,7 +3268,6 @@
     var current2 = G._globalLinkedList?.next;
     var nodeIndex = -1;
     let mapIndexOffset = 0;
-    i = 0;
     while (current2 != null) {
       G.nodesToWords[curLength] = curLength;
       G.wordsToNodes[curLength] = curLength;
@@ -3423,25 +3448,25 @@
     if (elms && elms.length > 1) {
       recurseAndAdd(elms[1], st.allEventNodes);
     }
-    for (var i2 = 0; i2 < evnt.target.childNodes.length; i2++) {
-      recurseAndAdd(evnt.target.childNodes[i2], st.allEventNodes);
+    for (var i = 0; i < evnt.target.childNodes.length; i++) {
+      recurseAndAdd(evnt.target.childNodes[i], st.allEventNodes);
     }
   }
   function findTrigger(searchThrough = G.alldescendants) {
-    var trigger2 = -1;
+    var trigger = -1;
     if (searchThrough == null || !G.alldescendantsToSpanid) {
-      return trigger2;
+      return trigger;
     }
-    loop1: for (var i2 = 0, max = searchThrough.length; i2 < max; i2++) {
+    loop1: for (var i = 0, max = searchThrough.length; i < max; i++) {
       for (var j = 0, maxyy = st.allEventNodes.length; j < maxyy; j++) {
-        if (st.allEventNodes[j] === searchThrough[i2] && G.alldescendantsToSpanid[i2] != -1) {
-          G.alldescendantsToSpanid[i2] && (trigger2 = G.alldescendantsToSpanid[i2]);
-          !G.alldescendantsToSpanid[i2] && (trigger2 = i2);
+        if (st.allEventNodes[j] === searchThrough[i] && G.alldescendantsToSpanid[i] != -1) {
+          G.alldescendantsToSpanid[i] && (trigger = G.alldescendantsToSpanid[i]);
+          !G.alldescendantsToSpanid[i] && (trigger = i);
           break loop1;
         }
       }
     }
-    return trigger2;
+    return trigger;
   }
   function shouldDeepScan() {
     if (G._ultrafast == true && findTrigger(G._ultra_descendants) != -1) {
@@ -3461,7 +3486,7 @@
     if (st.drag?.wasDragged == true) {
       return false;
     }
-    selection = window.getSelection();
+    let selection = window.getSelection();
     if (selection && selection.rangeCount > 0 || selection.focusNode != null && selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0) {
       if (selection.anchorNode != null && Math.abs(selection.getRangeAt(0).startOffset - selection.getRangeAt(0).endOffset) == 0 && selection.anchorNode.nodeValue == null) {
         if (selection.anchorNode.nodeValue == null) {
@@ -3478,15 +3503,15 @@
     }
     return false;
   }
-  function compareSelectionPosition(selection2) {
-    let position = selection2.anchorNode.compareDocumentPosition(selection2.focusNode);
+  function compareSelectionPosition(selection) {
+    let position = selection.anchorNode.compareDocumentPosition(selection.focusNode);
     if (position == 2) {
       return 1;
     }
     return 0;
   }
   function getWordClicked() {
-    selection = window.getSelection();
+    let selection = window.getSelection();
     if (selection && selection.rangeCount > 0 || selection.anchorNode != null && selection.getRangeAt(0).startOffset == 0 && selection.getRangeAt(0).endOffset == 0) {
       if (selection.anchorNode.nodeValue == null) {
         selection = findShadowChild(selection.anchorNode, selection);
@@ -3510,7 +3535,7 @@
         startOffset = startOffset - (L1 - L2);
       }
       var word_regexp = /\s+/;
-      trigger = findTrigger();
+      let trigger = findTrigger();
       if (node.textContent == "" && trigger < 0) {
         return null;
       }
@@ -3532,14 +3557,14 @@
   }
   function findElementByYCoordinateInsideEventNode(my_py) {
     try {
-      for (var i2 = 0; i2 < st.allEventNodes.length; i2++) {
-        var textNode = st.allEventNodes[i2];
+      for (var i = 0; i < st.allEventNodes.length; i++) {
+        var textNode = st.allEventNodes[i];
         var range = document.createRange();
         range.selectNodeContents(textNode);
         var domRect = range.getClientRects();
         if (domRect.length > 0) {
           if (domRect[0].bottom > my_py) {
-            var tmp = st.allEventNodes[i2];
+            var tmp = st.allEventNodes[i];
             let evntRect = st.allEventNodes[0].parentNode.getBoundingClientRect();
             if (evntRect.height != 0 && evntRect.bottom < domRect[0].bottom && st.allEventNodes[0].nodeValue.replace(/\s{2,}/, " ") != " ") {
               tmp = st.allEventNodes[0];
@@ -3576,8 +3601,8 @@
           return;
         }
         st.allEventNodes = [];
-        for (var i2 = 0; i2 < curentTarget.length; i2++) {
-          recurseAndAdd(curentTarget[i2], st.allEventNodes);
+        for (var i = 0; i < curentTarget.length; i++) {
+          recurseAndAdd(curentTarget[i], st.allEventNodes);
         }
         let tmpTarget = findElementByYCoordinateInsideEventNode(G.py);
         if (tmpTarget == void 0) {
@@ -3594,9 +3619,9 @@
       let tar = getWordClicked();
       tar && (curentTarget = tar);
     }
-    let trigger2 = findTrigger();
+    let trigger = findTrigger();
     if (curentTarget == "bookmark" && G._ultra_descendants && G._ultra_descendants[0] != null) {
-      trigger2 = 0;
+      trigger = 0;
     }
     if (curentTarget != "bookmark") {
       G.bookmarkString = "";
@@ -3606,9 +3631,9 @@
     }
     var match = isHilightSpan(curentTarget);
     if (G.rescan && attempts == 0 && st.dialogIsOpen == false && G.canceled == true && match == false) {
-      trigger2 = -1;
+      trigger = -1;
     }
-    if (st.dialogIsOpen == false && trigger2 == -1 && G.canceled == true && match == false) {
+    if (st.dialogIsOpen == false && trigger == -1 && G.canceled == true && match == false) {
       if (attempts == 0 && (curentTarget != null || G.x == null)) {
         G._curentTarget = curentTarget;
         Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0]);
@@ -3629,10 +3654,10 @@
         togglePlayButton();
         return;
       }
-      if (G.canceled == true && trigger2 >= 0) {
+      if (G.canceled == true && trigger >= 0) {
         stopOrPauseSynthesis();
         clickorendHighlightReset();
-        G.richCaretIndex = G.spanxLocations[trigger2];
+        G.richCaretIndex = G.spanxLocations[trigger];
         if (G.readMultipleNodes && G.nodesToWords) {
           G.richCaretIndex = G.nodesToWords[G.richCaretIndex];
         }
@@ -3682,12 +3707,12 @@
       }
     });
   }
-  function processClickEventFromMessage(i2, toggle) {
+  function processClickEventFromMessage(i, toggle) {
     if (G.canceled == false || toggle && G.lastDoc != null) {
       togglePlayButton();
     } else {
       let target = [];
-      target.push(G._ultra_descendants[i2].parentNode);
+      target.push(G._ultra_descendants[i].parentNode);
       sendClick(null, target);
     }
   }
@@ -3781,8 +3806,8 @@
     let sentenceEnd = match ? breakAt(str, match.index, start) : -1;
     let spanEnd = start;
     const spans = G.spanxLocations;
-    for (let i2 = 0; i2 < spans.length; i2++) {
-      const position = mapped ? G.nodesToWords[spans[i2]] : spans[i2];
+    for (let i = 0; i < spans.length; i++) {
+      const position = mapped ? G.nodesToWords[spans[i]] : spans[i];
       const skip = mapped && position < 0 || start > position;
       if (!skip) {
         if (mapped && sentenceEnd < 0) {
@@ -3791,7 +3816,7 @@
         spanEnd = capLength(str, position - start - 1, start);
         break;
       }
-      if (i2 == spans.length - 1) {
+      if (i == spans.length - 1) {
         return capLength(str, str.length - start - (mapped ? 1 : 0), start);
       }
     }
@@ -3809,18 +3834,18 @@
   function nextParentsElement(indx, text) {
     const spans = G.spanxLocations;
     if (spans.length == 0) return null;
-    const offsetOf = (i2) => G.nodesToWords[spans[i2]] - indx - 2;
+    const offsetOf = (i) => G.nodesToWords[spans[i]] - indx - 2;
     let firstNode = null;
-    for (let i2 = 0; i2 < spans.length - 1; i2++) {
-      if (spans[i2 + 1] - 1 <= G.wordsToNodes[indx]) continue;
+    for (let i = 0; i < spans.length - 1; i++) {
+      if (spans[i + 1] - 1 <= G.wordsToNodes[indx]) continue;
       if (firstNode == null) {
-        firstNode = getNodeByIndx(i2);
+        firstNode = getNodeByIndx(i);
         continue;
       }
-      const node = getNodeByIndx(i2);
+      const node = getNodeByIndx(i);
       if (node == null) continue;
-      if (node.parentNode != firstNode.parentNode) return offsetOf(i2);
-      const offset = offsetOf(i2);
+      if (node.parentNode != firstNode.parentNode) return offsetOf(i);
+      const offset = offsetOf(i);
       if (ENDS_SENTENCE_BEFORE_NEWLINE.test(text.substring(0, offset + 3))) return offset;
     }
     const rest = G.x.length - indx - 1;
@@ -3953,7 +3978,7 @@
                 }
                 speakMessage();
                 G.lastoffset = G.offset;
-                SynthesisSpeakMessage(SpeechSynthesisMessage2, true);
+                SynthesisSpeakMessage(SpeechSynthesisMessage, true);
               }, 250);
               return;
             }
@@ -4101,7 +4126,7 @@
   function processPresetList(items) {
     G.hasGoogleOrMobileWordBoundaryData = false;
     var replace = "";
-    var spacetoplay2 = "";
+    var spacetoplay = "";
     var autoplay = "";
     let blacklist = items.blacklist;
     let blackListedVar = false;
@@ -4162,7 +4187,7 @@
     replace = items.replaceStr;
     G.highlightColor = items.highlightColor;
     G.myBackgroundColor = items.myBackgroundColor;
-    spacetoplay2 = items.spacetoplay;
+    spacetoplay = items.spacetoplay;
     autoplay = items.autoplay;
     G.NotOnboundary = items.divhilight;
     G.yellowHighlightOnly = items.yhighlightonly;
@@ -4235,7 +4260,7 @@
       processLines(replace.split(/\r?\n/));
       st.directiveShortcutKey = G.playPauseShortcutKey;
       G.urlDataArray = [];
-      processLines(spacetoplay2.split(/\r?\n/), 0);
+      processLines(spacetoplay.split(/\r?\n/), 0);
       if (G.urlDataArray.length > 0) {
         addToAutoPlay(G.urlDataArray[0].website, G.urlDataArray[0].nt);
       }
@@ -4292,9 +4317,9 @@
     if (G._currentURL == null) {
       G._currentURL = window.location.href;
     }
-    for (var i2 = 0; i2 < lines.length; i2++) {
-      if (lines[i2].trim().length > 4) {
-        const pattern = new RegExp(regexEscape(lines[i2]));
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim().length > 4) {
+        const pattern = new RegExp(regexEscape(lines[i]));
         if (G._currentURL.match(pattern)) {
           return true;
         }
@@ -4374,10 +4399,10 @@
   function pushKey(indexedArray2, key, urlArray2) {
     var newArray = [];
     var j = 0;
-    for (let i2 = 0; indexedArray2 != null && i2 < indexedArray2.length; i2++) {
-      if (indexedArray2[i2] == key) {
+    for (let i = 0; indexedArray2 != null && i < indexedArray2.length; i++) {
+      if (indexedArray2[i] == key) {
       } else {
-        newArray[j] = indexedArray2[i2];
+        newArray[j] = indexedArray2[i];
         j++;
       }
     }
@@ -4498,7 +4523,7 @@
         if (self.hasSelection() && wasDragged(startPosX, pos3, startPosY, pos4) == false || G.canceled == false && wasDragged(startPosX, pos3, startPosY, pos4) == false) {
           clickXpos = pos3;
           clickYpos = pos4;
-          trigger2(true);
+          trigger(true);
         } else if (clickXpos && clickYpos && wasPressed) {
           wasPressed = false;
           currentTarget = [];
@@ -4529,16 +4554,16 @@
               G.pressedOnBookmarkOrPlay = true;
               currentTarget = [];
               currentTarget.push("bookmark");
-              trigger2(false);
+              trigger(false);
               return;
             }
-            trigger2(true);
+            trigger(true);
             return;
           }
           G.px = clickXpos + G.dragsizeValue / 2;
           G.py = clickYpos + G.dragsizeValue / 2;
           if (currentTarget && currentTarget.length > 0) {
-            trigger2();
+            trigger();
           }
         }
       }
@@ -4550,7 +4575,7 @@
         self.updateDragged(true);
         return true;
       }
-      function trigger2(toggle = false) {
+      function trigger(toggle = false) {
         if (G.canceled == false) {
           if (toggle) {
             self.togglePlayButton();
@@ -4698,13 +4723,13 @@
           savePresets();
         }
       });
-      for (var i2 = 0; i2 < voices2.length; i2++) {
+      for (var i = 0; i < voices2.length; i++) {
         G.currentVoice = selectVoice(G.voiceName, 0);
         var option = document.createElement("option");
-        option.setAttribute("value", i2);
-        option.text = voices2[i2].name;
+        option.setAttribute("value", i);
+        option.text = voices2[i].name;
         selectList.appendChild(option);
-        if (i2 == G.currentVoice) {
+        if (i == G.currentVoice) {
           option.selected = "true";
         }
       }
@@ -5514,7 +5539,7 @@
         "rgba(255,100,130,0.9)",
         "rgba(70,235,205,0.9)"
       ];
-      const colorOf = (i2) => COLORS[i2 % COLORS.length];
+      const colorOf = (i) => COLORS[i % COLORS.length];
       const updateBadge = () => {
         const n = committedRects.length + (pendingRect ? 1 : 0);
         countBadge.textContent = `${n} region${n !== 1 ? "s" : ""}`;
@@ -5626,27 +5651,27 @@
         const col = colorOf(idx);
         pendingRect.svgRect.setAttribute("stroke", col);
         pendingRect.svgRect.setAttribute("fill", col.replace("0.9)", "0.08)"));
-        const txt2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        txt2.textContent = String(idx + 1);
-        txt2.setAttribute("fill", col);
-        txt2.setAttribute("font-size", "15");
-        txt2.setAttribute("font-family", "monospace");
-        txt2.setAttribute("font-weight", "bold");
-        txt2.setAttribute("dominant-baseline", "hanging");
-        txt2.setAttribute("paint-order", "stroke");
-        txt2.setAttribute("stroke", "rgba(6,10,20,0.85)");
-        txt2.setAttribute("stroke-width", "3");
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.textContent = String(idx + 1);
+        txt.setAttribute("fill", col);
+        txt.setAttribute("font-size", "15");
+        txt.setAttribute("font-family", "monospace");
+        txt.setAttribute("font-weight", "bold");
+        txt.setAttribute("dominant-baseline", "hanging");
+        txt.setAttribute("paint-order", "stroke");
+        txt.setAttribute("stroke", "rgba(6,10,20,0.85)");
+        txt.setAttribute("stroke-width", "3");
         const px = toSvgPx(pendingRect.x, pendingRect.y, pendingRect.w, pendingRect.h);
-        txt2.setAttribute("x", px.x + 5);
-        txt2.setAttribute("y", px.y + 5);
-        svg.appendChild(txt2);
+        txt.setAttribute("x", px.x + 5);
+        txt.setAttribute("y", px.y + 5);
+        svg.appendChild(txt);
         committedRects.push({
           x: pendingRect.x,
           y: pendingRect.y,
           w: pendingRect.w,
           h: pendingRect.h,
           svgRect: pendingRect.svgRect,
-          svgLabel: txt2
+          svgLabel: txt
         });
         pendingRect = null;
         updateBadge();
@@ -5733,9 +5758,9 @@
         } catch {
           bmp = imgEl;
         }
-        for (let i2 = 0; i2 < committedRects.length; i2++) {
-          doneBtn.textContent = `Sending ${i2 + 1} / ${committedRects.length}\u2026`;
-          const r = committedRects[i2];
+        for (let i = 0; i < committedRects.length; i++) {
+          doneBtn.textContent = `Sending ${i + 1} / ${committedRects.length}\u2026`;
+          const r = committedRects[i];
           const px = Math.round(r.x * naturalW);
           const py = Math.round(r.y * naturalH);
           const pw = Math.max(1, Math.round(r.w * naturalW));
@@ -5750,7 +5775,7 @@
             src: croppedSrc,
             rect: { left: 0, top: 0, width: 99999, height: 99999 },
             lang,
-            index: i2
+            index: i
           });
           canvas.width = 0;
           canvas.height = 0;
@@ -6415,7 +6440,7 @@
             const oldLastOffset = G.lastoffset;
             const oldOffset = G.offset;
             const oldBeforeLastOffset = G.beforelastoffset;
-            let latest = OCRdataBundle[0];
+            let latest = this.OCRdataBundle[0];
             G.lastoffset = latest.lastoffset;
             G.offset = latest.offset;
             G.beforelastoffset = latest.beforelastoffset;
@@ -6763,10 +6788,10 @@
       indicator.textContent = "processing.";
       document.body.appendChild(indicator);
       const dots = [".", "..", "..."];
-      let i2 = 0;
+      let i = 0;
       this._processingTimer = setInterval(() => {
-        i2 = (i2 + 1) % dots.length;
-        indicator.textContent = "processing" + dots[i2];
+        i = (i + 1) % dots.length;
+        indicator.textContent = "processing" + dots[i];
       }, 500);
       this._processingWatchdog = setTimeout(() => this.clearProcessingIndicator(), timeout);
     }
@@ -6968,16 +6993,16 @@
     let charCounter = 0;
     let wordIndex = -1;
     if (!data?.words?.length) return;
-    for (let i2 = 0; i2 < data.words.length; i2++) {
-      const w = data.words[i2];
+    for (let i = 0; i < data.words.length; i++) {
+      const w = data.words[i];
       const wordStart = charCounter;
       const wordEnd = charCounter + w.text.length;
       if (wordStart <= startOffset && startOffset < wordEnd) {
-        wordIndex = i2;
+        wordIndex = i;
         break;
       }
       if (wordStart > startOffset) {
-        wordIndex = i2;
+        wordIndex = i;
         break;
       }
       charCounter += w.text.length;
@@ -6987,10 +7012,10 @@
     }
     if (wordIndex === -1) return;
     const wordsInRange = [];
-    for (let i2 = wordIndex; i2 < data.words.length; i2++) {
+    for (let i = wordIndex; i < data.words.length; i++) {
       if (charCounter >= endOffset) break;
-      wordsInRange.push(data.words[i2]);
-      charCounter += data.words[i2].text.length;
+      wordsInRange.push(data.words[i]);
+      charCounter += data.words[i].text.length;
       while (charCounter < text.length && /\s/.test(text[charCounter])) {
         charCounter++;
       }
@@ -7251,13 +7276,13 @@
     try {
       let allSelectedNodes = items;
       let rectA = allSelectedNodes[0].dom.getBoundingClientRect();
-      var i2 = 1;
-      for (; i2 < items.length; i2++) {
-        if (allSelectedNodes[items.length - i2]?.dom != null) {
+      var i = 1;
+      for (; i < items.length; i++) {
+        if (allSelectedNodes[items.length - i]?.dom != null) {
           break;
         }
       }
-      let rectB = allSelectedNodes[items.length - i2].dom.getBoundingClientRect();
+      let rectB = allSelectedNodes[items.length - i].dom.getBoundingClientRect();
       if (rectA.top == rectB.top) {
         return Math.max(rectA.height, rectB.height);
       }
@@ -7301,10 +7326,10 @@
     if (myIndx != null) {
       docNodeIndex = chosenNodeList()[myIndx].extra?.nodeIndex;
     }
-    for (var i2 = 0; i2 < G.docInecies.length; i2++) {
+    for (var i = 0; i < G.docInecies.length; i++) {
       lookingfor = docNodeIndex + itterator;
-      if (G.docInecies[i2].id == lookingfor) {
-        G.lastDoc = st.allSelectedNodes[i2].dom;
+      if (G.docInecies[i].id == lookingfor) {
+        G.lastDoc = st.allSelectedNodes[i].dom;
         return lookingfor;
       }
     }
@@ -7391,18 +7416,18 @@
     try {
       if (G.yellowHighlightOnly && st.allSelectedNodes && st.allSelectedNodes.length > 0) {
         var oldStyle = [];
-        for (let i2 = 0; i2 < st.allSelectedNodes.length && i2 < 100; i2++) {
-          if (st.allSelectedNodes[i2].dom instanceof HTMLElement) {
-            oldStyle.push(st.allSelectedNodes[i2].dom.style.boxShadow);
-            st.allSelectedNodes[i2].dom.style.boxShadow = "0px 3px 8px rgba(174,203,250, 0.54)";
-            st.allSelectedNodes[i2].dom.style.transition = "0.3s ease-in-out";
+        for (let i = 0; i < st.allSelectedNodes.length && i < 100; i++) {
+          if (st.allSelectedNodes[i].dom instanceof HTMLElement) {
+            oldStyle.push(st.allSelectedNodes[i].dom.style.boxShadow);
+            st.allSelectedNodes[i].dom.style.boxShadow = "0px 3px 8px rgba(174,203,250, 0.54)";
+            st.allSelectedNodes[i].dom.style.transition = "0.3s ease-in-out";
           }
         }
         setTimeout(function() {
-          for (let i2 = 0; i2 < st.allSelectedNodes.length && i2 < 100; i2++) {
-            if (st.allSelectedNodes[i2].dom instanceof HTMLElement) {
-              st.allSelectedNodes[i2].dom.style.boxShadow = oldStyle[i2];
-              st.allSelectedNodes[i2].dom.style.transition = "0.3s ease-in-out";
+          for (let i = 0; i < st.allSelectedNodes.length && i < 100; i++) {
+            if (st.allSelectedNodes[i].dom instanceof HTMLElement) {
+              st.allSelectedNodes[i].dom.style.boxShadow = oldStyle[i];
+              st.allSelectedNodes[i].dom.style.transition = "0.3s ease-in-out";
             }
           }
         }, 600);
@@ -7527,8 +7552,8 @@
         if (G.x.charAt(lastoffset) == "\n") {
           lastoffset++;
         }
-        for (let i2 = 0; i2 < G.spanxLocations.length; i2++) {
-          position = G.nodesToWords[G.spanxLocations[i2]];
+        for (let i = 0; i < G.spanxLocations.length; i++) {
+          position = G.nodesToWords[G.spanxLocations[i]];
           if (position - 1 >= lastoffset || lastoffset == 0) {
             break;
           }
@@ -7558,7 +7583,7 @@
     var beforelastoffset = beforelastoffset ?? G.beforelastoffset;
     debugOutput("highlight() ", offset + " : " + lastoffset + " : " + beforelastoffset);
     var set = false;
-    var i2 = 0;
+    var i = 0;
     G.scrollLocation = null;
     resetNodeSelectionIDs();
     if (G.readMultipleNodes && G.nodesToWords) {
@@ -7568,18 +7593,18 @@
       if (ff == -1 || G.x == null) {
         return;
       }
-      for (i2 = 0; i2 < G.spanxLocations.length - 1; i2++) {
-        if (G.spanxLocations[i2 + 1] <= G.wordsToNodes[ff]) {
+      for (i = 0; i < G.spanxLocations.length - 1; i++) {
+        if (G.spanxLocations[i + 1] <= G.wordsToNodes[ff]) {
         } else {
           G.mappingMultipleNodes = true;
-          var id = G.spanidOfAlldescendants[i2];
+          var id = G.spanidOfAlldescendants[i];
           if (id >= 0 && G.alldescendants[id] && (trimmer(G.alldescendants[id].nodeValue).length > 0 && G.alldescendants[id].nodeValue.trim().length > 0 || G.alldescendants[id].nodeValue.length == 1 && G.alldescendants[id].nodeValue == " ")) {
-            pushNodeSelection(i2, id);
-            pushDocInecies({ id: G.spanidOfAlldescendants[i2], i: i2 });
+            pushNodeSelection(i, id);
+            pushDocInecies({ id: G.spanidOfAlldescendants[i], i });
             if (st.allSelectedNodes.length == 1) {
               if (G.lastParagraphs.length == 0 || G.lastParagraphs.length > 0 && G.lastParagraphs[G.lastParagraphs.length - 1] != G.alldescendants[id]) {
                 G.lastParagraphs.push(G.alldescendants[id]);
-                G.lastParagraphcharIndex = G.spanxLocations[i2];
+                G.lastParagraphcharIndex = G.spanxLocations[i];
                 if (G.lastParagraphs.length > 200) {
                   G.lastParagraphs.shift();
                 }
@@ -7591,17 +7616,17 @@
           if (G.wordsToNodes[G.offset] == null) {
             tmpOffset--;
           }
-          setLastHighlightPosition(G.nodesToWords[G.spanxLocations[i2 + 1]]);
-          if (G.nodesToWords[G.spanxLocations[i2 + 1]] == G.x.length - 1) {
-            setLastHighlightPosition(G.nodesToWords[G.spanxLocations[i2 + 1]] + 2);
+          setLastHighlightPosition(G.nodesToWords[G.spanxLocations[i + 1]]);
+          if (G.nodesToWords[G.spanxLocations[i + 1]] == G.x.length - 1) {
+            setLastHighlightPosition(G.nodesToWords[G.spanxLocations[i + 1]] + 2);
             break;
           }
-          if (G.nodesToWords[G.spanxLocations[i2 + 1]] >= tmpOffset) {
+          if (G.nodesToWords[G.spanxLocations[i + 1]] >= tmpOffset) {
             if (G.NotOnboundary) {
               break;
             }
-            let position = G.nodesToWords[G.spanxLocations[i2 + 1]];
-            if (i2 + 1 == G.spanxLocations.length || position && (G.x.charAt(position - 1) == "\n" || G.x.charAt(position) == "\n")) {
+            let position = G.nodesToWords[G.spanxLocations[i + 1]];
+            if (i + 1 == G.spanxLocations.length || position && (G.x.charAt(position - 1) == "\n" || G.x.charAt(position) == "\n")) {
               break;
             }
           }
@@ -7640,13 +7665,13 @@
       }
       st.bussyHilighting = false;
     } else {
-      for (i2 = 0; i2 < G.spanxLocations.length; i2++) {
-        if (G.spanxLocations[i2] >= G.lastoffset) {
-          if (i2 > 0 && G.spanxLocations[i2] + 1 > G.offset) {
-            i2--;
+      for (i = 0; i < G.spanxLocations.length; i++) {
+        if (G.spanxLocations[i] >= G.lastoffset) {
+          if (i > 0 && G.spanxLocations[i] + 1 > G.offset) {
+            i--;
           }
-          if (i2 + 1 < G.spanxLocations.length && G.offset > G.spanxLocations[i2 + 1] + 1) {
-            i2++;
+          if (i + 1 < G.spanxLocations.length && G.offset > G.spanxLocations[i + 1] + 1) {
+            i++;
           }
           set = true;
           break;
@@ -7660,9 +7685,9 @@
         G.doc = G.lastDoc;
         removeMyHighlight();
       }
-      var id = G.spanidOfAlldescendants[i2];
+      var id = G.spanidOfAlldescendants[i];
       if (id >= 0 && G.alldescendants[id] && trimmer(G.alldescendants[id].nodeValue).length > 0) {
-        G.lastDoc = createSpan(i2);
+        G.lastDoc = createSpan(i);
         wrap(G.alldescendants[id], G.lastDoc);
       }
       if (G.lastDoc != null) {
@@ -7671,8 +7696,8 @@
         }
         if (scroll) G.lastDoc.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      console.log("last highlight set to " + i2);
-      G.lastHilight = i2;
+      console.log("last highlight set to " + i);
+      G.lastHilight = i;
       if ((G.NotOnboundary || isItGoogle()) && G.lastDoc != null) {
         var otterrance = G.x.substring(G.beforelastoffset, G.offset);
         yellowHighlight(G.myBackgroundColor, 0, otterrance.trimEnd().length, G.lastDoc);
@@ -7695,10 +7720,10 @@
           );
         }
         G.oncePerPage = false;
-        for (let i3 = 0; i3 < btnArr.length; i3++) {
-          let btnText = btnArr[i3].innerText.trim().replace(/\s+/g, " ");
+        for (let i2 = 0; i2 < btnArr.length; i2++) {
+          let btnText = btnArr[i2].innerText.trim().replace(/\s+/g, " ");
           if (G.nextTriggerText.trim().length == 0 && btnText.length == 0 || G.nextTriggerText.trim().length > 0 && btnText.indexOf(G.nextTriggerText.trim()) >= 0) {
-            delayedClick(btnArr[i3]);
+            delayedClick(btnArr[i2]);
             break;
           }
         }
@@ -7717,7 +7742,7 @@
     try {
       let ff = findNewLine(offset, lastoffset, beforelastoffset);
       let spanLen = G.spanxLocations?.length ?? 0;
-      for (i = 0; i < spanLen - 1; i++) {
+      for (let i = 0; i < spanLen - 1; i++) {
         if (G.spanxLocations[i + 1] <= G.wordsToNodes[ff]) {
         } else {
           var tmpOffset = offset;
@@ -7765,14 +7790,14 @@
     }
     st.lastID = id;
   }
-  function pushNodeSelection(i2, id) {
+  function pushNodeSelection(i, id) {
     trackSkipped(id);
     let node;
     const isSVG = traverseTagName(G.alldescendants[id].parentNode, /\bsvg\b/gi);
     if (isSVG) {
       node = G.alldescendants[id];
     } else {
-      G.lastDoc = createSpan(i2);
+      G.lastDoc = createSpan(i);
       wrap(G.alldescendants[id], G.lastDoc);
       node = G.lastDoc;
     }
@@ -7785,9 +7810,9 @@
     }
   }
   function highlightSelectedNodes() {
-    for (let i2 = 0; i2 < st.allSelectedNodes.length; i2++) {
-      if (!G.NotOnboundary && st.allSelectedNodes[i2].dom && st.allSelectedNodes[i2].dom.style) {
-        styleNodes(st.allSelectedNodes[i2].dom);
+    for (let i = 0; i < st.allSelectedNodes.length; i++) {
+      if (!G.NotOnboundary && st.allSelectedNodes[i].dom && st.allSelectedNodes[i].dom.style) {
+        styleNodes(st.allSelectedNodes[i].dom);
       }
     }
   }
@@ -7840,7 +7865,7 @@
     return readingFromOCRlastBoundary.start === start && readingFromOCRlastBoundary.end === end;
   }
   function myOnBoundary(event) {
-    if (SpeechSynthesisMessage2?.voice?.name != null && voices2?.[G.currentVoice]?.name != null && SpeechSynthesisMessage2.voice?.name === voices2[G.currentVoice].name) {
+    if (SpeechSynthesisMessage?.voice?.name != null && voices2?.[G.currentVoice]?.name != null && SpeechSynthesisMessage.voice?.name === voices2[G.currentVoice].name) {
       G.hasGoogleOrMobileWordBoundaryData = true;
     }
     if (G.readingFromOCR) {
@@ -7871,8 +7896,8 @@
     getEstimatedProgress();
   }
   function removeOverflowElments() {
-    for (let i2 = 0; st.overflowElements && i2 < st.overflowElements.length; i2++) {
-      var values2 = st.overflowElements[i2];
+    for (let i = 0; st.overflowElements && i < st.overflowElements.length; i++) {
+      var values2 = st.overflowElements[i];
       values2.myHilightSpan.remove();
       values2.myHilightSpan = null;
       values2.docsFirstChild.nodeValue = values2.childsNodeValue;
@@ -7880,36 +7905,36 @@
     st.overflowElements = [];
   }
   function getLocationByIndex(ev_CharIndex, customOffset = null) {
-    var i2 = 0;
+    var i = 0;
     var set = false;
     if (customOffset == null) {
       customOffset = G.beforelastoffset;
     }
-    for (; i2 < G.spanxLocations.length - 1; i2++) {
-      if (G.nodesToWords[G.spanxLocations[i2 + 1]] == null && i2 + 2 == G.spanxLocations.length || G.nodesToWords[G.spanxLocations[i2 + 1]] > customOffset + ev_CharIndex) {
+    for (; i < G.spanxLocations.length - 1; i++) {
+      if (G.nodesToWords[G.spanxLocations[i + 1]] == null && i + 2 == G.spanxLocations.length || G.nodesToWords[G.spanxLocations[i + 1]] > customOffset + ev_CharIndex) {
         set = true;
         break;
       }
     }
-    return { i: i2, set };
+    return { i, set };
   }
   function whatIsTheCurrentNode(ev_CharIndexOrNode, outOfBounds = false, result = null) {
     if (G.readingFromOCR) {
       return -1;
     }
-    let i2, set;
+    let i, set;
     if (ev_CharIndexOrNode?.id != null) {
       const nodeExtraIndex = ev_CharIndexOrNode.id;
-      i2 = G.alldescendantsToSpanid[nodeExtraIndex] ?? -1;
-      if (i2 === -1) return -1;
+      i = G.alldescendantsToSpanid[nodeExtraIndex] ?? -1;
+      if (i === -1) return -1;
       set = result?.set ?? true;
     } else {
       let myRes = result ?? getLocationByIndex(ev_CharIndexOrNode);
-      i2 = myRes.i;
+      i = myRes.i;
       set = myRes.set;
     }
-    while (G.nodesToWords[G.spanxLocations[i2]] == -1 && i2 > 0) i2--;
-    if (G.lastHilight !== -1 && G.lastHilight !== i2) {
+    while (G.nodesToWords[G.spanxLocations[i]] == -1 && i > 0) i--;
+    if (G.lastHilight !== -1 && G.lastHilight !== i) {
       if (G.lastDoc?.firstChild != null && G.myHilightSpan != null) {
         st.highlightRemoved = true;
         if (outOfBounds) {
@@ -7927,17 +7952,17 @@
       }
     }
     if (set) {
-      const id = G.spanidOfAlldescendants[i2];
-      if (G.lastHilight !== i2) G.lastDoc = null;
-      for (let j = 0; j < st.allSelectedNodes.length && G.lastHilight !== i2; j++) {
+      const id = G.spanidOfAlldescendants[i];
+      if (G.lastHilight !== i) G.lastDoc = null;
+      for (let j = 0; j < st.allSelectedNodes.length && G.lastHilight !== i; j++) {
         const lookingFor = st.allSelectedNodes[j]?.dom?.firstChild;
         if (lookingFor === G.alldescendants[id]) {
           G.lastDoc = st.allSelectedNodes[j]?.dom ?? st.allSelectedNodes[j];
-          G.lastHilight = i2;
+          G.lastHilight = i;
           return j;
         }
       }
-      G.lastHilight = i2;
+      G.lastHilight = i;
       return -1;
     }
     return -1;
@@ -7958,7 +7983,7 @@
         if (G.doc.firstChild != null) {
           G.myHilightSpan = partialNode(G.doc.firstChild, "", "myHighlight" + G.lastHilight, G.doc.firstChild);
           G.innerElements = [];
-          for (let i2 = 0; i2 < 5; i2++) {
+          for (let i = 0; i < 5; i++) {
             let el2 = document.createElement("customreadxhspan");
             G.innerElements.push(el2);
             G.myHilightSpan.appendChild(el2);
@@ -8242,8 +8267,8 @@
               try {
                 var sd;
                 var myChildNodes = G.myHilightSpan.parentNode.childNodes;
-                loop1: for (let i2 = 0; myChildNodes && i2 < myChildNodes.length; i2++) {
-                  var subChild = myChildNodes[i2].childNodes;
+                loop1: for (let i = 0; myChildNodes && i < myChildNodes.length; i++) {
+                  var subChild = myChildNodes[i].childNodes;
                   for (let j = 0; subChild && j < subChild.length; j++) {
                     if (subChild[j].id == id) {
                       sd = subChild[j];
@@ -8288,8 +8313,8 @@
         let startLoc = 0;
         let endLoc = 0;
         let range = document.createRange();
-        for (let i2 = 0; i2 < st.words.length; i2++) {
-          endLoc += st.words[i2].length;
+        for (let i = 0; i < st.words.length; i++) {
+          endLoc += st.words[i].length;
           range.setStart(c1, startLoc);
           range.setEnd(c1, endLoc);
           endLoc++;
@@ -8325,13 +8350,13 @@
       }
       let start = 0;
       let end = -1;
-      txt = "";
-      for (let i2 = 0; i2 < st.words.length; i2++) {
-        txt += st.words[i2] + " ";
-        if (startIndex == i2) {
+      let txt = "";
+      for (let i = 0; i < st.words.length; i++) {
+        txt += st.words[i] + " ";
+        if (startIndex == i) {
           start = txt.length;
         }
-        if (endIndex - 1 == i2) {
+        if (endIndex - 1 == i) {
           end = txt.length;
         }
       }
@@ -8422,8 +8447,8 @@
     G.tailRemapped = false;
     G.finalClipPlaying = false;
     G.audioTracker++;
-    for (var i2 = 0; i2 < G._audio.length; i2++) {
-      G._audio[i2] = null;
+    for (var i = 0; i < G._audio.length; i++) {
+      G._audio[i] = null;
     }
     sessions.forEach((s) => {
       s.state = "idle";
@@ -8431,26 +8456,26 @@
     });
     currentSession = null;
   }
-  function SynthesisSpeakMessage(SpeechSynthesisMessage3, fromPlay = false) {
+  function SynthesisSpeakMessage(SpeechSynthesisMessage2, fromPlay = false) {
     if (G.serverAddress && G.serverAddress.trim().length > 0) {
       if (G.usePopupServer) {
         let msg = "readx continue playaudiofromserver";
         if (fromPlay) {
           msg = "readx playaudiofromserver";
         }
-        let text = SpeechSynthesisMessage3.text;
+        let text = SpeechSynthesisMessage2.text;
         G.playingInPopup = true;
-        sendMessageToBackground({ msg, useTabInsteadofPopup: G.useTabInsteadofPopup, speakerId: G.speakerId, serverAddress: G.serverAddress, text, originalText: SpeechSynthesisMessage3.text, authKey: G.authKey, voiceHash: G.pitch, myID: G.readx_identification });
+        sendMessageToBackground({ msg, useTabInsteadofPopup: G.useTabInsteadofPopup, speakerId: G.speakerId, serverAddress: G.serverAddress, text, originalText: SpeechSynthesisMessage2.text, authKey: G.authKey, voiceHash: G.pitch, myID: G.readx_identification });
       } else {
         G.playingInPopup = false;
-        contactServer(SpeechSynthesisMessage3.text).then(() => {
+        contactServer(SpeechSynthesisMessage2.text).then(() => {
         }).catch((error) => {
           console.error("Error in contactServer:", error);
         });
       }
     } else {
       G.playingInPopup = false;
-      speechSynthesis.speak(SpeechSynthesisMessage3);
+      speechSynthesis.speak(SpeechSynthesisMessage2);
     }
   }
   function updateCurrentAudioState() {
@@ -8508,9 +8533,9 @@
             const lastHighlightTime = piperData[st.highLightedInx].synthesizedTimeIndex;
             start = currentTime >= lastHighlightTime ? st.highLightedInx : 0;
           }
-          for (let i2 = start; i2 < piperData.length; i2++) {
-            if (currentTime >= piperData[i2].synthesizedTimeIndex) {
-              highlightIndex = i2;
+          for (let i = start; i < piperData.length; i++) {
+            if (currentTime >= piperData[i].synthesizedTimeIndex) {
+              highlightIndex = i;
             } else {
               break;
             }
@@ -8589,7 +8614,7 @@
       if (!G.usePopupServer) {
         G.usePopupServer = true;
         G.playingInPopup = true;
-        SynthesisSpeakMessage(SpeechSynthesisMessage2, true);
+        SynthesisSpeakMessage(SpeechSynthesisMessage, true);
       }
       throw error;
     }
@@ -8785,8 +8810,8 @@
           G.richCaretIndex = 0;
         }
         let canJustToggle = false;
-        for (var i2 = 0; i2 < G.alldescendants.length; i2++) {
-          if (G.lastParagraphs[G.lastParagraphs.length - 1] === G.alldescendants[i2]) {
+        for (var i = 0; i < G.alldescendants.length; i++) {
+          if (G.lastParagraphs[G.lastParagraphs.length - 1] === G.alldescendants[i]) {
             canJustToggle = true;
           }
         }
@@ -8929,7 +8954,7 @@
     G.currentAudio = -1;
     st.repeatOffender = -1;
     G.pitch = 1;
-    !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage2, true);
+    !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage, true);
     setEmergency_rescan_count(0);
     if (G.trackChanges && G.emergencyRescanEnabled) {
       G.ignorechanges = 0;
@@ -8992,7 +9017,7 @@
     }
     var tmpCharIndex = computeCharIndexAndLength(0, 0, false);
     updateEmergency_rescan_obj(tmpCharIndex);
-    for (let i2 = 0; i2 < tmpCharIndex; i2++) {
+    for (let i = 0; i < tmpCharIndex; i++) {
       current2 = current2.next;
     }
     while (current2 != null && iter < G.offset - G.lastoffset) {
@@ -9004,16 +9029,16 @@
       msgStr = msgStr.replace(/[\u2018\u2019]/g, "'");
       msgStr = msgStr.replace(/\u00A0/g, " ");
       if (G.readMultipleNodes) {
-        let regex2 = new RegExp(G.spaceAlternative, "g");
-        msgStr = msgStr.replace(regex2, " ");
-        regex2 = new RegExp(/\n/, "gm");
-        msgStr = msgStr.replace(regex2, " ");
+        let regex = new RegExp(G.spaceAlternative, "g");
+        msgStr = msgStr.replace(regex, " ");
+        regex = new RegExp(/\n/, "gm");
+        msgStr = msgStr.replace(regex, " ");
       }
     } catch (Ex) {
       console.log(Ex);
     }
-    SpeechSynthesisMessage2.volume = 1;
-    SpeechSynthesisMessage2.rate = G.speechRate;
+    SpeechSynthesisMessage.volume = 1;
+    SpeechSynthesisMessage.rate = G.speechRate;
     let currentDetectedLang = langDetector(msgStr);
     values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
     currentDetectedLang = values.voiceChange;
@@ -9031,13 +9056,13 @@
       myOnEnd(null, true);
       return false;
     }
-    SpeechSynthesisMessage2.pitch = 1;
-    SpeechSynthesisMessage2.text = msgStr;
+    SpeechSynthesisMessage.pitch = 1;
+    SpeechSynthesisMessage.text = msgStr;
     var selectedVoice = voices2[currentDetectedLang];
     if (selectedVoice) {
-      SpeechSynthesisMessage2.voice = voices2[currentDetectedLang];
-      SpeechSynthesisMessage2.voiceURI = selectedVoice.voiceURI;
-      SpeechSynthesisMessage2.lang = selectedVoice.lang;
+      SpeechSynthesisMessage.voice = voices2[currentDetectedLang];
+      SpeechSynthesisMessage.voiceURI = selectedVoice.voiceURI;
+      SpeechSynthesisMessage.lang = selectedVoice.lang;
     }
     if (G.outputWhatIsBeingRead) {
       console.log("READING:");
@@ -9170,7 +9195,7 @@
         G.richCaretIndex = G.lastoffset;
       }
       G.lastoffset = G.offset;
-      !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage2);
+      !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage);
       G.delayedClickPressed = false;
     } else if (G.serverAddress?.trim() && !G.usePopupServer) {
       G.finalClipPlaying = true;
@@ -9220,9 +9245,9 @@
   function verifyTarget(e) {
     var tar1 = document.elementsFromPoint(e.x, e.y);
     var target = tar1[0];
-    for (let i2 = 0; i2 < tar1.length; i2++) {
-      if (tar1[i2].className != null && tar1[i2].className != "highlight-wrap" && tar1[i2].className != "") {
-        target = tar1[i2];
+    for (let i = 0; i < tar1.length; i++) {
+      if (tar1[i].className != null && tar1[i].className != "highlight-wrap" && tar1[i].className != "") {
+        target = tar1[i];
         break;
       }
     }
@@ -9326,10 +9351,10 @@
       },
       function(data) {
         let str = window.location.href;
-        let regex2 = /.*?\w+\//;
-        let myUrl = str.match(regex2);
+        let regex = /.*?\w+\//;
+        let myUrl = str.match(regex);
         var regEx = new RegExp("\n?" + myUrl + "=>.*", "ig");
-        spacetoplay = data.spacetoplay;
+        let spacetoplay = data.spacetoplay;
         spacetoplay = spacetoplay.replace(regEx, "");
         spacetoplay += "\n" + myUrl + "=>" + value;
         spacetoplay = spacetoplay.trim();
@@ -9352,8 +9377,8 @@
     let totalHref = "";
     let myUrl = str;
     let additionalValue = "";
-    let regex2 = /.*?\w+\//;
-    let firstPartOfmyUrl = str.match(regex2) + "";
+    let regex = /.*?\w+\//;
+    let firstPartOfmyUrl = str.match(regex) + "";
     let btnArr = [];
     try {
       btnArr = document.querySelectorAll("." + value.replace(/ /g, "."));
@@ -9362,10 +9387,10 @@
       totalHref = check.href;
       additionalValue = check.value;
     }
-    for (let i2 = 0; i2 < btnArr.length; i2++) {
-      let btnText = btnArr[i2].innerText.trim().replace(/\s+/g, " ");
+    for (let i = 0; i < btnArr.length; i++) {
+      let btnText = btnArr[i].innerText.trim().replace(/\s+/g, " ");
       if (v2 == void 0 || v2.trim().indexOf(btnText) >= 0) {
-        let check = CheckHref(btnArr[i2]);
+        let check = CheckHref(btnArr[i]);
         totalHref = check.href;
         additionalValue = check.value;
         break;
@@ -9373,11 +9398,11 @@
     }
     if (totalHref != void 0 && totalHref.length > 0 && totalHref.indexOf(firstPartOfmyUrl) == 0) {
       let j = firstPartOfmyUrl.length;
-      for (let i2 = firstPartOfmyUrl.length; i2 < str.length && i2 < totalHref.length; i2++) {
-        if (str[i2] != totalHref[i2]) {
+      for (let i = firstPartOfmyUrl.length; i < str.length && i < totalHref.length; i++) {
+        if (str[i] != totalHref[i]) {
           break;
-        } else if (str[i2] == "/") {
-          j = i2 + 1;
+        } else if (str[i] == "/") {
+          j = i + 1;
         }
         myUrl = str.substring(0, j);
       }
@@ -9418,15 +9443,15 @@
       }
     }
     if (el2.href == void 0 && el2.children.length > 0) {
-      for (let i2 = 0; i2 < el2.children.length; i2++) {
-        if (el2.children[i2].href != void 0) {
-          if (isString(el2.children[i2].href)) {
+      for (let i = 0; i < el2.children.length; i++) {
+        if (el2.children[i].href != void 0) {
+          if (isString(el2.children[i].href)) {
             return {
-              value: " :nth-child(" + (i2 + 1) + ")",
-              href: el2.children[i2].href
+              value: " :nth-child(" + (i + 1) + ")",
+              href: el2.children[i].href
             };
           } else {
-            return { value: " :nth-child(" + (i2 + 1) + ")", href: void 0 };
+            return { value: " :nth-child(" + (i + 1) + ")", href: void 0 };
           }
         }
       }
@@ -9437,8 +9462,8 @@
     var hwrappersLength = document.getElementsByClassName("highlight-wrap").length;
     var hwrappers = document.getElementsByClassName("highlight-wrap");
     if (hwrappersLength > 0) {
-      for (var i2 = hwrappersLength - 1; i2 >= 0; i2--) {
-        hwrappers[i2].remove();
+      for (var i = hwrappersLength - 1; i >= 0; i--) {
+        hwrappers[i].remove();
       }
     }
   }
@@ -9449,9 +9474,9 @@
       return;
     }
     if (request.action === "getSelection") {
-      const selection2 = window.getSelection().toString();
-      if (selection2.trim() !== "") {
-        sendResponse({ text: selection2 });
+      const selection = window.getSelection().toString();
+      if (selection.trim() !== "") {
+        sendResponse({ text: selection });
       }
       return true;
     }
@@ -9622,28 +9647,28 @@
       setTargetBufferVariables();
     }
     let wholeStr = "";
-    for (let i2 = 0; i2 < G._ultra_descendants.length; i2++) {
-      if (checkAllParents(G._ultra_descendants[i2])) {
+    for (let i = 0; i < G._ultra_descendants.length; i++) {
+      if (checkAllParents(G._ultra_descendants[i])) {
         continue;
       }
       if (!passedValue) {
-        let tmpStr = G._ultra_descendants[i2].nodeValue;
+        let tmpStr = G._ultra_descendants[i].nodeValue;
         if (trimmer(tmpStr).length > 0) {
           wholeStr += tmpStr.trim() + " ";
           wholeStr = wholeStr.replace(/\s{2,}/g, " ");
           if (wholeStr.length > 300) {
-            i2 = G._ultra_descendants.length + 1;
+            i = G._ultra_descendants.length + 1;
           }
         }
       }
       if (passedValue && passedValue[0] == G.myHandle) {
         if (resumeStr && reg) {
-          if (G._ultra_descendants[i2].nodeValue != null && G._ultra_descendants[i2].nodeValue.match(reg)) {
-            processClickEventFromMessage(i2, false);
+          if (G._ultra_descendants[i].nodeValue != null && G._ultra_descendants[i].nodeValue.match(reg)) {
+            processClickEventFromMessage(i, false);
             return;
           }
         } else {
-          processClickEventFromMessage(i2, true);
+          processClickEventFromMessage(i, true);
           return;
         }
       }
@@ -9668,18 +9693,18 @@
     G._maximumChars = 700;
     G.isEdge = true;
   }
-  SpeechSynthesisMessage2.onend = function(event) {
+  SpeechSynthesisMessage.onend = function(event) {
     setTimeout(() => {
       myOnEnd(event);
     }, 10);
   };
-  SpeechSynthesisMessage2.onerror = (event) => {
+  SpeechSynthesisMessage.onerror = (event) => {
     console.log(`Error: ${event.error}`);
     if (G.canceled == false) {
       togglePlayButton();
     }
   };
-  SpeechSynthesisMessage2.onboundary = function(event) {
+  SpeechSynthesisMessage.onboundary = function(event) {
     if (event.name == "word") {
       myOnBoundary(event);
     }

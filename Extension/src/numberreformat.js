@@ -335,7 +335,7 @@ export function replaceNumbers(input) {
 }
 
 
-function romanToInt(roman) {
+export function romanToInt(roman) {
   const romanMap = {
       'I': 1,
       'V': 5,

@@ -635,7 +635,7 @@ export function needsHighlightTest( offset, lastoffset, beforelastoffset) {
     let ff = findNewLine(offset, lastoffset, beforelastoffset);
     
     let spanLen = G.spanxLocations?.length ?? 0;
-    for (i = 0; i < spanLen - 1; i++) {
+    for (let i = 0; i < spanLen - 1; i++) {
       if (G.spanxLocations[i + 1] <= G.wordsToNodes[ff]) {
       } else {
         //fix for out of bounds by 1 G.offset at end of file.
@@ -1436,8 +1436,8 @@ export function measureChild(c1, n1, wordAt) {
 
     let start = 0;
     let end = -1;
+    let txt = "";
 
-    txt = "";
     for (let i = 0; i < st.words.length; i++) {
       txt += st.words[i] + " ";
       if (startIndex == i) {

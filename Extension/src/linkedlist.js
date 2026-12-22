@@ -1,5 +1,6 @@
 import { G } from './globalvars.js';
-import{ replaceNumbers } from './numberreformat.js'
+import{ replaceNumbers, romanToInt } from './numberreformat.js'
+
 
 class LinkNode {
   constructor(data, realIndex, extra = null, next = null, lastIndex = null) {
@@ -160,7 +161,7 @@ export class LinkedList {
 }
 
 export function insertListToTail(str, start = 0) {
-  extra = { nodeIndex: G._allDescendantsCounter };
+  const extra = { nodeIndex: G._allDescendantsCounter };
   for (var i = 0; i < str.length; i++) {
     let index = start;
     if (start < 0) {
@@ -176,7 +177,7 @@ export function replaceValuesInList(linkedList) {
   var OriginalStr = linkedList.giveMeTheString();
   for (const [key, value] of Object.entries(G.replaceDictionary)) {
     try {
-      regex = new RegExp(G.spaceAlternative, "g");
+      const regex = new RegExp(G.spaceAlternative, "g");
       OriginalStr = OriginalStr.replace(regex, " ");
       OriginalStr = processKeyValuesForReplace(key, value, linkedList, OriginalStr);
     } catch (ex) {

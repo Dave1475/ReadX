@@ -665,8 +665,7 @@ export function mapSpanX() {
   var current = G._globalLinkedList?.next;
   var nodeIndex = -1;
   let mapIndexOffset = 0;
-  i = 0;
-
+  
   while (current != null) {
     G.nodesToWords[curLength] = curLength;
     G.wordsToNodes[curLength] = curLength;

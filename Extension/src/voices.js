@@ -173,8 +173,6 @@ var interval = setInterval(function () {
   /*console.log("voices");*/
   voices = speechSynthesis.getVoices();
 
-  //SpeechSynthesisMessage.voice = voices[G.currentVoice];
-
   if (voices.length) clearInterval(interval);
   else return;
 }, 100);

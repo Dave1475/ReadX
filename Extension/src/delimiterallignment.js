@@ -482,7 +482,7 @@ function parseKokoroData(inputText, text) {
   }
 
 
-  for( i = 0; i < result.length -1 ; i++){
+  for( let i = 0; i < result.length -1 ; i++){
     if (result[i].synthesizedTimeIndex == result[i+1].synthesizedTimeIndex ){
       result[i+1].charLength =   result[i+1].charIndex - result[i].charIndex + result[i+1].charLength;
       result[i+1].charIndex = result[i].charIndex;

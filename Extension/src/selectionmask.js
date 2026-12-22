@@ -165,7 +165,7 @@ function saveSpaceToPlayselection(value) {
       let myUrl = str.match(regex);
       var regEx = new RegExp("\n?" + myUrl + "=>" + ".*", "ig");
 
-      spacetoplay = data.spacetoplay;
+      let spacetoplay = data.spacetoplay;
       spacetoplay = spacetoplay.replace(regEx, "");
 
       spacetoplay += "\n" + myUrl + "=>" + value;
