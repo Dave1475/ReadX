@@ -4658,80 +4658,98 @@
     }
     try {
       const settingsButton = document.createElement("button");
+      settingsButton.type = "button";
       settingsButton.textContent = "...";
-      settingsButton.addEventListener("click", openDialog);
-      node.appendChild(settingsButton);
-      const dialog = document.createElement("dialog");
-      G.Mydialog = dialog;
-      dialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
-      const form = document.createElement("form");
-      form.method = "dialog";
-      const selectList = document.createElement("select");
-      const speedInput = document.createElement("input");
-      speedInput.type = "range";
-      speedInput.min = "50";
-      speedInput.max = "200";
-      speedInput.step = "10";
-      speedInput.value = G.speechRate * 100;
-      const speedLabel = document.createElement("span");
-      speedLabel.textContent = G.speechRate;
-      speedInput.addEventListener("input", () => {
-        speedLabel.textContent = speedInput.value / 100;
-      });
-      const okButton = document.createElement("button");
-      okButton.textContent = "OK";
-      okButton.value = "ok";
-      const cancelButton = document.createElement("button");
-      cancelButton.textContent = "Cancel";
-      cancelButton.value = "cancel";
-      const menu = document.createElement("menu");
-      menu.style.textAlign = "right";
-      menu.append(okButton, " ", cancelButton);
-      form.append(
-        "Change Voice",
-        document.createElement("p"),
-        selectList,
-        document.createElement("p"),
-        speedInput,
-        speedLabel,
-        menu
-      );
-      dialog.appendChild(form);
-      node.appendChild(dialog);
-      chrome.storage.local.get({ onnxVoiceList: [] }, ({ onnxVoiceList }) => {
-        const current = G.voiceName.replace(/\\/g, "").trim();
-        const names = [
-          ...onnxVoiceList.map((v) => v.voiceName),
-          ...refreshVoices().map((v) => v.name)
-        ];
-        let selected = names.indexOf(current);
-        if (selected < 0) selected = names.findIndex((n) => n.includes(current));
-        const voicelen = onnxVoiceList.length;
-        names.forEach((name, i) => {
-          if (i < voicelen && !onnxVoiceList[i]?.voiceName.startsWith("Remote -") && onnxVoiceList[i]?.needsDownload) return;
-          selectList.add(new Option(name, i, false, i === selected));
-        });
-      });
-      dialog.addEventListener("close", () => {
-        st.dialogIsOpen = false;
-        if (dialog.returnValue !== "ok") return;
-        dialog.returnValue = "";
-        G.speechRate = speedInput.value / 100;
-        const update2 = { voiceSeed: Number(speedInput.value) };
-        const option = selectList.selectedOptions[0];
-        if (option) {
-          update2.voiceName = regexEscape(option.text);
-          update2.voiceIndex = option.value;
-          chrome.runtime.sendMessage({
-            type: "setCondition",
-            value: option.text.includes("WebGPU") || option.text.startsWith("Remote")
-          });
+      let dialog = null;
+      settingsButton.addEventListener("click", (event) => {
+        try {
+          if (!dialog?.isConnected) {
+            dialog = createDialog();
+            node.appendChild(dialog);
+          }
+          G.Mydialog = dialog;
+          openDialog(event);
+        } catch (ex) {
+          console.log(ex);
         }
-        chrome.storage.local.set(update2, loadPresets);
       });
+      node.appendChild(settingsButton);
     } catch (ex) {
       console.log(ex);
     }
+  }
+  function createDialog() {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("style", "font-size:initial;transform:translate(0, -50%);top:50%;margin:0 auto;");
+    const form = document.createElement("form");
+    form.method = "dialog";
+    const selectList = document.createElement("select");
+    const speedInput = document.createElement("input");
+    speedInput.type = "range";
+    speedInput.min = "50";
+    speedInput.max = "200";
+    speedInput.step = "10";
+    speedInput.value = G.speechRate * 100;
+    const speedLabel = document.createElement("span");
+    speedLabel.textContent = G.speechRate;
+    speedInput.addEventListener("input", () => {
+      speedLabel.textContent = speedInput.value / 100;
+    });
+    const okButton = document.createElement("button");
+    okButton.textContent = "OK";
+    okButton.value = "ok";
+    const cancelButton = document.createElement("button");
+    cancelButton.textContent = "Cancel";
+    cancelButton.value = "cancel";
+    const menu = document.createElement("menu");
+    menu.style.textAlign = "right";
+    menu.append(okButton, " ", cancelButton);
+    form.append(
+      "Change Voice",
+      document.createElement("p"),
+      selectList,
+      document.createElement("p"),
+      speedInput,
+      speedLabel,
+      menu
+    );
+    dialog.appendChild(form);
+    dialog.addEventListener("close", () => {
+      st.dialogIsOpen = false;
+      dialog.remove();
+      if (dialog.returnValue !== "ok") return;
+      G.speechRate = speedInput.value / 100;
+      const update2 = { voiceSeed: Number(speedInput.value) };
+      const option = selectList.selectedOptions[0];
+      if (option) {
+        update2.voiceName = regexEscape(option.text);
+        update2.voiceIndex = option.value;
+        chrome.runtime.sendMessage({
+          type: "setCondition",
+          value: option.text.includes("WebGPU") || option.text.startsWith("Remote")
+        });
+      }
+      chrome.storage.local.set(update2, loadPresets);
+    });
+    populateVoices(selectList);
+    return dialog;
+  }
+  function populateVoices(selectList) {
+    chrome.storage.local.get({ onnxVoiceList: [] }, async ({ onnxVoiceList }) => {
+      const heartCached = await chrome.runtime.sendMessage({ type: "isHeartCached" }).catch(() => false);
+      const current = G.voiceName.replace(/\\/g, "").trim();
+      const names = [
+        ...onnxVoiceList.map((v) => v.voiceName),
+        ...refreshVoices().map((v) => v.name)
+      ];
+      let selected = names.indexOf(current);
+      if (selected < 0) selected = names.findIndex((n) => n.includes(current));
+      const voicelen = onnxVoiceList.length;
+      names.forEach((name, i) => {
+        if (i < voicelen && !name.startsWith("Remote -") && onnxVoiceList[i].needsDownload && !(heartCached && name === "Onnx - Af heart WASM (beta)")) return;
+        selectList.add(new Option(name, i, false, i === selected));
+      });
+    });
   }
   function openDialog(e) {
     e.preventDefault();

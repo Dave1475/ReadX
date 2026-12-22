@@ -493,6 +493,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     return true; 
   }
 
+  if (request.type === "isHeartCached") {
+    isModelCached("https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx")
+      .then(sendResponse);
+    return true;
+  }
+
   if (request.type === "CAPTURE_VISIBLE") {
     chrome.tabs.captureVisibleTab(
       sender.tab.windowId,
@@ -904,6 +910,35 @@ function isMobileBrowser() {
   }
 }
 
+async function isModelCached(url) {
+  try {
+    const dbs = await indexedDB.databases();
+    if (!dbs.some((d) => d.name === "model-cache")) return false;
+
+    const db = await new Promise((res, rej) => {
+      const req = indexedDB.open("model-cache");
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+
+    try {
+      if (!db.objectStoreNames.contains("models")) return false;
+
+      const count = await new Promise((res, rej) => {
+        const req = db.transaction("models").objectStore("models").count(url);
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+
+      return count > 0;
+    } finally {
+      db.close();
+    }
+  } catch {
+    return false;
+  }
+}
+
 ///////////////////
 ///////////////////
 ///////////////////
@@ -1295,7 +1330,7 @@ async function askToDownload(request) {
       // onnxblob was already downloaded above.
       // Save the ArrayBuffer in the same cache used by the worker.
       const db = await new Promise((resolve, reject) => {
-        const req = indexedDB.open("model-cache", 1);
+      const req = indexedDB.open("model-cache", 1);
 
         req.onupgradeneeded = () => {
           if (!req.result.objectStoreNames.contains("models")) {
