@@ -51,7 +51,19 @@ function handleOffscreenIdle() {
   return { close: true };
 }
 
-async function createOffscreenDocumentIfNeeded() {
+
+async function createOffscreenDocumentIfNeeded(_){
+  
+   if (typeof chrome.offscreen === 'undefined') {
+    await import(chrome.runtime.getURL("piper/ocr-offscreen.js"));
+    await import(chrome.runtime.getURL("piper/offscript.js"));
+    await import(chrome.runtime.getURL("piper/chunky.js"));
+   }else{
+    chromeCreateOffscreenDocumentIfNeeded();
+   }
+}
+
+async function chromeCreateOffscreenDocumentIfNeeded() {
 
    while (offscreenClosing) await offscreenClosing;   // a close is in progress: wait, then recreate
   lastOffscreenTouch = Date.now();    
@@ -82,11 +94,16 @@ async function createOffscreenDocumentIfNeeded() {
   await creating;
 }
 
-// Then send messages to the offscreen document to run inference
-
-/*chrome.action.onClicked.addListener((tab) => {
-  activateExtention();
-});*/
+// Firefox has no offscreen document: the code runs in this page, and
+// runtime.sendMessage never reaches listeners in the sender's own page.
+async function runInOffscreen(message) {
+  if (typeof chrome.offscreen !== 'undefined') {
+    return chrome.runtime.sendMessage(message);
+  }
+  if (message.type === "RUN_OCR") return globalThis.processImage(message.payload);
+  if (message.type === "customMessage") return globalThis.handleCustomMessage(message);
+  throw new Error("Unknown message type: " + message.type);
+}
 
 function activateExtention() {
   chrome.storage.local.get({ onOff: "off" }, function (data) {
@@ -360,7 +377,7 @@ async function runOCRWithRetry(payload, maxRetries = 3, delayMs = 350) {
       await createOffscreenDocumentIfNeeded();
 
       // 2. Send OCR request
-      result = await chrome.runtime.sendMessage({ type: "RUN_OCR", payload });
+      result = await runInOffscreen({ type: "RUN_OCR", payload });
 
       // 3. Check for valid response
       if (result && result.checksum === result.text?.length) {
@@ -532,27 +549,29 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 
         let retried = false;
         async function sendMessage() {
-          chrome.runtime.sendMessage({ type: "customMessage", target: "offscreen", data: text, onnxVoiceList: onnxVoiceListItem, speed, voice_hash: pitch, webGPUAvailable }, async (response) => {
-            const audioData = response?.audio || response?.audioBytes;
-            const invalid = chrome.runtime.lastError || !response || !audioData || audioData.length !== response.checksum;
+          const response = await runInOffscreen({   type: "customMessage", target: "offscreen", data: text, 
+                                                    onnxVoiceList: onnxVoiceListItem, speed, 
+                                                    voice_hash: pitch, webGPUAvailable })
+          .catch((err) => ({ error: err.message }));
+          const audioData = response?.audio || response?.audioBytes;
+          const invalid = !response || !audioData || audioData.length !== response.checksum;
             
-            if (invalid) {
-              if (!retried) {
-                retried = true;
-                await createOffscreenDocumentIfNeeded();
-                sendMessage();
-              } else {
-                sendResponse(response); // send what we got, even if bad
-                pipertime = 1;
-                restoreTimeout();
-              }
+          if (invalid) {
+            if (!retried) {
+              retried = true;
+              await createOffscreenDocumentIfNeeded();
+              sendMessage();
             } else {
-              response.attempts = retried == false ? "1" : "2";
-              sendResponse(response);
+              sendResponse(response); // send what we got, even if bad
               pipertime = 1;
               restoreTimeout();
             }
-          });
+          } else {
+            response.attempts = retried == false ? "1" : "2";
+            sendResponse(response);
+            pipertime = 1;
+            restoreTimeout();
+          }
         }
 
         chrome.storage.local.get(

@@ -223,3 +223,6 @@ async function processImage({ dataUrl, rect, hasSeparator, selectedLang, dpr }) 
     return { text: safeData.text, data: safeData, checksum: safeData.text.length };
   }
 }
+
+// Firefox loads this file as a module, so share what other files call.
+globalThis.processImage = processImage;

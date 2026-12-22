@@ -1107,3 +1107,6 @@ function openDatabase() {
     request.onerror = () => reject(request.error);
   });
 }
+
+// Firefox loads this file as a module, so share what other files call.
+globalThis.handleCustomMessage = handleCustomMessage;

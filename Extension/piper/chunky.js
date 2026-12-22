@@ -367,3 +367,6 @@ function mergeChunksWithIndices(chunks, maxChunkSize) {
   
   return mergedChunks;
 }
+
+// Firefox loads this file as a module, so share what other files call.
+globalThis.chunkTextWithIndices = chunkTextWithIndices;
