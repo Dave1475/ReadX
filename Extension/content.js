@@ -4706,8 +4706,9 @@
         ];
         let selected = names.indexOf(current);
         if (selected < 0) selected = names.findIndex((n) => n.includes(current));
+        const voicelen = onnxVoiceList.length;
         names.forEach((name, i) => {
-          if (onnxVoiceList[i]?.needsDownload) return;
+          if (i < voicelen && !onnxVoiceList[i]?.voiceName.startsWith("Remote -") && onnxVoiceList[i]?.needsDownload) return;
           selectList.add(new Option(name, i, false, i === selected));
         });
       });
