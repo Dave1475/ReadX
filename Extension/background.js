@@ -4,6 +4,11 @@
 
 "use strict";
 
+// Promise-returning calls use `api`: Firefox MV2's chrome.* only takes callbacks.
+const api = globalThis.browser ?? globalThis.chrome;
+// MV3 calls it action, MV2 calls it browserAction.
+const actionApi = api.action ?? api.browserAction;
+
 var enabled = true;
 var currentReadingTab = -1;
 var lastKnownReadingTab = -1;
@@ -109,7 +114,7 @@ function activateExtention() {
   chrome.storage.local.get({ onOff: "off" }, function (data) {
     if (data.onOff === "on") {
       chrome.storage.local.set({ onOff: "off", isPlaying: "off" }, function () {
-        chrome.action.setIcon({
+        actionApi.setIcon?.({
           path: {
             16: "images/gray16.png",
             48: "images/gray48.png",
@@ -126,7 +131,7 @@ function activateExtention() {
       });
     } else {
       chrome.storage.local.set({ onOff: "on", isPlaying: "off" }, function () {
-        chrome.action.setIcon({
+        actionApi.setIcon?.({
           path: {
             16: "images/get_started16.png",
             48: "images/get_started48.png",
@@ -146,7 +151,7 @@ function activateExtention() {
   });
 }
 
-chrome.commands.onCommand.addListener((command) => {
+chrome.commands?.onCommand.addListener((command) => {
   //TODO handle event
   if (command === "activateextension") {
     activateExtention();
@@ -177,7 +182,7 @@ function notifyStopedReadingIfReadingTabMoved(details) {
 
 async function sendMessageToChild(message) {
   let queryOptions = { active: true, lastFocusedWindow: true };
-  let [tab] = await chrome.tabs.query(queryOptions);
+  let [tab] = await api.tabs.query(queryOptions);
   if (tab) {
     if (!/\/\/extensions/.test(tab.url) && !/\/\/newtab/.test(tab.url)) {
       setTimeout(function () {
@@ -194,7 +199,7 @@ async function sendMessageToChild(message) {
 async function sendMessageToSender(message, msg, sendToEveryone = false) {
   if (!isMobileBrowser() || sendToEveryone) {
     setTimeout(function () {
-      chrome.runtime
+      api.runtime
         .sendMessage({
           msg: msg,
           data: {
@@ -235,7 +240,7 @@ async function sendMessageToSender(message, msg, sendToEveryone = false) {
 // only happens when addon is switched on or off
 async function sendMessageToOthers(message) {
   let queryOptions = {};
-  let tabs = await chrome.tabs.query(queryOptions);
+  let tabs = await api.tabs.query(queryOptions);
 
   if (tabs[0]) {
     for (var i = 0; i < tabs.length; i++) {
@@ -285,7 +290,7 @@ function setIsPlaying(playing) {
 }
 
 let lastSelectedText = "";
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.contextMenus?.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "conditionalAction") {
     chrome.tabs.sendMessage(tab.id, { action: "getSelection" }, (response) => {
 
@@ -462,7 +467,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
       try {
 
         // 1. Fetch the absolute latest state of the calling tab
-        const currentTabState = await chrome.tabs.get(sender.tab.id);
+        const currentTabState = await api.tabs.get(sender.tab.id);
 
         // 2. Make sure the tab is still the active one in its window 
         // (in case the user switched tabs in the last millisecond)
@@ -471,7 +476,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
         }
 
         // If this throws (e.g., on a chrome:// page), it gets caught immediately
-        const dataUrl = await chrome.tabs.captureVisibleTab(sender.tab.windowId);
+        const dataUrl = await api.tabs.captureVisibleTab(sender.tab.windowId);
 
         
         const ocrResult = await runOCRWithRetry({
@@ -772,7 +777,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
           );
           if (reformatTab) {
             chrome.tabs.update(reformatTab.id, { active: true });
-            chrome.windows.update(reformatTab.windowId, { focused: true });
+            chrome.windows?.update(reformatTab.windowId, { focused: true });
           } else {
             chrome.tabs.create({ url: chrome.runtime.getURL("reformat.html") });
           }
@@ -788,7 +793,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
           );
           if (ttsTab) {
             chrome.tabs.update(ttsTab.id, { active: true });
-            chrome.windows.update(ttsTab.windowId, { focused: true });
+            chrome.windows?.update(ttsTab.windowId, { focused: true });
           } else {
             chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
           }
@@ -837,7 +842,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 
       if (!isMobileBrowser() && useTabInstead == false) {
         openPopupOrFocusTab();
-        // chrome.action.openPopup().catch((error) => {
+        // actionApi.openPopup?.()?.catch((error) => {
         //   console.warn("Popup is already open:", error);
         // });
       } else {
@@ -871,7 +876,7 @@ function openPopupOrFocusTab() {
       }
     } else {
       // No tab → open the actual extension popup
-      chrome.action.openPopup().catch((error) => {
+      actionApi.openPopup?.()?.catch((error) => {
         console.warn("Popup is already open:", error);
       });
       focusedPopupTabId = null; // reset, new popup will be created later
@@ -1152,7 +1157,7 @@ function splitAudioStream(audioBuffer, contentType) {
 
 async function sendEnd() {
   let queryOptions = {};
-  let tabs = await chrome.tabs.query(queryOptions);
+  let tabs = await api.tabs.query(queryOptions);
   //chrome.storage.local.set({ isPlaying: "off" }); // remove this because sendEnd should not turn off isPlaying, that's the job of "pause" event
   if (currentReadingTab >= 0 || lastKnownReadingTab >= 0) {
     for (let i = 0; i < tabs.length; i++) {
@@ -1165,7 +1170,7 @@ async function sendEnd() {
 
 async function sendToSayFromPopUp(str, readingTab = currentReadingTab) {
   let queryOptions = {};
-  let tabs = await chrome.tabs.query(queryOptions);
+  let tabs = await api.tabs.query(queryOptions);
   if( str == "readx popup closed" ){
     chrome.storage.local.set({ isPlaying: "off" });
   }
@@ -1181,7 +1186,7 @@ async function sendToSayFromPopUp(str, readingTab = currentReadingTab) {
 
 async function sendOnBoundary(str) {
   let queryOptions = {};
-  let tabs = await chrome.tabs.query(queryOptions);
+  let tabs = await api.tabs.query(queryOptions);
   if (currentReadingTab >= 0) {
     for (let i = 0; i < tabs.length; i++) {
       if (tabs[i].id == currentReadingTab) {
@@ -1217,16 +1222,16 @@ chrome.tabs.onRemoved.addListener(function (tabId, removeInfo) {
 });
 
 function refreshMenu(isEnabled) {
-  chrome.contextMenus.update("conditionalAction", {
+  api.contextMenus?.update("conditionalAction", {
     visible: isEnabled
-  }).catch((error) => {
+  })?.catch((error) => {
     console.warn("Could not update context menu:", error.message);
   });
 }
 
 chrome.runtime.onInstalled.addListener(function (detals) {
 
-  chrome.contextMenus.create({
+  chrome.contextMenus?.create({
     id: "conditionalAction",
     title: "Read selected text",
     contexts: ["selection"],
@@ -1235,7 +1240,7 @@ chrome.runtime.onInstalled.addListener(function (detals) {
 
   updateData();
 
-  if (detals.reason == chrome.runtime.OnInstalledReason.INSTALL /*|| detals.reason == chrome.runtime.OnInstalledReason.UPDATE*/) {
+  if (detals.reason == "install" /*|| detals.reason == chrome.runtime.OnInstalledReason.UPDATE*/) {
     chrome.tabs.create(
       {
         active: true,
@@ -1255,7 +1260,7 @@ chrome.runtime.onStartup.addListener(function () {
 function updateData() {
   chrome.storage.local.get({ onOff: "on" }, function (data) {
     if (data.onOff === "off") {
-      chrome.action.setIcon({
+      actionApi.setIcon?.({
         path: {
           16: "images/gray16.png",
           48: "images/gray48.png",
@@ -1267,7 +1272,7 @@ function updateData() {
       /*console.log("open and enabled 2= " + enabled);*/
     } else {
       chrome.storage.local.set({ onOff: "on", isPlaying: "off" }, function () {});
-      chrome.action.setIcon({
+      actionApi.setIcon?.({
         path: {
           16: "images/get_started16.png",
           48: "images/get_started48.png",
