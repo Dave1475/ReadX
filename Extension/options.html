@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=520">
     <style>
 
     :lang(ja), :lang(ko), :lang(zh) {
@@ -24,6 +25,10 @@
       gap: 0.25em;
       white-space: nowrap;     /* Prevents "Click to read" from randomly breaking into two lines */
       margin-top: 2px;         /* Tiny adjustment so the checkbox aligns perfectly with the radios */
+    }
+
+    .main-toggle input[type="checkbox"] {
+      flex-shrink: 0;
     }
 
     /* Column 2 */
@@ -622,7 +627,7 @@
           </div>
         </div>
         <div class="tabcontent" id="firstPage" style="display: block">
-          <div style="padding: 5px; background-color: rgba(240, 236, 233, 0.87)">
+          <div style="padding: 5px; background-color: rgba(240, 236, 233, 0.87);padding-bottom: 20px;">
             <span data-i18n="current_voice">Current Voice:</span>
             <select id="voice" style="width: auto;display: inline-block;max-width: 510px;"></select>
             <br />
@@ -692,7 +697,7 @@
   
               <!-- LEFT SIDE: This group holds the Checkbox and Label and will NEVER wrap -->
               <div style="display: flex; align-items: center; gap: 4px;">
-                <input type="checkbox" id="highlightonly" />
+                <input type="checkbox" id="highlightonly" style="flex-shrink: 0;"  />
                 <label for="highlightonly" data-i18n="highlight_current_word" style="white-space: nowrap;">Highlight text only</label>
               </div>
               
