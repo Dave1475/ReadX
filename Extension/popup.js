@@ -836,6 +836,7 @@ function exportSettings(){
 function importSettings() {
 
   chrome.tabs.create({ url: chrome.runtime.getURL("import.html") });
+  window.close();
 }
 
 
@@ -1553,7 +1554,9 @@ function restore_options() {
   document.getElementById("reformatButton").addEventListener("click", openReformat);
 
   document.getElementById('kokoro8MButton').addEventListener('click', () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('piper/kokoro8M.html') });});
+    chrome.tabs.create({ url: chrome.runtime.getURL('piper/kokoro8M.html') });
+    window.close();
+  });
 
   // if( isMobile() ){
   // 	document.getElementById('kokoro8MButton').style.display = 'none';
