@@ -5,6 +5,7 @@ import { sendMessageToBackground, inIframe, trimmer, autoPlayThisSite } from "./
 export class DragElement {
   constructor({ hasSelection, showOCRreader, sendClick, togglePlayButton }) {
     this.wasDragged = false;
+    this.isTouchInput = false;
     this.hasSelection = hasSelection;
     this.showOCRreader = showOCRreader;
     this.sendClick = sendClick;
@@ -17,7 +18,10 @@ export class DragElement {
   }
 
   onDragElementContextMenu(e) {
+
     e.preventDefault();
+    if (this.isTouchInput) return;
+
     if (!inIframe()) {
       this.showOCRreader();
     }
@@ -53,6 +57,7 @@ export class DragElement {
 
     function dragMouseDown(e) {
       const isTouch = e.touches && e.touches.length > 0;
+      self.isTouchInput = isTouch; 
 
       if (!isTouch && e.button !== 0) {
         document.onmouseup = null;
