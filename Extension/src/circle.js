@@ -503,3 +503,18 @@ export function checkIfOn() {
     }
   });
 }
+
+export function hideCircleBriefly(ms = 1000) {
+  const circle = st.speechCircle;
+  if (!circle || circle.style.visibility === "hidden") return;
+
+  const oldTransition = circle.style.transition;
+  circle.style.transition = "none";
+  circle.style.visibility = "hidden";
+
+  setTimeout(() => {
+    circle.style.visibility = "visible";
+    circle.offsetHeight; // apply before restoring the transition
+    circle.style.transition = oldTransition;
+  }, ms);
+}

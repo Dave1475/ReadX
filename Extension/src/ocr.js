@@ -14,7 +14,7 @@ import {
 } from './helpers.js';
 
 import { 
-  setImportantStyles
+  setImportantStyles, hideCircleBriefly
 } from './circle.js';
 
 import {
@@ -1601,6 +1601,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
     const toolbar = document.getElementById("ocr-toolbar");
     if (toolbar) toolbar.style.setProperty("visibility", "hidden", "important");
 
+    hideCircleBriefly();
     await new Promise(r => setTimeout(r, 500));
     this.createProcessingIndicator(this.selector.getBoundingClientRect());
     await this.capture(doAppend, popup);
@@ -2093,6 +2094,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
       }
 
       root.appendChild(ghost);
+      hideCircleBriefly();
       await new Promise(r => setTimeout(r, 150)); // let browser paint the border
 
       // Capture using ghost rect directly

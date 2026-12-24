@@ -5024,6 +5024,18 @@
       }
     });
   }
+  function hideCircleBriefly(ms = 1e3) {
+    const circle = st.speechCircle;
+    if (!circle || circle.style.visibility === "hidden") return;
+    const oldTransition = circle.style.transition;
+    circle.style.transition = "none";
+    circle.style.visibility = "hidden";
+    setTimeout(() => {
+      circle.style.visibility = "visible";
+      circle.offsetHeight;
+      circle.style.transition = oldTransition;
+    }, ms);
+  }
 
   // src/ocr.js
   var startScrollX = 0;
@@ -6405,6 +6417,7 @@
         advanceWrap.style.setProperty("visibility", "hidden", "important");
         const toolbar2 = document.getElementById("ocr-toolbar");
         if (toolbar2) toolbar2.style.setProperty("visibility", "hidden", "important");
+        hideCircleBriefly();
         await new Promise((r) => setTimeout(r, 500));
         this.createProcessingIndicator(this.selector.getBoundingClientRect());
         await this.capture(doAppend, popup);
@@ -6802,6 +6815,7 @@
         ghost.appendChild(sep);
       }
       root.appendChild(ghost);
+      hideCircleBriefly();
       await new Promise((r) => setTimeout(r, 150));
       startScrollX = window.scrollX ?? 0;
       startScrollY = window.scrollY ?? 0;
