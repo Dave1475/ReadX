@@ -2059,6 +2059,7 @@
   var DragElement = class {
     constructor({ hasSelection: hasSelection2, showOCRreader: showOCRreader2, sendClick: sendClick2, togglePlayButton: togglePlayButton2 }) {
       this.wasDragged = false;
+      this.isTouchInput = false;
       this.hasSelection = hasSelection2;
       this.showOCRreader = showOCRreader2;
       this.sendClick = sendClick2;
@@ -2070,6 +2071,7 @@
     }
     onDragElementContextMenu(e) {
       e.preventDefault();
+      if (this.isTouchInput) return;
       if (!inIframe()) {
         this.showOCRreader();
       }
@@ -2098,6 +2100,7 @@
       elmnt.onmousedown = dragMouseDown;
       function dragMouseDown(e) {
         const isTouch = e.touches && e.touches.length > 0;
+        self.isTouchInput = isTouch;
         if (!isTouch && e.button !== 0) {
           document.onmouseup = null;
           document.onmousemove = null;
