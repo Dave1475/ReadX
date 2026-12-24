@@ -10,7 +10,7 @@ import {
 
 
 import {
-    stopOrPauseSynthesis, eraseWords, confirmExit
+    stopOrPauseSynthesis, eraseWords, confirmExit, isFirefoxMobile, sendMessageToBackground
 } from './helpers.js';
 
 import { 
@@ -930,6 +930,7 @@ showMobileOCREditor(srcData, lang, startInDrawMode = false){
     if (!this.visible) {
       await this.loadLang();
       await this.loadSeparator(); // <-- call here before creating UI
+      this.fxMobile = await isFirefoxMobile();
       this.safeCreate();
     } else {
       this.remove();
@@ -1242,6 +1243,9 @@ create() {
   dragBar.onmouseenter = () => dragBar.style.setProperty("background", "rgba(99,140,255,0.9)", "important");
   dragBar.onmouseleave = () => dragBar.style.setProperty("background", "rgba(99,140,255,0.45)", "important");
   box.appendChild(dragBar);
+
+  this.dragBar = dragBar;
+  if (this.fxMobile) this.enableTouchControls(box, tl, br, dragBar);
 
   // ─── Toolbar (bottom-left) ───────────────────────────────
   const toolbar = document.createElement("div");
@@ -1570,6 +1574,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
       this.toggle();
       this.getIsAllowedHost() && chrome.storage.local.set({ ocrAutoOpen: false });
     }
+    sendMessageToBackground("paused");
     resetOCR(this); 
     this.OCRx = "";
     this.clearAlldescendants();
@@ -1589,6 +1594,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
     this.selector.style.setProperty("background", "rgba(0,0,0,0)", "important");
     tl.style.setProperty("visibility", "hidden",  "important");
     br.style.setProperty("visibility", "hidden",  "important");
+    this.dragBar?.style.setProperty("visibility", "hidden", "important");
 
     allBtns().forEach(el => el.style.setProperty("visibility", "hidden", "important"));
     advanceWrap.style.setProperty("visibility", "hidden", "important");
@@ -1613,6 +1619,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
 
     tl.style.setProperty("visibility", "visible", "important");
     br.style.setProperty("visibility", "visible", "important");
+    this.dragBar?.style.setProperty("visibility", "visible", "important");
     advanceWrap.style.setProperty("visibility", "visible", "important");
     
     allBtns().forEach(el => {
@@ -1676,6 +1683,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
     }
     
     if (G.readingFromOCR && G.canceled === false && G.x !== "") {
+      sendMessageToBackground("paused");
       if (G.serverAddress?.trim().length > 0) {
         this.playPauseAudioToggle();
       } else {
@@ -1740,15 +1748,45 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
   };
 
   // ─── Assemble toolbar ─────────────────────────────────────
-  toolbar.appendChild(playBtn);
-  toolbar.appendChild(advanceWrap);
-  toolbar.appendChild(divider());
-  toolbar.appendChild(shot);
-  toolbar.appendChild(append);
-  toolbar.appendChild(divider());
-  toolbar.appendChild(langSelect);
-  toolbar.appendChild(divider());
-  toolbar.appendChild(closeBtn);
+  let row1 = toolbar;
+  let row2 = toolbar;
+
+  if (this.fxMobile) {
+    setStyles(toolbar, {
+      flexDirection:   "column",
+      alignItems:      "flex-start",
+      transformOrigin: "bottom left"   // grow upward so row 2 stays inside the box
+    });
+
+    const rowStyle = {
+      display:    "flex",
+      alignItems: "center",
+      gap:        "5px"
+    };
+
+    row1 = document.createElement("div");
+    row2 = document.createElement("div");
+
+    setStyles(row1, rowStyle);
+    setStyles(row2, rowStyle);
+
+    toolbar.appendChild(row1);
+    toolbar.appendChild(row2);
+  }
+
+  row1.appendChild(playBtn);
+  row1.appendChild(advanceWrap);
+
+  if (!this.fxMobile) {
+    toolbar.appendChild(divider());   // only needed on the single-row layout
+  }
+
+  row2.appendChild(shot);
+  row2.appendChild(append);
+  row2.appendChild(divider());
+  row2.appendChild(langSelect);
+  row2.appendChild(divider());
+  row2.appendChild(closeBtn);
 
   box.appendChild(toolbar);
   root.appendChild(box);
@@ -2175,6 +2213,77 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
         }
       );
     });
+  }
+
+
+  toggleSeparator() {
+    this.hasSeparator = !this.hasSeparator;
+    if (this.separator) {
+      this.separator.style.setProperty("display", this.hasSeparator ? "block" : "none", "important");
+      this.separator.style.setProperty("opacity", "1", "important");
+    }
+    if (this.isAmazonReader) chrome.storage.local.set({ "ocr-separator": this.hasSeparator });
+  }
+
+  enableTouchControls(box, tl, br, dragBar) {
+    const set = this.setStyles;
+    set(tl, { width: "36px", height: "36px", left: "-17px", top: "-17px", borderRadius: "8px", zIndex: "2", opacity: "0.45"});
+    set(br, { width: "36px", height: "36px", right: "-17px", bottom: "-17px", borderRadius: "8px", zIndex: "2", opacity: "0.45" });
+    set(dragBar, { width: "72px", height: "24px", top: "-12px", borderRadius: "8px", zIndex: "2" });
+
+    const bind = (el, type) => {
+      set(el, { touchAction: "none", userSelect: "none" });
+      el.addEventListener("contextmenu", e => e.preventDefault());
+
+      let s = null;
+      el.addEventListener("pointerdown", e => {
+        if (e.pointerType === "mouse" || !e.isPrimary) return; // mouse stays with enableResize
+        e.preventDefault();
+        e.stopPropagation();
+        el.setPointerCapture(e.pointerId);
+        s = { x: e.clientX, y: e.clientY, r: box.getBoundingClientRect(), moved: false };
+        this.resetFadeTimer();
+      });
+
+      el.addEventListener("pointermove", e => {
+        if (!s) return;
+        e.preventDefault();
+        const dx = e.clientX - s.x, dy = e.clientY - s.y;
+        if (!s.moved && Math.hypot(dx, dy) < 10) return; // finger jitter still counts as a tap
+        s.moved = true;
+
+        const toolbar = document.getElementById("ocr-toolbar");
+        const minW = Math.min((toolbar?.offsetWidth || 100) * 1.3, window.innerWidth * 0.6);
+        const minH = Math.max(80, (toolbar?.offsetHeight || 40) * 1.3 + 30);
+        let { left, top, width, height } = s.r;
+
+        if (type === "br") {
+          width = Math.max(minW, width + dx);
+          height = Math.max(minH, height + dy);
+        } else if (type === "tl") {
+          width = Math.max(minW, width - dx);
+          height = Math.max(minH, height - dy);
+          left = s.r.right - width;   // opposite corner stays put
+          top = s.r.bottom - height;
+        } else {
+          left = Math.min(Math.max(left + dx, 40 - width), window.innerWidth - 40);
+          top = Math.min(Math.max(top + dy, 12), window.innerHeight - 40);
+        }
+
+        set(box, { left: left + "px", top: top + "px", width: width + "px", height: height + "px" });
+        this.resetFadeTimer();
+      });
+
+      el.addEventListener("pointerup", () => {
+        if (s && !s.moved && type !== "move") this.toggleSeparator();
+        s = null;
+      });
+      el.addEventListener("pointercancel", () => { s = null; });
+    };
+
+    bind(tl, "tl");
+    bind(br, "br");
+    bind(dragBar, "move");
   }
 
 }

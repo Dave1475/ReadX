@@ -219,3 +219,22 @@ function autoPlay(value, t = true) {
   }
   return [document.getElementsByClassName(value)[0]];
 }
+
+let fxMobilePromise;
+export function isFirefoxMobile() {
+  return fxMobilePromise ??= new Promise(resolve => {
+    const isFirefox = chrome.runtime.getURL("").startsWith("moz-extension://");
+
+    if (!isFirefox) {
+      return resolve(false);
+    }
+
+    if (/Android/i.test(navigator.userAgent)) {
+      return resolve(true);
+    }
+
+    chrome.runtime.sendMessage({ type: "GET_PLATFORM" }, res => {
+      resolve(!chrome.runtime.lastError && res?.os === "android");
+    });
+  });
+}

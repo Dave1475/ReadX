@@ -398,6 +398,21 @@
     }
     return [document.getElementsByClassName(value)[0]];
   }
+  var fxMobilePromise;
+  function isFirefoxMobile() {
+    return fxMobilePromise ??= new Promise((resolve) => {
+      const isFirefox = chrome.runtime.getURL("").startsWith("moz-extension://");
+      if (!isFirefox) {
+        return resolve(false);
+      }
+      if (/Android/i.test(navigator.userAgent)) {
+        return resolve(true);
+      }
+      chrome.runtime.sendMessage({ type: "GET_PLATFORM" }, (res) => {
+        resolve(!chrome.runtime.lastError && res?.os === "android");
+      });
+    });
+  }
 
   // src/voices.js
   function langDetector(msgStr) {
@@ -5832,6 +5847,7 @@
       if (!this.visible) {
         await this.loadLang();
         await this.loadSeparator();
+        this.fxMobile = await isFirefoxMobile();
         this.safeCreate();
       } else {
         this.remove();
@@ -6066,6 +6082,8 @@
       dragBar.onmouseenter = () => dragBar.style.setProperty("background", "rgba(99,140,255,0.9)", "important");
       dragBar.onmouseleave = () => dragBar.style.setProperty("background", "rgba(99,140,255,0.45)", "important");
       box.appendChild(dragBar);
+      this.dragBar = dragBar;
+      if (this.fxMobile) this.enableTouchControls(box, tl, br, dragBar);
       const toolbar = document.createElement("div");
       toolbar.id = "ocr-toolbar";
       setStyles(toolbar, {
@@ -6368,6 +6386,7 @@
           this.toggle();
           this.getIsAllowedHost() && chrome.storage.local.set({ ocrAutoOpen: false });
         }
+        sendMessageToBackground("paused");
         resetOCR(this);
         this.OCRx = "";
         this.clearAlldescendants();
@@ -6381,6 +6400,7 @@
         this.selector.style.setProperty("background", "rgba(0,0,0,0)", "important");
         tl.style.setProperty("visibility", "hidden", "important");
         br.style.setProperty("visibility", "hidden", "important");
+        this.dragBar?.style.setProperty("visibility", "hidden", "important");
         allBtns().forEach((el2) => el2.style.setProperty("visibility", "hidden", "important"));
         advanceWrap.style.setProperty("visibility", "hidden", "important");
         const toolbar2 = document.getElementById("ocr-toolbar");
@@ -6398,6 +6418,7 @@
         allBtns().forEach((el2) => el2.style.setProperty("transition", "none", "important"));
         tl.style.setProperty("visibility", "visible", "important");
         br.style.setProperty("visibility", "visible", "important");
+        this.dragBar?.style.setProperty("visibility", "visible", "important");
         advanceWrap.style.setProperty("visibility", "visible", "important");
         allBtns().forEach((el2) => {
           el2.style.setProperty("visibility", "visible", "important");
@@ -6442,6 +6463,7 @@
           return;
         }
         if (G.readingFromOCR && G.canceled === false && G.x !== "") {
+          sendMessageToBackground("paused");
           if (G.serverAddress?.trim().length > 0) {
             this.playPauseAudioToggle();
           } else {
@@ -6498,15 +6520,38 @@
         }
         playBtn.blur();
       };
-      toolbar.appendChild(playBtn);
-      toolbar.appendChild(advanceWrap);
-      toolbar.appendChild(divider());
-      toolbar.appendChild(shot);
-      toolbar.appendChild(append);
-      toolbar.appendChild(divider());
-      toolbar.appendChild(langSelect);
-      toolbar.appendChild(divider());
-      toolbar.appendChild(closeBtn);
+      let row1 = toolbar;
+      let row2 = toolbar;
+      if (this.fxMobile) {
+        setStyles(toolbar, {
+          flexDirection: "column",
+          alignItems: "flex-start",
+          transformOrigin: "bottom left"
+          // grow upward so row 2 stays inside the box
+        });
+        const rowStyle = {
+          display: "flex",
+          alignItems: "center",
+          gap: "5px"
+        };
+        row1 = document.createElement("div");
+        row2 = document.createElement("div");
+        setStyles(row1, rowStyle);
+        setStyles(row2, rowStyle);
+        toolbar.appendChild(row1);
+        toolbar.appendChild(row2);
+      }
+      row1.appendChild(playBtn);
+      row1.appendChild(advanceWrap);
+      if (!this.fxMobile) {
+        toolbar.appendChild(divider());
+      }
+      row2.appendChild(shot);
+      row2.appendChild(append);
+      row2.appendChild(divider());
+      row2.appendChild(langSelect);
+      row2.appendChild(divider());
+      row2.appendChild(closeBtn);
       box.appendChild(toolbar);
       root.appendChild(box);
       document.addEventListener("mousedown", this.onGlobalMouseDown);
@@ -6859,6 +6904,68 @@
           }
         );
       });
+    }
+    toggleSeparator() {
+      this.hasSeparator = !this.hasSeparator;
+      if (this.separator) {
+        this.separator.style.setProperty("display", this.hasSeparator ? "block" : "none", "important");
+        this.separator.style.setProperty("opacity", "1", "important");
+      }
+      if (this.isAmazonReader) chrome.storage.local.set({ "ocr-separator": this.hasSeparator });
+    }
+    enableTouchControls(box, tl, br, dragBar) {
+      const set = this.setStyles;
+      set(tl, { width: "36px", height: "36px", left: "-17px", top: "-17px", borderRadius: "8px", zIndex: "2", opacity: "0.45" });
+      set(br, { width: "36px", height: "36px", right: "-17px", bottom: "-17px", borderRadius: "8px", zIndex: "2", opacity: "0.45" });
+      set(dragBar, { width: "72px", height: "24px", top: "-12px", borderRadius: "8px", zIndex: "2" });
+      const bind = (el2, type) => {
+        set(el2, { touchAction: "none", userSelect: "none" });
+        el2.addEventListener("contextmenu", (e) => e.preventDefault());
+        let s = null;
+        el2.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" || !e.isPrimary) return;
+          e.preventDefault();
+          e.stopPropagation();
+          el2.setPointerCapture(e.pointerId);
+          s = { x: e.clientX, y: e.clientY, r: box.getBoundingClientRect(), moved: false };
+          this.resetFadeTimer();
+        });
+        el2.addEventListener("pointermove", (e) => {
+          if (!s) return;
+          e.preventDefault();
+          const dx = e.clientX - s.x, dy = e.clientY - s.y;
+          if (!s.moved && Math.hypot(dx, dy) < 10) return;
+          s.moved = true;
+          const toolbar = document.getElementById("ocr-toolbar");
+          const minW = Math.min((toolbar?.offsetWidth || 100) * 1.3, window.innerWidth * 0.6);
+          const minH = Math.max(80, (toolbar?.offsetHeight || 40) * 1.3 + 30);
+          let { left, top, width, height } = s.r;
+          if (type === "br") {
+            width = Math.max(minW, width + dx);
+            height = Math.max(minH, height + dy);
+          } else if (type === "tl") {
+            width = Math.max(minW, width - dx);
+            height = Math.max(minH, height - dy);
+            left = s.r.right - width;
+            top = s.r.bottom - height;
+          } else {
+            left = Math.min(Math.max(left + dx, 40 - width), window.innerWidth - 40);
+            top = Math.min(Math.max(top + dy, 12), window.innerHeight - 40);
+          }
+          set(box, { left: left + "px", top: top + "px", width: width + "px", height: height + "px" });
+          this.resetFadeTimer();
+        });
+        el2.addEventListener("pointerup", () => {
+          if (s && !s.moved && type !== "move") this.toggleSeparator();
+          s = null;
+        });
+        el2.addEventListener("pointercancel", () => {
+          s = null;
+        });
+      };
+      bind(tl, "tl");
+      bind(br, "br");
+      bind(dragBar, "move");
     }
   };
   function determineRemainder(x, limit = 300) {

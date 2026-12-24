@@ -438,6 +438,12 @@ async function processOCRQueue() {
 
 
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+
+    if (request.type === "GET_PLATFORM") {
+      chrome.runtime.getPlatformInfo(info => sendResponse({ os: info.os }));
+      return true;
+    }
+
     if (request?.type === "OFFSCREEN_IDLE") {
       sendResponse(handleOffscreenIdle());
       return false;
