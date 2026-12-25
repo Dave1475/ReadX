@@ -33,13 +33,13 @@ function legacyStorageData() {
 
 function periodicSaveIfNeeded() {
   try {
-    if (!myCodeMirror?.getScrollInfo()) {
+    if (!myCodeMirror) {
       clearInterval(periodicSaveInterval);
       return;
     }
 
-    let scan = objToString(myCodeMirror?.getScrollInfo());
-    scan += objToString(myCodeMirror?.getDoc().getAllMarks().length);
+    if (myCodeMirror.getScroll().clientHeight <= 0) return;
+    const scan = JSON.stringify([myCodeMirror.getScroll(), myCodeMirror.getFolds()]);
     if (lastScan != "" && lastScan != scan) {
       save_options();
     }
@@ -51,12 +51,7 @@ function periodicSaveIfNeeded() {
 
 // Saves options to chrome.storage
 function save_options() {
-  var marks = myCodeMirror?.getDoc().getAllMarks();
-  var markLocations = [];
-  for (let i = marks?.length - 1; i >= 0; i--) {
-    var fnd = marks[i].find();
-    markLocations.push({ from: fnd.from.line, to: fnd.to.line });
-  }
+  var markLocations = myCodeMirror?.getFolds() ?? [];
   
   var selectElement = document.getElementById("voice");
   var index = selectElement.value;
@@ -86,7 +81,8 @@ function save_options() {
   var useDoubleClick = document.getElementById("double").checked;
   var listenForShiftKey = document.getElementById("shiftModifier").checked
   var rescan = document.getElementById("rescan").checked;
-  var CMscrollTop = myCodeMirror?.getScrollInfo().top;
+  const shown = myCodeMirror?.getScroll().clientHeight > 0;
+  var CMscrollTop = shown ? myCodeMirror.getScroll().top : undefined;
 
   chrome.storage.local.set(
     {
@@ -112,7 +108,6 @@ function save_options() {
       listenForShiftKey:listenForShiftKey,
       rescan: rescan,
       CMscrollTop: CMscrollTop,
-      markLocations,
       markLocations,
       onnxVoiceList: onnxVoiceList,
     },
@@ -231,7 +226,7 @@ function loadLanguageTranslation(voiceListName) {
   currentTranslations["confirm_delete_voice"] =  strings["confirm_delete_voice"];
 
 
-  myCodeMirror.setOption("placeholder",  currentTranslations.replace_placeholder);
+  myCodeMirror?.setPlaceholder(currentTranslations.replace_placeholder);
 
   if (progressDialog) {
     progressDialog.refreshText( false );
@@ -583,13 +578,6 @@ function loadItems(items) {
 
   document.getElementById("replace").placeholder = "Replace spoken words.\n\nExample:\nthat're=>that are\nJan.=>January\n\nOr with RegEx\nRegEx=>that[\\u2018\\u2019']re=>that are\nRegEx=>\\bJan\\.\=>January";
 
-  CodeMirror.defineInitHook(function (cm) {
-    //cm.on("cursorActivity", function(){ processChange(); } );
-    cm.on("cursorActivity", function () {
-      document.getElementById("save").style.display = "";
-    });
-  });
-
   var comp = [
     ["erase=>", "erase=>http(?:s)?://[^s]*[^ .]=>igm"],
     ["RegEx=>"],
@@ -695,8 +683,8 @@ function loadItems(items) {
         list: (!curWord ? list : list.filter(function (item) {
             return item.match(regex);
         }))/*.sort()*/,
-        from: CodeMirror.Pos(cursor.line, start),
-        to: CodeMirror.Pos(cursor.line, end)
+        from: ReadXEditor.Pos(cursor.line, start),
+        to: ReadXEditor.Pos(cursor.line, end)
     };
 
     if( hasColon ){
@@ -718,36 +706,21 @@ function loadItems(items) {
 
   var myTextArea = document.getElementById("replace");
   myTextArea.value = items.replaceStr;
-  myCodeMirror = CodeMirror.fromTextArea(myTextArea, {
-    tabSize: 4,
-    mode: "readxconf",
-    theme: "default",
-    lineWrapping: true,
-    value: myTextArea.value,
-    lineNumbers: true,
-    extraKeys: { "Ctrl-Space": "autocomplete", "Tab": false },
-    hintOptions: { hint: synonyms },
-    styleActiveSelected: false,
-    styleActiveLine: false,
-    indentWithTabs: false,
-    matchBrackets: false,
-    highlightMatches: false,
-    foldGutter: true,
-    gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+  myCodeMirror = ReadXEditor.create(myTextArea, { hint: synonyms });
+  myCodeMirror.on("cursor", () => {
+    document.getElementById("save").style.display = "";
   });
 
   myCodeMirror.on("blur", function () {
     saveOnChange();
   });
 
-  myCodeMirror.setSize("99%", "195px");
-
   //CodeMirror.commands.foldAll(myCodeMirror);
   let mLoc = items.markLocations;
   for (i = 0; mLoc && i < mLoc.length; i++) {
-    myCodeMirror.foldCode(CodeMirror.Pos(mLoc[i].from, mLoc[i].to), "fold");
+    myCodeMirror.fold(mLoc[i].from);
   }
-  myCodeMirror.scrollTo(0, items.CMscrollTop);
+  myCodeMirror.scrollTo(items.CMscrollTop);
 
   if (items.spacetoplay !== undefined) {
     document.getElementById("txtspacebartoplay").value = items.spacetoplay;

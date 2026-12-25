@@ -338,18 +338,6 @@
     background-color: #5a6268;
   }
 
-        .CodeMirror {
-        font-family: Arial, monospace;
-        font-size: 14px;
-        line-height: 13pt;
-        font-family: "Fira Code", monospace;
-        tab-size: 2;
-        white-space: pre-wrap;
-        overflow: auto;
-        border: solid;
-        border-color: #c0c0c0
-        }
-        .CodeMirror pre.CodeMirror-placeholder { color: #999; }
 
         
       #replace,
@@ -670,6 +658,19 @@
     </style>
 
     <title>ReadX Extension Options</title>
+      <style>
+      /* same size for every checkbox and radio, inside flex rows or not */
+      input[type="checkbox"]:not(#toggle),
+      input[type="radio"] {
+        box-sizing: border-box;
+        width: 16px; height: 16px;
+        min-width: 16px; min-height: 16px;
+        flex: 0 0 16px;
+        padding: 0;
+        margin: 0 4px 0 0;
+        vertical-align: middle;
+      }
+    </style>
   </head>
   <body id="body" style="visibility: visible">
     <canvas id="c" style="width: 510px; height: 560px; position: fixed; z-index: -1">
@@ -1023,24 +1024,8 @@
     </div>
     
 
-    <script src="lib/codemirror.js"></script>
-    <link rel="stylesheet" href="lib/fold/foldgutter.css" />
-    <link rel="stylesheet" href="lib/codemirror.css" />
-    <link rel="stylesheet" href="hint/show-hint.css" />
-    <script src="lib/javascript.js"></script>
-    
-  
-    <script src="lib/fold/foldcode.js"></script>
-    <script src="lib/fold/foldgutter.js"></script>
-    <script src="lib/fold/brace-fold.js"></script>
-    <script src="lib/fold/xml-fold.js"></script>
-    <script src="lib/fold/indent-fold.js"></script>
-    <script src="lib/fold/markdown-fold.js"></script>
-    <script src="lib/fold/comment-fold.js"></script>
-    <script src="lib/placeholder.js"></script>
-
-    <script src="hint/show-hint.js"></script>
-    <script src="hint/javascript-hint.js"></script>
+    <link rel="stylesheet" href="lib/codemirror6.css" />
+    <script src="lib/codemirror6.bundle.js"></script>
 
     <script src="piper/kokoroOffscript.js"></script>
     <script src="piper/piperOffscript.js"></script>

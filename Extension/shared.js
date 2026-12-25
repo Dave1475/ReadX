@@ -241,7 +241,7 @@ function redoUI() {
 function updateClicktype(checked) {
   let clicktype = document.getElementById("clicktype");
   if (checked) {
-    clicktype.style.display = "initial";
+    clicktype.style.display = ""; // keep the stylesheet's flex layout
   } else {
     clicktype.style.display = "none";
   }

@@ -39,20 +39,18 @@ function legacyStorageData() {
 }
 
 function scan() {
-  let scan = objToString(myCodeMirror?.getScrollInfo());
-  scan += objToString(myCodeMirror?.getDoc().getAllMarks().length);
-  return scan;
+  return JSON.stringify([myCodeMirror?.getScroll(), myCodeMirror?.getFolds()]);
 }
 
 function periodicSaveIfNeeded() {
   try {
-    if (!myCodeMirror?.getScrollInfo()) {
+    if (!myCodeMirror) {
       clearInterval(periodicSaveInterval);
       return;
     }
 
     //don't save scroll location because the client window is not visible and the scroll info is not valid
-    if (myCodeMirror?.getScrollInfo()?.clientHeight < 0) {
+    if (myCodeMirror.getScroll().clientHeight <= 0) {
       return;
     }
 
@@ -68,12 +66,7 @@ function periodicSaveIfNeeded() {
 
 // Saves options to chrome.storage
 function save_options() {
-  var marks = myCodeMirror?.getDoc().getAllMarks();
-  var markLocations = [];
-  for (let i = marks?.length - 1; i >= 0; i--) {
-    var fnd = marks[i].find();
-    markLocations.push({ from: fnd.from.line, to: fnd.to.line });
-  }
+  var markLocations = myCodeMirror?.getFolds() ?? [];
   
   var selectElement = document.getElementById("voice");
   var index = selectElement.value;
@@ -105,8 +98,8 @@ function save_options() {
   var listenForShiftKey = document.getElementById("shiftModifier").checked
   var blacklist = document.getElementById("blacklist").value;
   var rescan = document.getElementById("rescan").checked;
-  if (myCodeMirror?.getScrollInfo()?.clientHeight >= 0) {
-    var CMscrollTop = myCodeMirror?.getScrollInfo().top;
+  if (myCodeMirror?.getScroll().clientHeight > 0) {
+    var CMscrollTop = myCodeMirror.getScroll().top;
   }
 
   chrome.storage.local.set(
@@ -245,7 +238,7 @@ function loadLanguageTranslation(voiceListName) {
   });
 
   currentTranslations["replace_placeholder"] =  strings["replace_placeholder"];
-  myCodeMirror.setOption("placeholder",  currentTranslations.replace_placeholder);
+  myCodeMirror?.setPlaceholder(currentTranslations.replace_placeholder);
 
   currentTranslations["delete_voice"] =  strings["delete_voice"];
   currentTranslations["confirm_delete_voice"] =  strings["confirm_delete_voice"];
@@ -1913,8 +1906,8 @@ function loadItems(items) {
         list: (!curWord ? list : list.filter(function (item) {
             return item.match(regex);
         }))/*.sort()*/,
-        from: CodeMirror.Pos(cursor.line, start),
-        to: CodeMirror.Pos(cursor.line, end)
+        from: ReadXEditor.Pos(cursor.line, start),
+        to: ReadXEditor.Pos(cursor.line, end)
     };
 
     if( hasColon ){
@@ -1935,30 +1928,7 @@ function loadItems(items) {
   
   var myTextArea = document.getElementById("replace");
   myTextArea.value = items.replaceStr;
-  myCodeMirror = CodeMirror.fromTextArea(myTextArea, {
-    tabSize: 4,
-    mode: "readxconf",
-    theme: "default",
-    lineWrapping: true,
-    value: myTextArea.value,
-    lineNumbers: true,
-    extraKeys: { "Ctrl-Space": "autocomplete", "Tab": false },
-    hint: true,
-    styleActiveSelected: false,
-    styleActiveLine: false,
-    indentWithTabs: false,
-    matchBrackets: false,
-    highlightMatches: false,
-    foldGutter: true,
-    gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
-  });
-
-  CodeMirror.registerHelper("hint", "readxconf", function (text) {
-    // the "myLint()" function returns an array of error objects
-    // each object has a "from", "to", "severity", and "message" property
-    let errorsArray = synonyms(text);
-    return errorsArray;
-  });
+  myCodeMirror = ReadXEditor.create(myTextArea, { hint: synonyms });
 
   myCodeMirror.on("blur", function () {
     saveOnChange();
@@ -1972,14 +1942,12 @@ function loadItems(items) {
     }, 1000); // save after 3s of no typing
   });
 
-  myCodeMirror.setSize("99%", "195px");
-
   //CodeMirror.commands.foldAll(myCodeMirror);
   let mLoc = items.markLocations;
   for (i = 0; mLoc && i < mLoc.length; i++) {
-    myCodeMirror.foldCode(CodeMirror.Pos(mLoc[i].from, mLoc[i].to), "fold");
+    myCodeMirror.fold(mLoc[i].from);
   }
-  myCodeMirror.scrollTo(0, items.CMscrollTop);
+  myCodeMirror.scrollTo(items.CMscrollTop);
 
   document.getElementById("blacklist").value = items.blacklist;
 
