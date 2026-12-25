@@ -197,7 +197,7 @@ async function sendMessageToChild(message) {
 }
 
 async function sendMessageToSender(message, msg, sendToEveryone = false) {
-  if (!isMobileBrowser() || sendToEveryone) {
+  if (!isMobileBrowser() || navigator.userAgent.includes("Firefox") || sendToEveryone) {
     setTimeout(function () {
       api.runtime
         .sendMessage({
