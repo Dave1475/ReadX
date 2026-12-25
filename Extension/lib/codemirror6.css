@@ -58,3 +58,6 @@
   padding: 6px 10px;
   line-height: 1.5;
 }
+
+.readx-editor:has(.rx-search:not([hidden])) .rx-fold-all { display: none; }
+.readx-editor:has(.rx-search:not([hidden])) .rx-search { right: 46px; }
