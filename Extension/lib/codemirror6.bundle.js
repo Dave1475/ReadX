@@ -20676,7 +20676,7 @@
     const handlers2 = { change: [], blur: [], cursor: [] };
     const emit = (type) => handlers2[type].forEach((fn) => fn());
     const holder = new Compartment();
-    let search;
+    let search, folder;
     function complete(context) {
       const { doc: doc2 } = context.state;
       const line = doc2.lineAt(context.pos);
@@ -20729,6 +20729,7 @@
               emit("change");
             }
             if (u.selectionSet) emit("cursor");
+            if (u.docChanged || foldedRanges(u.startState) !== foldedRanges(u.state)) folder.update();
           }),
           EditorView.domEventHandlers({ blur: () => {
             setTimeout(() => emit("blur"));
@@ -20736,6 +20737,7 @@
         ]
       })
     });
+    folder = foldAllButton(view, host);
     search = searchBar(view, host);
     return {
       view,
@@ -20764,6 +20766,52 @@
         if (range) view.dispatch({ effects: foldEffect.of(range) });
       }
     };
+  }
+  function foldAllButton(view, host) {
+    const icon = (paths) => `
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="${paths}"/>
+    </svg>`;
+    const COLLAPSE = icon("m7 4 5 5 5-5 M7 20l5-5 5 5");
+    const EXPAND = icon("m7 9 5-5 5 5 M7 15l5 5 5-5");
+    const button = host.appendChild(document.createElement("button"));
+    button.type = "button";
+    button.className = "rx-search-toggle rx-fold-all";
+    function domainRanges(state) {
+      const ranges = [];
+      for (let n = 1; n <= state.doc.lines; n++) {
+        const line = state.doc.line(n);
+        if (!DOMAIN.test(line.text)) continue;
+        const range = foldable(state, line.from, line.to);
+        if (range) ranges.push(range);
+      }
+      return ranges;
+    }
+    function isFolded(state, { from, to }) {
+      let found = false;
+      foldedRanges(state).between(from, to, (a, b) => {
+        if (a === from && b === to) found = true;
+      });
+      return found;
+    }
+    function update() {
+      const ranges = domainRanges(view.state);
+      const allFolded = ranges.length > 0 && ranges.every((r) => isFolded(view.state, r));
+      const label = allFolded ? "Expand all domains" : "Collapse all domains";
+      button.innerHTML = allFolded ? EXPAND : COLLAPSE;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.disabled = !ranges.length;
+    }
+    button.onclick = () => {
+      const ranges = domainRanges(view.state);
+      const allFolded = ranges.every((r) => isFolded(view.state, r));
+      const effects = ranges.filter((r) => isFolded(view.state, r) === allFolded).map((r) => (allFolded ? unfoldEffect : foldEffect).of(r));
+      if (effects.length) view.dispatch({ effects });
+    };
+    update();
+    return { update };
   }
   window.ReadXEditor = { create, Pos };
 })();
