@@ -7,6 +7,7 @@ import { clickHandler } from './click.js';
 import { updatevoices } from './voices.js';
 import { justLoaded } from './presets.js';
 import { handleRuntimeMessage } from './messaging.js';
+import { sendMessageToBackground } from './helpers.js';
 
 
 if (/Edg/.test(navigator.userAgent)) {
@@ -48,5 +49,7 @@ speechSynthesis.onvoiceschanged = updatevoices;
 chrome.runtime.onMessage.addListener(handleRuntimeMessage);
 
 window.reloadBookmark = reloadBookmark;
+window.ReadXG = G; 
+window.ReadXsendMessageToBackground = sendMessageToBackground;
 
 justLoaded();

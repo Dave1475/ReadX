@@ -9925,5 +9925,7 @@
   speechSynthesis.onvoiceschanged = updatevoices;
   chrome.runtime.onMessage.addListener(handleRuntimeMessage);
   window.reloadBookmark = reloadBookmark;
+  window.ReadXG = G;
+  window.ReadXsendMessageToBackground = sendMessageToBackground;
   justLoaded();
 })();

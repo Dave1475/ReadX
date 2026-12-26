@@ -25,6 +25,7 @@
   const narratebtn = document.getElementById('narrate');
 
   setTimeout(() => {
+    let voiceName = window?.ReadXG?.voiceName;
     if (isMobile() && voiceName && (voiceName.includes("WebGPU") || voiceName.startsWith("Remote"))) {
       ttsbtn.style.display = 'block';
       return;
@@ -51,7 +52,7 @@ narratebtn.addEventListener('click', () => {
       chrome.runtime.sendMessage({ type: "setSelectedText", text: selectedText });
       // wait 3 seconds...
       setTimeout(() => {
-          sendMessageToBackground("readx tts"); 
+          window?.ReadXsendMessageToBackground("readx tts"); 
       }, 1000);
     });
 
