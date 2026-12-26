@@ -1676,7 +1676,7 @@ function isMobile() {
   if (navigator.userAgentData) {
     return navigator.userAgentData.mobile;
   }
-  return false;
+  return /\bMobi|Android/i.test(navigator.userAgent);
 }
 
 
@@ -1735,9 +1735,21 @@ function resolveEpubPath(base, href) {
   return base + href;
 }
 
+
+function clearSelection() {
+  if (typeof window === 'undefined') return;
+  window.getSelection()?.removeAllRanges();
+
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+
+}
+
 function clearAll() {
 
   cleanupBlobs();
+  clearSelection();
 
   ['myDIV', 'epubFile', 'mobiFile'].forEach(id => {
     const el = document.getElementById(id);
