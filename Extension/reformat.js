@@ -194,7 +194,11 @@ mobiCheckbox.addEventListener('change', () => {
   syncLoadImages(mobiCheckbox.checked);
 });
 
-document.getElementById('reformatBtn').addEventListener('click', () => myFunction());
+document.getElementById('reformatBtn').addEventListener('click', () => {
+  bookHash = null;
+  myFunction();
+  clearSelection();
+});
 document.getElementById('clearBtn').addEventListener('click', clearAll);
 
 // ── EPUB Loader ───────────────────────────────────────────────────────────
@@ -281,12 +285,17 @@ function namespaceChapterIds(html, namespace, referencedIds) {
 
 
 async function loadFB2(file){
+
+  deriveHashName(file);
+  
   const text = await file.text();
   const html = convertFB2ToHTML(text, loadImages);  
   const out = document.getElementById('myOutput');
   out.innerHTML = html;
 
   const status = document.getElementById('fileStatus');
+  
+  location.hash = "#" + bookHash;
   setStatus(status, 'ok', `✓ Loaded "${file.name}"`);
   
 
@@ -1686,8 +1695,8 @@ function myFunction(coverImageHtml='') {
   const activeTabBtn = document.querySelector('.tab-btn.active');
   if (!activeTabBtn) return;
   
-  if( isMobile() ){
-     location.hash = "#" + bookHash;
+  if( bookHash ){
+    location.hash = "#" + bookHash;
   }else{
     history.replaceState(null, '', window.location.href.split('#')[0]);
   }
@@ -1713,6 +1722,9 @@ function myFunction(coverImageHtml='') {
     }
   
     rawHTML = '<p>' + input.replace(/\n\n/g, '</p><p>').replace(/\n/g, ' ') + '</p>';
+
+    window.reloadBookmark?.();
+
   } else {
     if (!loadedHTML) return;
     rawHTML = loadedHTML;
@@ -1770,6 +1782,13 @@ function setStatus(el, type, text) {
   el.style.display = 'block';
   el.className = type;
   el.textContent = text;
+
+  if (text?.includes("✓ Loaded")) {
+    setTimeout(() => {
+      window.reloadBookmark?.();
+    }, 800);
+  }
+
 }
 function showProgress(wrap, bar, pct) { if(wrap) wrap.style.display = 'block'; if(bar) bar.style.width = pct + '%'; }
 function setProgress(bar, pct) { if(bar) bar.style.width = pct + '%'; }

@@ -1,6 +1,6 @@
 import { st, SpeechSynthesisMessage } from './contentstate.js';
 import { G } from './globalvars.js';
-import { myOnEnd } from './reading.js';
+import { myOnEnd, reloadBookmark } from './reading.js';
 import { togglePlayButton } from './audio.js';
 import { myOnBoundary } from './highlight.js';
 import { clickHandler } from './click.js';
@@ -46,5 +46,7 @@ speechSynthesis.onvoiceschanged = updatevoices;
 
 // @ts-ignore
 chrome.runtime.onMessage.addListener(handleRuntimeMessage);
+
+window.reloadBookmark = reloadBookmark;
 
 justLoaded();

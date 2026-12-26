@@ -2019,7 +2019,19 @@
       saveBookmarkToStorage(window.location.href, passvalue);
     }
   }
+  function bookmarkKey(url) {
+    const hashAt = url.indexOf("#");
+    const dashAt = url.lastIndexOf("---");
+    if (hashAt === -1 || dashAt < hashAt) return url;
+    try {
+      const ownHost = new URL(chrome.runtime.getURL("")).host;
+      if (new URL(url).host === ownHost) return url.slice(0, dashAt);
+    } catch {
+    }
+    return url;
+  }
   function saveBookmarkToStorage(key, value) {
+    key = bookmarkKey(key);
     if (trimmer(key).length > 2500 || trimmer(value).length > 2500) {
       return;
     }
@@ -4142,7 +4154,7 @@
       pause();
       G.serverAddress = temporary;
       if (G.readingFromOCR) {
-        resetOCR();
+        resetOCR2();
       }
     }
     if (st.replaceLen == null || st.replaceLen != replace) {
@@ -4413,7 +4425,7 @@
   }
   function hasSelection() {
     if (G.readingFromOCR == true) {
-      resetOCR();
+      resetOCR2();
       return false;
     }
     if (st.drag?.wasDragged == true) {
@@ -6399,7 +6411,7 @@
           this.getIsAllowedHost() && chrome.storage.local.set({ ocrAutoOpen: false });
         }
         sendMessageToBackground("paused");
-        resetOCR(this);
+        resetOCR2(this);
         this.OCRx = "";
         this.clearAlldescendants();
         this.setSVGBtnIcon(playBtn, SVG.play);
@@ -6840,7 +6852,7 @@
             resolve();
             return;
           }
-          resetOCR(this);
+          resetOCR2(this);
           readOCRText(response.text, response.data, captureRect, this);
           resolve();
         });
@@ -6886,7 +6898,7 @@
       this.resetFadeTimer();
       if (popup == 0) {
         G._ultra_descendants = [];
-        resetOCR(this);
+        resetOCR2(this);
       }
       return new Promise((resolve) => {
         chrome.runtime.sendMessage(
@@ -7068,7 +7080,7 @@
     }, 1500);
   }
   var currentHighlights = [];
-  function resetOCR(objPointer) {
+  function resetOCR2(objPointer) {
     if (G.x && G.x != "") {
       const SVG = {
         play: `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="white" style="fill:white!important;max-width:none!important;overflow:visible!important;pointer-events:none!important"><polygon points="3,1 9,5 3,9" style="fill:white!important"/></svg>`
@@ -9360,6 +9372,65 @@
       }
     }
   }
+  function reloadBookmark() {
+    G.canceled = true;
+    if (G.readingFromOCR) resetOCR();
+    stopOrPauseSynthesis();
+    resetAudio();
+    contentObserver.disconnect();
+    sendMessageToBackground("paused");
+    st.pendingText = null;
+    clickorendHighlightReset();
+    removeOverflowElments();
+    if (G.originalTitle && document.title.endsWith(G.originalTitle)) {
+      document.title = G.originalTitle;
+    }
+    Object.assign(G, {
+      bookmarkString: "",
+      pressedOnBookmarkOrPlay: false,
+      oncePerPage: false,
+      autoReadContainer: null,
+      x: void 0,
+      alldescendants: [],
+      _ultra_descendants: [],
+      _ultra_index: 0,
+      _ultra_xLength: 0,
+      _ultra_xLengthRead: 0,
+      _ultra_xLengthBuffer: 0,
+      _ultra_lastRect: null,
+      _ultra_lastRectNode: null,
+      _curentTarget: void 0,
+      resumeFromTarget: 0,
+      richCaretIndex: 0,
+      offset: 2,
+      lastoffset: 0,
+      beforelastoffset: 0,
+      lastBeforeLastoffset: 0,
+      playToggleCharIndex: 0,
+      playToggleCharIndexNoToggle: 0,
+      lastParagraphs: [],
+      lastParagraphcharIndex: 0,
+      lastDoc: void 0,
+      docsFirstChild: void 0,
+      childsNodeValue: void 0,
+      myHilightSpan: void 0,
+      spanxLocations: [],
+      LinkListArray: [],
+      LastLinkListArray: [],
+      offsetsArray: [],
+      originalTitle: "",
+      currentAudio: -1,
+      lastItemOnPage: -2
+    });
+    st.allEventNodes = [];
+    st.lastPos = -1;
+    st.drag?.updateDragged(false);
+    if (st.speechCircle) {
+      st.speechCircle.style.transition = "none";
+      st.speechCircle.style.backgroundColor = "#2196F3";
+    }
+    getBookmarkFromStorage(window.location.href);
+  }
 
   // src/selectionmask.js
   function scrubClasses(classString) {
@@ -9853,5 +9924,6 @@
   });
   speechSynthesis.onvoiceschanged = updatevoices;
   chrome.runtime.onMessage.addListener(handleRuntimeMessage);
+  window.reloadBookmark = reloadBookmark;
   justLoaded();
 })();

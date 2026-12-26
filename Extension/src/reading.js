@@ -27,7 +27,8 @@ import {
     needsHighlighting,
     removeMultipleNodeHilights,
     startSlightFlicker,
-    whatIsTheCurrentNode
+    whatIsTheCurrentNode,
+    removeOverflowElments
 } from './highlight.js';
 
 import {
@@ -89,7 +90,7 @@ import {
 } from './utils.js';
 
 import {
-    saveBookmarkToStorage
+    saveBookmarkToStorage, getBookmarkFromStorage
 } from './storage.js';
 
 
@@ -582,4 +583,74 @@ export function playAfterOptionsUpdate() {
       readText();
     }
   }
+}
+
+export function reloadBookmark() {
+  // 1. Stop playback. Don't use pause(): it saves a bookmark and adds a "..." button.
+  G.canceled = true;
+  if (G.readingFromOCR) resetOCR();
+  stopOrPauseSynthesis();
+  resetAudio();
+  contentObserver.disconnect();
+  sendMessageToBackground("paused"); // also clears onbeforeunload and the wake lock
+  st.pendingText = null;
+
+  // 2. Restore the DOM first, because the bookmark is matched against exact text node values
+  clickorendHighlightReset();
+  removeOverflowElments();
+
+  // 3. Restore the tab title if progress text was added to it
+  if (G.originalTitle && document.title.endsWith(G.originalTitle)) {
+    document.title = G.originalTitle;
+  }
+
+  // 4. Reset to fresh-load values
+  Object.assign(G, {
+    bookmarkString: "",
+    pressedOnBookmarkOrPlay: false,
+    oncePerPage: false,
+    autoReadContainer: null,
+    x: undefined,
+    alldescendants: [],
+    _ultra_descendants: [],
+    _ultra_index: 0,
+    _ultra_xLength: 0,
+    _ultra_xLengthRead: 0,
+    _ultra_xLengthBuffer: 0,
+    _ultra_lastRect: null,
+    _ultra_lastRectNode: null,
+    _curentTarget: undefined,
+    resumeFromTarget: 0,
+    richCaretIndex: 0,
+    offset: 2,
+    lastoffset: 0,
+    beforelastoffset: 0,
+    lastBeforeLastoffset: 0,
+    playToggleCharIndex: 0,
+    playToggleCharIndexNoToggle: 0,
+    lastParagraphs: [],
+    lastParagraphcharIndex: 0,
+    lastDoc: undefined,
+    docsFirstChild: undefined,
+    childsNodeValue: undefined,
+    myHilightSpan: undefined,
+    spanxLocations: [],
+    LinkListArray: [],
+    LastLinkListArray: [],
+    offsetsArray: [],
+    originalTitle: "",
+    currentAudio: -1,
+    lastItemOnPage: -2
+  });
+  st.allEventNodes = [];
+  st.lastPos = -1;
+  st.drag?.updateDragged(false);
+
+  // 5. Reset the circle color, since changeSpeechCircleColor() toggles based on it
+  if (st.speechCircle) {
+    st.speechCircle.style.transition = "none";
+    st.speechCircle.style.backgroundColor = "#2196F3";
+  }
+
+  getBookmarkFromStorage(window.location.href);
 }

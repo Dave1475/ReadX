@@ -21,7 +21,23 @@ export function bookmarkPauseLocation() {
   }
 }
 
+function bookmarkKey(url) {
+  const hashAt = url.indexOf("#");
+  const dashAt = url.lastIndexOf("---");
+  if (hashAt === -1 || dashAt < hashAt) return url;
+
+  try {
+    const ownHost = new URL(chrome.runtime.getURL("")).host;
+    if (new URL(url).host === ownHost) return url.slice(0, dashAt);
+  } catch {
+    // not a valid URL
+  }
+  return url;
+}
+
 export function saveBookmarkToStorage(key, value) {
+  
+  key = bookmarkKey(key);
   if (trimmer(key).length > 2500 || trimmer(value).length > 2500) {
     return;
   }
