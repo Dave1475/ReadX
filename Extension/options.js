@@ -82,7 +82,7 @@ function save_options() {
   var listenForShiftKey = document.getElementById("shiftModifier").checked
   var rescan = document.getElementById("rescan").checked;
   const shown = myCodeMirror?.getScroll().clientHeight > 0;
-  var CMscrollTop = shown ? myCodeMirror.getScroll().top : undefined;
+  var CMtopPos = shown ? myCodeMirror.getTopPos() : undefined;
 
   chrome.storage.local.set(
     {
@@ -107,7 +107,7 @@ function save_options() {
       useDoubleClick: useDoubleClick,
       listenForShiftKey:listenForShiftKey,
       rescan: rescan,
-      CMscrollTop: CMscrollTop,
+      CMtopPos: CMtopPos,
       markLocations,
       onnxVoiceList: onnxVoiceList,
     },
@@ -503,7 +503,7 @@ let tmpVoiceHolder = map[lookupKey] || (isEdge ? "Microsoft Aria Online" : "Engl
       listenForShiftKey: false,
       playPauseShortcutKey: "",
       rescan: false,
-      CMscrollTop: 0,
+      CMtopPos: 0,
       markLocations: null,
       onnxVoiceList: [
         { voiceName:"Onnx - Af heart WASM (beta)",
@@ -720,7 +720,7 @@ function loadItems(items) {
   for (i = 0; mLoc && i < mLoc.length; i++) {
     myCodeMirror.fold(mLoc[i].from);
   }
-  myCodeMirror.scrollTo(items.CMscrollTop);
+  myCodeMirror.scrollToPos(items.CMtopPos);
 
   if (items.spacetoplay !== undefined) {
     document.getElementById("txtspacebartoplay").value = items.spacetoplay;
@@ -1099,4 +1099,3 @@ const progressDialog = {
     this.elements.complete.style.display = 'block';
   }
 };
-

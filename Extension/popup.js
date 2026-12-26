@@ -99,7 +99,7 @@ function save_options() {
   var blacklist = document.getElementById("blacklist").value;
   var rescan = document.getElementById("rescan").checked;
   if (myCodeMirror?.getScroll().clientHeight > 0) {
-    var CMscrollTop = myCodeMirror.getScroll().top;
+    var CMtopPos = myCodeMirror.getTopPos();
   }
 
   chrome.storage.local.set(
@@ -125,7 +125,7 @@ function save_options() {
       lastMaxSpeed: lastMaxSpeed,
       useDoubleClick: useDoubleClick,
       rescan: rescan,
-      CMscrollTop: CMscrollTop,
+      CMtopPos: CMtopPos,
       markLocations: markLocations,
       listenForShiftKey:listenForShiftKey,
       onnxVoiceList: onnxVoiceList,
@@ -1720,7 +1720,7 @@ function restore_options() {
       lastMaxSpeed: 200,
       useDoubleClick: true,
       rescan: false,
-      CMscrollTop: 0,
+      CMtopPos: 0,
       markLocations: null,
       listenForShiftKey: false,
       playPauseShortcutKey: "",
@@ -1947,7 +1947,7 @@ function loadItems(items) {
   for (i = 0; mLoc && i < mLoc.length; i++) {
     myCodeMirror.fold(mLoc[i].from);
   }
-  myCodeMirror.scrollTo(items.CMscrollTop);
+  myCodeMirror.scrollToPos(items.CMtopPos);
 
   document.getElementById("blacklist").value = items.blacklist;
 

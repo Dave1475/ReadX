@@ -204,14 +204,38 @@ function create(textarea, {hint, placeholderText = textarea.placeholder} = {}) {
   folder = foldAllButton(view, host);
   search = searchBar(view, host);
 
+  // Scrolls only the editor (not the page), then re-checks once the new lines
+  // have been rendered and measured
+  function scrollToPos(saved, tries = 5) {
+    const pos = Math.min(saved || 0, view.state.doc.length);
+    requestAnimationFrame(() => view.requestMeasure({
+      read: () => {
+        if (!pos) return 0;
+        const top = view.coordsAtPos(pos, 1)?.top ?? view.documentTop + view.lineBlockAt(pos).top;
+        return top - view.scrollDOM.getBoundingClientRect().top;
+      },
+      write: delta => {
+        if (Math.abs(delta) < 2) return;
+        view.scrollDOM.scrollTop += delta;
+        if (tries > 1) scrollToPos(pos, tries - 1);
+      },
+    }));
+  }
+
   return {
     view,
     getValue: () => view.state.doc.toString(),
     on: (type, fn) => handlers[type].push(fn),
     setPlaceholder: text => view.dispatch({effects: holder.reconfigure(placeholder(text || ""))}),
     getScroll: () => ({top: view.scrollDOM.scrollTop, clientHeight: view.scrollDOM.clientHeight}),
-    scrollTo: top => requestAnimationFrame(() => view.requestMeasure({
-      read: () => null, write: () => { view.scrollDOM.scrollTop = top || 0; }})),
+    // The saved position is a place in the text, not a pixel offset: line heights
+    // are only estimates until CodeMirror has rendered them
+    getTopPos() {
+      const box = view.scrollDOM.getBoundingClientRect();
+      return view.posAtCoords({x: view.contentDOM.getBoundingClientRect().left + 8,
+                               y: box.top + view.defaultLineHeight / 2}, false);
+    },
+    scrollToPos,
     // Same {from, to} line format as the CM5 marks, so saved folds still load
     getFolds() {
       const out = [], {doc} = view.state;
