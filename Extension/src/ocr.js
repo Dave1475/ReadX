@@ -2105,7 +2105,7 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
 
 
       await new Promise((resolve) => {
-          chrome.runtime.sendMessage({
+          sendCaptureAndOCR({
               type: "CAPTURE_AND_OCR",
               rect: {
                   left:   captureRect.left,
@@ -2180,8 +2180,8 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
     }
 
     return new Promise((resolve) => {
-      chrome.runtime.sendMessage(
-        { 
+      sendCaptureAndOCR(
+        {
           type: "CAPTURE_AND_OCR",
           rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
           hasSeparator: this.hasSeparator,
@@ -2290,6 +2290,25 @@ setStyles(segDot2, { cursor: "default", padding: "0 1px", fontSize: "7px" });
 
 }
 
+// Screenshots show the visual viewport; DOM rects use the layout viewport.
+function sendCaptureAndOCR(message, callback) {
+  const vv = window.visualViewport;
+  const s = vv?.scale ?? 1;
+  const r = message.rect;
+  const rect = {
+    left: (r.left - (vv?.offsetLeft ?? 0)) * s,
+    top: (r.top - (vv?.offsetTop ?? 0)) * s,
+    width: r.width * s,
+    height: r.height * s
+  };
+  chrome.runtime.sendMessage({ ...message, rect }, (response) => {
+    // Word boxes come back in zoomed units; convert to page CSS pixels.
+    response?.data?.words?.forEach(({ bbox }) => {
+      for (const k of ["x0", "y0", "x1", "y1"]) bbox[k] /= s;
+    });
+    callback(response);
+  });
+}
 
 function determineRemainder(x, limit = 300) {
   if (!G.x) return;
