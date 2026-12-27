@@ -4524,7 +4524,7 @@
     G.audoHideOnMobile = items.audoHideOnMobile === true;
     if (G.audoHideOnMobile && isPhoneOrTablet()) {
       if (!G.mobileScrollHider) {
-        G.mobileScrollHider = new MobileScrollHider(3e3);
+        G.mobileScrollHider = new MobileScrollHider(6e3);
       }
       G.mobileScrollHider.start();
     } else {
@@ -5351,7 +5351,7 @@
     return /Android|iPhone|iPad|iPod|Mobi/i.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
   }
   var MobileScrollHider = class {
-    constructor(timeout = 3e3) {
+    constructor(timeout = 6e3) {
       this.timeout = timeout;
       this.timeoutId = null;
       this.started = false;
@@ -5398,15 +5398,11 @@
       if (!atTop && Math.abs(top - last) < this.threshold) return;
       this.lastPositions.set(target, top);
       this.atTop = atTop;
+      this.show();
       if (atTop) {
         clearTimeout(this.timeoutId);
-        this.show();
-      } else if (top < last) {
-        this.show();
-        this.scheduleHide();
       } else {
-        clearTimeout(this.timeoutId);
-        this.hide();
+        this.scheduleHide();
       }
     }
     handleTouchStart(event) {
