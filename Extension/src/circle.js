@@ -349,7 +349,7 @@ export function isPhoneOrTablet() {
 }
 
 export class MobileScrollHider {
-  constructor(timeout = 3e3) {
+  constructor(timeout = 6e3) {
     this.timeout = timeout;
     this.timeoutId = null;
     this.started = false;
@@ -398,15 +398,11 @@ export class MobileScrollHider {
     if (!atTop && Math.abs(top - last) < this.threshold) return;
     this.lastPositions.set(target, top);
     this.atTop = atTop;
+    this.show();
     if (atTop) {
       clearTimeout(this.timeoutId);
-      this.show();
-    } else if (top < last) {
-      this.show();
-      this.scheduleHide();
     } else {
-      clearTimeout(this.timeoutId);
-      this.hide();
+      this.scheduleHide();
     }
   }
   handleTouchStart(event) {
