@@ -65,6 +65,8 @@
     circleleft: null,
     circletop: null,
     dragsizeValue: 30,
+    audoHideOnMobile: false,
+    mobileScrollHider: void 0,
     ranAtLeastOnce: false,
     readMultipleNodes: false,
     mappingMultipleNodes: false,
@@ -4428,6 +4430,7 @@
         myBackgroundColor: "#AECBFA",
         clickValue: true,
         slideValue: true,
+        audoHideOnMobile: false,
         dragsizeValue: "30",
         continousValue: true,
         spacebarValue: true,
@@ -4518,6 +4521,15 @@
       checkIfShouldLoadOCR();
     }
     initSpeecCircle(G.hasspeechCircle, items);
+    G.audoHideOnMobile = items.audoHideOnMobile === true;
+    if (G.audoHideOnMobile && isPhoneOrTablet()) {
+      if (!G.mobileScrollHider) {
+        G.mobileScrollHider = new MobileScrollHider(3e3);
+      }
+      G.mobileScrollHider.start();
+    } else {
+      G.mobileScrollHider?.stop();
+    }
     if (G.touch_capable == false) {
       if (G.hasspeechCircle) {
         if (!G.autoHideIndicator) {
@@ -5332,6 +5344,99 @@
     stop() {
       document.removeEventListener("mousemove", this.handleMouseMove);
       clearTimeout(this.timeoutId);
+    }
+  };
+  function isPhoneOrTablet() {
+    const ua = navigator.userAgent;
+    return /Android|iPhone|iPad|iPod|Mobi/i.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  }
+  var MobileScrollHider = class {
+    constructor(timeout = 3e3) {
+      this.timeout = timeout;
+      this.timeoutId = null;
+      this.started = false;
+      this.atTop = true;
+      this.touching = false;
+      this.threshold = 5;
+      this.lastPositions = /* @__PURE__ */ new WeakMap();
+      this.handleScroll = this.handleScroll.bind(this);
+      this.handleTouchStart = this.handleTouchStart.bind(this);
+      this.handleTouchEnd = this.handleTouchEnd.bind(this);
+    }
+    start() {
+      if (this.started) return;
+      this.started = true;
+      const page = document.scrollingElement || document.documentElement;
+      const top = window.scrollY || page.scrollTop || 0;
+      this.lastPositions.set(page, top);
+      this.atTop = top <= this.threshold;
+      document.addEventListener("scroll", this.handleScroll, { capture: true, passive: true });
+      document.addEventListener("touchstart", this.handleTouchStart, { capture: true, passive: true });
+      document.addEventListener("touchend", this.handleTouchEnd, { capture: true, passive: true });
+      document.addEventListener("touchcancel", this.handleTouchEnd, { capture: true, passive: true });
+      if (!this.atTop) this.hide();
+    }
+    stop() {
+      if (!this.started) return;
+      this.started = false;
+      clearTimeout(this.timeoutId);
+      document.removeEventListener("scroll", this.handleScroll, { capture: true });
+      document.removeEventListener("touchstart", this.handleTouchStart, { capture: true });
+      document.removeEventListener("touchend", this.handleTouchEnd, { capture: true });
+      document.removeEventListener("touchcancel", this.handleTouchEnd, { capture: true });
+      this.show();
+    }
+    handleScroll(event) {
+      const page = document.scrollingElement || document.documentElement;
+      const target = event.target === document ? page : event.target;
+      if (!target || typeof target.scrollTop !== "number") return;
+      if (target !== page && target.clientHeight < window.innerHeight / 2) return;
+      const max = Math.max(0, target.scrollHeight - target.clientHeight);
+      const top = Math.min(Math.max(target.scrollTop, 0), max);
+      const last = this.lastPositions.get(target) ?? 0;
+      const atTop = top <= this.threshold;
+      if (!atTop && Math.abs(top - last) < this.threshold) return;
+      this.lastPositions.set(target, top);
+      this.atTop = atTop;
+      if (atTop) {
+        clearTimeout(this.timeoutId);
+        this.show();
+      } else if (top < last) {
+        this.show();
+        this.scheduleHide();
+      } else {
+        clearTimeout(this.timeoutId);
+        this.hide();
+      }
+    }
+    handleTouchStart(event) {
+      if (st.speechCircle && event.target && st.speechCircle.contains(event.target)) {
+        this.touching = true;
+        clearTimeout(this.timeoutId);
+      }
+    }
+    handleTouchEnd() {
+      if (!this.touching) return;
+      this.touching = false;
+      if (!this.atTop) this.scheduleHide();
+    }
+    scheduleHide() {
+      clearTimeout(this.timeoutId);
+      this.timeoutId = setTimeout(() => this.hide(), this.timeout);
+    }
+    hide() {
+      if (this.touching) return;
+      this.setVisible(false);
+    }
+    show() {
+      this.setVisible(true);
+    }
+    setVisible(visible) {
+      const circle = st.speechCircle;
+      if (!circle || !circle.style) return;
+      circle.style.transition = "opacity .3s ease-in-out";
+      circle.style.opacity = visible ? inIframe() ? "0.1" : "0.5" : "0";
+      circle.style.pointerEvents = visible ? "auto" : "none";
     }
   };
   function getIframeSize() {

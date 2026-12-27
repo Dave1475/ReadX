@@ -11,6 +11,7 @@ function legacyStorageData() {
       yhighlightonly: true,
       clickValue: true,
       slideValue: true,
+      audoHideOnMobile: false,
       dragsizeValue: "30",
       continousValue: true,
       spacebarValue: true,
@@ -74,6 +75,7 @@ function save_options() {
   var highlight = document.getElementById("highlight").checked;
   var click = document.getElementById("click").checked;
   var slide = document.getElementById("slide").checked;
+  var audoHide = document.getElementById("audoHide").checked;
   var dragsize = document.getElementById("dragsize").value;
   var continous = document.getElementById("continous").checked;
   var spacebar = document.getElementById("spacebar").checked;
@@ -96,6 +98,7 @@ function save_options() {
       yhighlightonly: highlightonly,
       clickValue: click,
       slideValue: slide,
+      audoHideOnMobile: audoHide,
       dragsizeValue: dragsize,
       continousValue: continous,
       spacebarValue: spacebar,
@@ -491,6 +494,7 @@ let tmpVoiceHolder = map[lookupKey] || (isEdge ? "Microsoft Aria Online" : "Engl
       yhighlightonly: true,
       clickValue: true,
       slideValue: true,
+      audoHideOnMobile: false,
       dragsizeValue: "30",
       continousValue: true,
       spacebarValue: true,
@@ -754,6 +758,10 @@ function loadItems(items) {
   updateClicktype(items.clickValue);
 
   document.getElementById("slide").checked = items.slideValue;
+
+  document.getElementById("audoHide").checked = items.audoHideOnMobile;
+  updateAudoHide();
+
   variablesAreloaded();
 
   periodicSaveInterval = setInterval(() => {
@@ -793,6 +801,7 @@ function addListeners() {
   //on change listeners
   document.getElementById("voice").addEventListener("change", function () {
     adjustMaximumSpeed();
+    updateAudoHide();
     saveOnChange();
     checkifneedsdonload();
   });
@@ -1099,3 +1108,15 @@ const progressDialog = {
     this.elements.complete.style.display = 'block';
   }
 };
+
+document.getElementById("audoHide").addEventListener("change", function () {
+  saveOnChange();
+});
+
+function updateAudoHide() {
+  const ua = navigator.userAgent;
+  const mobile = /Android|iPhone|iPad|iPod|Mobi/i.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const show = mobile && document.getElementById("slide").checked;
+  document.getElementById("audoHideWrap").style.display = show ? "inline" : "none";
+}

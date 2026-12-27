@@ -86,6 +86,9 @@ export const G = {
     circletop: null,
     dragsizeValue: 30,
 
+    audoHideOnMobile: false,
+    mobileScrollHider: void 0,
+
     ranAtLeastOnce: false,
 
     readMultipleNodes: false,

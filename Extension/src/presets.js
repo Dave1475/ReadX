@@ -58,6 +58,8 @@ import {
     spaceBarWasPressed
 } from './click.js';
 
+import { MobileScrollHider, isPhoneOrTablet } from "./circle.js";
+
 export function savePresets() {
   chrome.storage.local.set({
     voiceIndex: G.currentVoice,
@@ -112,6 +114,7 @@ export function loadPresets() {
       myBackgroundColor: "#AECBFA",
       clickValue: true,
       slideValue: true,
+      audoHideOnMobile: false,
       dragsizeValue: "30",
       continousValue: true,
       spacebarValue: true,
@@ -208,6 +211,16 @@ export function processPresetList(items) {
   }
 
   initSpeecCircle( G.hasspeechCircle, items );
+
+    G.audoHideOnMobile = items.audoHideOnMobile === true;
+    if (G.audoHideOnMobile && isPhoneOrTablet()) {
+      if (!G.mobileScrollHider) {
+        G.mobileScrollHider = new MobileScrollHider(3e3);
+      }
+      G.mobileScrollHider.start();
+    } else {
+      G.mobileScrollHider?.stop();
+    }
  
     if( G.touch_capable == false ){
       if( G.hasspeechCircle ){
