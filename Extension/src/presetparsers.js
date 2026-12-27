@@ -182,12 +182,14 @@ function getDomainVariables(eachLine) {
 
   options = caseInsensitiveSplit(eachLine, "#usepopupserver:");
   if (options.length == 2) {
+    G.popupDirectiveSet = true;
     G.usePopupServer = options[1].trim().toLowerCase() === "yes";
     G.useTabInsteadofPopup = !G.usePopupServer;
   }
 
   options = caseInsensitiveSplit(eachLine, "#playInPopup:");
   if (options.length == 2) {
+    G.popupDirectiveSet = true;
     G.usePopupServer = options[1].trim().toLowerCase() === "yes";
     G.useTabInsteadofPopup = !G.usePopupServer;
   }

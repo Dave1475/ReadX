@@ -328,6 +328,13 @@ if( ((G.serverAddress.trim() == "") != (lastServerAddress .trim() == "") )  && G
 
     /*replace = replace.replace(/=>/g, "\n");*/
     G.playPauseShortcutKey = "";
+    if (G.playTarget === "offscreen") {
+      chrome.runtime.sendMessage({ greeting: "readx offscreen stop" });
+    }
+    G.popupDirectiveSet = false;
+    G.usePopupServer = false;
+    G.useTabInsteadofPopup = false;
+    G.playTarget = "popup";
     processLines(replace.split(/\r?\n/));
     st.directiveShortcutKey = G.playPauseShortcutKey;
 

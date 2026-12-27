@@ -182,6 +182,8 @@
     usePopupServer: false,
     useTabInsteadofPopup: false,
     playingInPopup: false,
+    popupDirectiveSet: false,
+    playTarget: "popup",
     authKey: "",
     readWholeParagraphs: true,
     queueTheHighlight: "",
@@ -679,11 +681,13 @@
     }
     options = caseInsensitiveSplit(eachLine, "#usepopupserver:");
     if (options.length == 2) {
+      G.popupDirectiveSet = true;
       G.usePopupServer = options[1].trim().toLowerCase() === "yes";
       G.useTabInsteadofPopup = !G.usePopupServer;
     }
     options = caseInsensitiveSplit(eachLine, "#playInPopup:");
     if (options.length == 2) {
+      G.popupDirectiveSet = true;
       G.usePopupServer = options[1].trim().toLowerCase() === "yes";
       G.useTabInsteadofPopup = !G.usePopupServer;
     }
@@ -4182,6 +4186,13 @@
       G.outputWhatIsBeingRead = false;
       G.defaultKey = true;
       G.playPauseShortcutKey = "";
+      if (G.playTarget === "offscreen") {
+        chrome.runtime.sendMessage({ greeting: "readx offscreen stop" });
+      }
+      G.popupDirectiveSet = false;
+      G.usePopupServer = false;
+      G.useTabInsteadofPopup = false;
+      G.playTarget = "popup";
       processLines(replace.split(/\r?\n/));
       st.directiveShortcutKey = G.playPauseShortcutKey;
       G.urlDataArray = [];
@@ -8613,7 +8624,7 @@
         }
         let text = SpeechSynthesisMessage2.text;
         G.playingInPopup = true;
-        sendMessageToBackground({ msg, useTabInsteadofPopup: G.useTabInsteadofPopup, speakerId: G.speakerId, serverAddress: G.serverAddress, text, originalText: SpeechSynthesisMessage2.text, authKey: G.authKey, voiceHash: G.pitch, myID: G.readx_identification });
+        sendMessageToBackground({ msg, playTarget: G.playTarget, useTabInsteadofPopup: G.useTabInsteadofPopup, speakerId: G.speakerId, serverAddress: G.serverAddress, text, originalText: SpeechSynthesisMessage2.text, authKey: G.authKey, voiceHash: G.pitch, myID: G.readx_identification });
       } else {
         G.playingInPopup = false;
         contactServer(SpeechSynthesisMessage2.text).then(() => {
@@ -8759,9 +8770,11 @@
       markPlaying(sessionForSlot(localCurrentAudio));
       myOnEnd();
     } catch (error) {
-      if (!G.usePopupServer) {
+      if (!G.usePopupServer && !G.canceled && tracker == G.audioTracker) {
+        G.playTarget = G.popupDirectiveSet ? "popup" : "offscreen";
         G.usePopupServer = true;
         G.playingInPopup = true;
+        st.pendingText = null;
         SynthesisSpeakMessage(SpeechSynthesisMessage, true);
       }
       throw error;

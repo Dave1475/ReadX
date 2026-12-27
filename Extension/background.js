@@ -45,7 +45,57 @@ const OFFSCREEN_GRACE_MS = 10 * 1000;
 let lastOffscreenTouch = 0;
 let offscreenClosing = null;
 
+// ---- offscreen audio player (replaces popup.html as the fallback player) ----
+let offscreenPlayerActive = false;   // the current session plays offscreen
+let offscreenPlayerBusy = false;     // playing, fetching or waiting for a clip
+let offscreenPlayerTabId = -1;
+let offscreenPlayerChain = Promise.resolve();
+
+const OFFSCREEN_PLAYER_COMMANDS = [
+  "readx playaudiofromserver", "readx continue playaudiofromserver", "myparsedData",
+  "paused from pause", "fastforward-to-end", "readx fwd should pause fromContent", "stop",
+];
+
+function canPlayOffscreen() {
+  return typeof chrome.offscreen !== "undefined" || typeof Audio !== "undefined";
+}
+
+// Chained so that commands arrive in the order they were sent.
+function toOffscreenPlayer(command, subject) {
+  offscreenPlayerChain = offscreenPlayerChain.then(async () => {
+    if (command.includes("playaudiofromserver")) await createOffscreenDocumentIfNeeded();
+    const message = { type: "OFFSCREEN_PLAYER", command, subject };
+    if (typeof chrome.offscreen !== "undefined") await chrome.runtime.sendMessage(message);
+    else globalThis.offscreenPlayer?.handle(command, subject);
+  }).catch((err) => console.warn("Offscreen player:", command, err.message));
+}
+
+function stopOffscreenPlayer() {
+  if (!offscreenPlayerActive) return;
+  offscreenPlayerActive = false;
+  offscreenPlayerBusy = false;
+  setIsPlaying("off");
+  toOffscreenPlayer("stop");
+}
+
+// Stands in for the popup's tab "audible" tracking.
+function handleOffscreenPlayerState({ busy, audible }) {
+  if (!offscreenPlayerActive && !busy) return;   // late report from a stopped session
+  offscreenPlayerActive = true;                  // restores it after a worker restart
+  offscreenPlayerBusy = busy;
+  lastOffscreenTouch = Date.now();
+  if (audible === false) {
+    setIsPlaying("off");
+    if (currentReadingTab >= 0) lastKnownReadingTab = currentReadingTab;
+    currentReadingTab = -1;
+  } else if (audible === true && currentReadingTab === -1 && lastKnownReadingTab >= 0) {
+    setIsPlaying("on");
+    currentReadingTab = lastKnownReadingTab;
+  }
+}
+
 function handleOffscreenIdle() {
+  if (offscreenPlayerBusy) return { close: false };
   if (offscreenClosing) return { close: true };
   if (Date.now() - lastOffscreenTouch < OFFSCREEN_GRACE_MS) return { close: false };
 
@@ -63,8 +113,9 @@ async function createOffscreenDocumentIfNeeded(_){
     await import(chrome.runtime.getURL("piper/ocr-offscreen.js"));
     await import(chrome.runtime.getURL("piper/offscript.js"));
     await import(chrome.runtime.getURL("piper/chunky.js"));
+    await import(chrome.runtime.getURL("piper/offscreen-player.js"));
    }else{
-    chromeCreateOffscreenDocumentIfNeeded();
+    await chromeCreateOffscreenDocumentIfNeeded();
    }
 }
 
@@ -92,7 +143,7 @@ async function chromeCreateOffscreenDocumentIfNeeded() {
   creating ??= chrome.offscreen
     .createDocument({
       url: "piper/offscreen.html",
-      reasons: ["WORKERS"],
+      reasons: ["WORKERS", "AUDIO_PLAYBACK"],
       justification: "Running ONNX models, unloads if idle after 60 seconds",
     })
     .finally(() => { creating = null; });        // also resets if creation fails
@@ -124,6 +175,7 @@ function activateExtention() {
 
         currentReadingTab = -1;
         enabled = false;
+        stopOffscreenPlayer();
         //sendMessageToChild("it's off");
         sendMessageToOthers("off was pressed");
 
@@ -174,6 +226,10 @@ chrome.webNavigation.onCompleted.addListener(function (details) {
 
 
 function notifyStopedReadingIfReadingTabMoved(details) {
+  // full page loads only; SPA history updates have a transitionType
+  if (details.frameId === 0 && !details.transitionType && details.tabId === offscreenPlayerTabId) {
+    stopOffscreenPlayer();
+  }
   if (details.frameId === 0 && details.tabId === currentReadingTab) {
     chrome.storage.local.set({ isPlaying: "off" });
     currentReadingTab = -1;
@@ -197,6 +253,10 @@ async function sendMessageToChild(message) {
 }
 
 async function sendMessageToSender(message, msg, sendToEveryone = false) {
+  if (offscreenPlayerActive && OFFSCREEN_PLAYER_COMMANDS.includes(msg)) {
+    toOffscreenPlayer(msg, message);
+    return;
+  }
   if (!isMobileBrowser() || navigator.userAgent.includes("Firefox") || sendToEveryone) {
     setTimeout(function () {
       api.runtime
@@ -259,6 +319,7 @@ async function sendMessageToOthers(message) {
 let popUpAudibleStatus = false; 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (tabId !== currentReadingTab && tabId !== focusedPopupTabId) return;
+  if (offscreenPlayerActive && tabId !== focusedPopupTabId) return;
   if (!('audible' in changeInfo)) return;
   if (tabId === focusedPopupTabId) {
     if (changeInfo.audible === false) {
@@ -437,7 +498,32 @@ async function processOCRQueue() {
 }
 
 
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+chrome.runtime.onMessage.addListener(handleExtensionMessage);
+
+// Firefox: offscreen-player.js runs in this page and cannot message it.
+globalThis.offscreenPlayerHost = (message) => new Promise((resolve) => {
+  if (message.type === "fetchAudio") {
+    handleExtensionMessage(message, {}, resolve);
+  } else {
+    if (message.type === "OFFSCREEN_PLAYER_STATE") api.runtime.getPlatformInfo(); // keep event page awake
+    handleExtensionMessage(message, {}, () => {});
+    resolve();
+  }
+});
+
+function handleExtensionMessage(request, sender, sendResponse) {
+
+    if (request.type === "OFFSCREEN_PLAYER_STATE") {
+      handleOffscreenPlayerState(request);
+      return false;
+    }
+
+    if (request.type === "OFFSCREEN_PLAYER_FAILED") {
+      offscreenPlayerActive = false;
+      offscreenPlayerBusy = false;
+      sendToSayFromPopUp("readx popup closed", offscreenPlayerTabId); // content pauses
+      return false;
+    }
 
     if (request.type === "GET_PLATFORM") {
       chrome.runtime.getPlatformInfo(info => sendResponse({ os: info.os }));
@@ -731,6 +817,10 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
       }
     }
 
+    if (request.greeting == "readx offscreen stop") {
+      stopOffscreenPlayer();
+    }
+
     if (request.greeting == "readx save update") {
       sendMessageToOthers("update readx");
     }
@@ -844,6 +934,15 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     if (request.greeting?.msg && request.greeting?.msg.match(/readx playaudiofromserver/gim)) {
       //let subject = request.greeting;
       //fetchAudio( subject.text, subject.speakerId, subject.serverAddress );
+      if (request.greeting.playTarget === "offscreen" && canPlayOffscreen()) {
+        offscreenPlayerActive = true;
+        offscreenPlayerBusy = true;
+        offscreenPlayerTabId = sender.tab.id;
+        toOffscreenPlayer("readx playaudiofromserver", request.greeting);
+        return false;
+      }
+      stopOffscreenPlayer();
+
       let useTabInstead = request.greeting?.useTabInsteadofPopup;
 
       if (!isMobileBrowser() && useTabInstead == false) {
@@ -861,12 +960,17 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     } 
 
     if (request.greeting?.msg && request.greeting?.msg.match(/readx continue playaudiofromserver/gim)) {
+      // restore state in case the service worker restarted
+      if (request.greeting.playTarget === "offscreen" && canPlayOffscreen()) {
+        offscreenPlayerActive = true;
+        offscreenPlayerTabId = sender.tab.id;
+      }
       sendMessageToSender(request.greeting, "readx continue playaudiofromserver");
     }
   }
 
   return false;
-});
+}
 
 function openPopupOrFocusTab() {
   const popupUrl = chrome.runtime.getURL("popup.html");
@@ -1175,6 +1279,8 @@ async function sendEnd() {
 }
 
 async function sendToSayFromPopUp(str, readingTab = currentReadingTab) {
+  // a popup closing must not pause offscreen playback
+  if (str == "readx popup closed" && offscreenPlayerActive) return;
   let queryOptions = {};
   let tabs = await api.tabs.query(queryOptions);
   if( str == "readx popup closed" ){
@@ -1213,6 +1319,7 @@ function catchLastError() {
 }
 
 chrome.tabs.onRemoved.addListener(function (tabId, removeInfo) {
+  if (tabId === offscreenPlayerTabId) stopOffscreenPlayer();
   if (tabId == currentReadingTab) {
     /*console.log( "removed" );*/
     chrome.storage.local.set({ isPlaying: "off" });

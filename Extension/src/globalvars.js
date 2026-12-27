@@ -180,6 +180,8 @@ export const G = {
     usePopupServer: false,
     useTabInsteadofPopup: false,
     playingInPopup: false,
+      popupDirectiveSet: false,
+      playTarget: "popup",
 
     authKey: "",
     readWholeParagraphs: true,

@@ -177,7 +177,7 @@ export function SynthesisSpeakMessage( SpeechSynthesisMessage, fromPlay=false ){
       let text = SpeechSynthesisMessage.text;
       G.playingInPopup = true;
 
-      sendMessageToBackground( {msg:msg, useTabInsteadofPopup:G.useTabInsteadofPopup, speakerId:G.speakerId, serverAddress:G.serverAddress, text:text, originalText:SpeechSynthesisMessage.text, authKey:G.authKey, voiceHash:G.pitch, myID:G.readx_identification } );
+      sendMessageToBackground( {msg:msg, playTarget: G.playTarget, useTabInsteadofPopup: G.useTabInsteadofPopup, speakerId:G.speakerId, serverAddress:G.serverAddress, text:text, originalText:SpeechSynthesisMessage.text, authKey:G.authKey, voiceHash:G.pitch, myID:G.readx_identification } );
     }else{
       G.playingInPopup = false;
        // Wrap contactServer() call inside a promise chain to handle async logic without async/await
@@ -372,9 +372,12 @@ export async function handleInitialPlayback(audio, localCurrentAudio, text, pipe
     markPlaying(sessionForSlot(localCurrentAudio));
     myOnEnd();
   } catch (error) {
-    if (!G.usePopupServer) {
+    if (!G.usePopupServer && !G.canceled && tracker == G.audioTracker) {
+      // No directive in the config: offscreen player. "no": popup, as before.
+      G.playTarget = G.popupDirectiveSet ? "popup" : "offscreen";
       G.usePopupServer = true;
       G.playingInPopup = true;
+      st.pendingText = null;
       SynthesisSpeakMessage(SpeechSynthesisMessage, true);
     }
     throw error;
