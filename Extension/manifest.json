@@ -1,6 +1,6 @@
 {
   "name": "ReadX Text To Speech",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "default_locale": "en",
   "action": {
     "default_popup": "popup.html"
