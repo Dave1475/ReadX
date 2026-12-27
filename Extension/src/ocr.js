@@ -10,7 +10,7 @@ import {
 
 
 import {
-    stopOrPauseSynthesis, eraseWords, confirmExit, isFirefoxMobile, sendMessageToBackground
+    stopOrPauseSynthesis, eraseWords, confirmExit, isChromeorFirefoxMobile, sendMessageToBackground
 } from './helpers.js';
 
 import { 
@@ -918,7 +918,7 @@ showMobileOCREditor(srcData, lang, startInDrawMode = false){
   
   async toggle( fromMobile = false ) {
 
-    if (this.isMobile() || fromMobile) {
+    if (/*this.isMobile() ||*/ fromMobile) {
       await this.loadLang();
       this.showMobileGallery();
 
@@ -930,7 +930,7 @@ showMobileOCREditor(srcData, lang, startInDrawMode = false){
     if (!this.visible) {
       await this.loadLang();
       await this.loadSeparator(); // <-- call here before creating UI
-      this.fxMobile = await isFirefoxMobile();
+      this.fxMobile = await isChromeorFirefoxMobile();
       this.safeCreate();
     } else {
       this.remove();

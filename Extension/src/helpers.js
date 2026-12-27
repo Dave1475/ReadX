@@ -222,8 +222,13 @@ function autoPlay(value, t = true) {
 }
 
 let fxMobilePromise;
-export function isFirefoxMobile() {
+export function isChromeorFirefoxMobile() {
   return fxMobilePromise ??= new Promise(resolve => {
+    
+    if (navigator.userAgentData?.mobile) {
+      return resolve(true);
+    }
+
     const isFirefox = chrome.runtime.getURL("").startsWith("moz-extension://");
 
     if (!isFirefox) {

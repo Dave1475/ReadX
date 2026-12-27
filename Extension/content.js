@@ -6404,7 +6404,10 @@
     }
     // ---------- Public ----------
     async toggle(fromMobile = false) {
-      if (this.isMobile() || fromMobile) {
+      if (
+        /*this.isMobile() ||*/
+        fromMobile
+      ) {
         await this.loadLang();
         this.showMobileGallery();
         return;
