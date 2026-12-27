@@ -180,6 +180,7 @@ export const G = {
     usePopupServer: false,
     useTabInsteadofPopup: false,
     playingInPopup: false,
+    backgroundTts: false,
       popupDirectiveSet: false,
       playTarget: "popup",
 

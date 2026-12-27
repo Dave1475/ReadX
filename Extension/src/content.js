@@ -1,3 +1,4 @@
+import { SynthesisSpeakMessage } from "./audio.js";
 import { st, SpeechSynthesisMessage } from './contentstate.js';
 import { G } from './globalvars.js';
 import { myOnEnd, reloadBookmark } from './reading.js';
@@ -24,10 +25,10 @@ SpeechSynthesisMessage.onend = function (event) {
 
 SpeechSynthesisMessage.onerror = (event) => {
   console.log(`Error: ${event.error}`);
-
-  if (G.canceled == false) {
-    togglePlayButton();
-  }
+  // these two come from our own cancel(), not from a failure
+  if (G.canceled || event.error === "canceled" || event.error === "interrupted") return;
+  G.backgroundTts = true;
+  SynthesisSpeakMessage(SpeechSynthesisMessage, true);
 };
 
 SpeechSynthesisMessage.onboundary = function (event) {

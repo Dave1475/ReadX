@@ -28,6 +28,7 @@ export function stopOrPauseSynthesis(){
     // }
     G.richCaretIndexArray = [];
   }else{
+    if (G.backgroundTts) chrome.runtime.sendMessage({ type: "BG_SPEAK_STOP" });
     window.speechSynthesis.cancel();
   }
 }

@@ -105,6 +105,10 @@ export function handleRuntimeMessage(request, sender, sendResponse) {
     return;
   }
 
+  if (request.toSay == "readx tts failed") {
+    pause();
+    return;
+  }
   if (request.toSay == "readx popup closed") { 
     //pause button something something? Should on fire if the current tab was playing from popup
     if( G.playingInPopup ){

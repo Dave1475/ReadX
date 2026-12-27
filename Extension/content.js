@@ -1,46 +1,4 @@
 (() => {
-  // src/contentstate.js
-  var SpeechSynthesisMessage = new SpeechSynthesisUtterance();
-  var voices = speechSynthesis.getVoices();
-  function refreshVoices() {
-    voices = speechSynthesis.getVoices();
-    return voices;
-  }
-  var updating = 0;
-  var st = {
-    repeatOffender: -1,
-    nextAudioToPlay: 1,
-    highLightedInx: -1,
-    audioFetchPromise: null,
-    pendingText: null,
-    audioFetchStatus: 1,
-    retryPlayingAttempts: 0,
-    maxAttempts: 25,
-    popUpHasBoundryData: false,
-    IHasBoundryData: false,
-    allSelectedNodes: [],
-    bussyHilighting: false,
-    allSelectedFillerNodes: [],
-    lastID: null,
-    siteBeforeClick: "",
-    highlightRemoved: true,
-    overflowElements: [],
-    allRects: [],
-    globlTopRect: null,
-    allEventNodes: [],
-    allowBR: false,
-    supressDialog: false,
-    addonisEnabled: false,
-    isShiftKeyDown: false,
-    extentionIsOn: false,
-    prevLock: false,
-    dialogIsOpen: false,
-    speechCircle: void 0,
-    replaceLen: null,
-    firstCallFromLoaded: false,
-    drag: null
-  };
-
   // src/globalvars.js
   var G = {
     alldescendants: [],
@@ -182,6 +140,7 @@
     usePopupServer: false,
     useTabInsteadofPopup: false,
     playingInPopup: false,
+    backgroundTts: false,
     popupDirectiveSet: false,
     playTarget: "popup",
     authKey: "",
@@ -238,6 +197,48 @@
     numberWordRegex: /\b[\p{L}\p{N}.,_-]*\p{N}[\p{L}\p{N}.,_-]*\b/gu
   };
 
+  // src/contentstate.js
+  var SpeechSynthesisMessage = new SpeechSynthesisUtterance();
+  var voices = speechSynthesis.getVoices();
+  function refreshVoices() {
+    voices = speechSynthesis.getVoices();
+    return voices;
+  }
+  var updating = 0;
+  var st = {
+    repeatOffender: -1,
+    nextAudioToPlay: 1,
+    highLightedInx: -1,
+    audioFetchPromise: null,
+    pendingText: null,
+    audioFetchStatus: 1,
+    retryPlayingAttempts: 0,
+    maxAttempts: 25,
+    popUpHasBoundryData: false,
+    IHasBoundryData: false,
+    allSelectedNodes: [],
+    bussyHilighting: false,
+    allSelectedFillerNodes: [],
+    lastID: null,
+    siteBeforeClick: "",
+    highlightRemoved: true,
+    overflowElements: [],
+    allRects: [],
+    globlTopRect: null,
+    allEventNodes: [],
+    allowBR: false,
+    supressDialog: false,
+    addonisEnabled: false,
+    isShiftKeyDown: false,
+    extentionIsOn: false,
+    prevLock: false,
+    dialogIsOpen: false,
+    speechCircle: void 0,
+    replaceLen: null,
+    firstCallFromLoaded: false,
+    drag: null
+  };
+
   // src/helpers.js
   function regexEscape(str) {
     return str.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
@@ -257,6 +258,7 @@
       }
       G.richCaretIndexArray = [];
     } else {
+      if (G.backgroundTts) chrome.runtime.sendMessage({ type: "BG_SPEAK_STOP" });
       window.speechSynthesis.cancel();
     }
   }
@@ -2300,121 +2302,6 @@
     }
   };
 
-  // src/ocrgate.js
-  var isAllowedHost = null;
-  function checkIfShouldLoadOCR() {
-    if (!G.ocr) {
-      if (isAllowedHost == null) {
-        const allowedHosts = [
-          "read.amazon.com",
-          "read.amazon.co.uk",
-          "lesen.amazon.de",
-          "read.amazon.de",
-          "lire.amazon.fr",
-          "read.amazon.fr",
-          "leggi.amazon.it",
-          "read.amazon.it",
-          "read.amazon.es",
-          "leer.amazon.es",
-          "read.amazon.in",
-          "read.amazon.ca",
-          "lezen.amazon.nl",
-          "read.amazon.nl",
-          "leer.amazon.com.mx",
-          "read.amazon.com.mx",
-          "read.amazon.com.au",
-          "ler.amazon.com.br",
-          "read.amazon.com.br",
-          "read.amazon.co.jp"
-        ];
-        isAllowedHost = allowedHosts.includes(location.hostname);
-      }
-      const isBookPage = location.pathname === "/" && location.search.length > 0;
-      if (isAllowedHost && isBookPage) {
-        chrome.storage.local.get({ ocrAutoOpen: true }).then(({ ocrAutoOpen }) => {
-          if (ocrAutoOpen) {
-            showOCRreader();
-          }
-        });
-      }
-    }
-  }
-  function getIsAllowedHost() {
-    return isAllowedHost;
-  }
-  function showOCRreader(fromMobile = false) {
-    if (inIframe()) {
-      return;
-    }
-    if (isAllowedHost) {
-      chrome.storage.local.set({ ocrAutoOpen: true });
-    }
-    if (!G.ocr) G.ocr = new OCRSelector({ readText, playPauseAudioToggle, clearAlldescendants, getIsAllowedHost });
-    G.ocr.toggle(fromMobile);
-  }
-
-  // src/utils.js
-  function randomNumber() {
-    return Math.floor(Math.random() * 999) + 1e3;
-  }
-  function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-  function objToString(obj) {
-    if (obj instanceof Object == false) {
-      return obj;
-    }
-    let str = "";
-    for (const [key, value] of Object.entries(obj)) {
-      str += `${key} ${objToString(value)}`;
-    }
-    return str;
-  }
-
-  // src/shortcuts.js
-  function checkShortcutKey(keyToCheck, e) {
-    const parts = keyToCheck?.split("+");
-    if (!parts || parts.length === 0) return false;
-    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
-    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
-    const key = parts[parts.length - 1]?.trim();
-    if (keyToCheck && key?.length >= 1 && checkForAlt === e.altKey && checkForCtrl === e.ctrlKey && (e.key === key || e.code.toLowerCase() == key.toLowerCase())) {
-      return true;
-    }
-    return false;
-  }
-  function validatePlayPause(keyToCheck) {
-    const parts = keyToCheck?.split("+");
-    if (!parts || parts.length === 0) return false;
-    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
-    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
-    const key = parts[parts.length - 1]?.trim();
-    if (checkForAlt || checkForCtrl) {
-      return true;
-    }
-  }
-  var MODIFIERS = ["Ctrl", "Shift", "Alt", "Meta"];
-  function normalizeKey(code) {
-    if (code === "ControlLeft" || code === "ControlRight") return "Ctrl";
-    if (code === "ShiftLeft" || code === "ShiftRight") return "Shift";
-    if (code === "AltLeft" || code === "AltRight") return "Alt";
-    if (code === "MetaLeft" || code === "MetaRight") return "Meta";
-    return (code || "").replace("Key", "").replace("Digit", "");
-  }
-  function parseShortcut(shortcutString) {
-    const cleanKey = shortcutString.slice(0, -1);
-    const parts = cleanKey.split(" + ").map((p) => p.trim());
-    const ctrl = parts.includes("Ctrl") || parts.includes("Meta");
-    const shift = parts.includes("Shift");
-    const alt = parts.includes("Alt");
-    const mainKey = parts.find((p) => !MODIFIERS.includes(p));
-    return { ctrl, shift, alt, mainKey, hasModifier: ctrl || shift || alt };
-  }
-  function matchesShortcut(parsed, e) {
-    const hasCtrl = e.ctrlKey || e.metaKey;
-    return hasCtrl === parsed.ctrl && e.shiftKey === parsed.shift && e.altKey === parsed.alt && parsed.mainKey === normalizeKey(e.code);
-  }
-
   // src/domutils.js
   function isItHidden(x, deepscan = true) {
     try {
@@ -3837,6 +3724,539 @@
       if (isEndPunct(text[end++])) break;
     }
     return { start, end, sentence: text.slice(start, end) };
+  }
+
+  // src/utils.js
+  function randomNumber() {
+    return Math.floor(Math.random() * 999) + 1e3;
+  }
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+  function objToString(obj) {
+    if (obj instanceof Object == false) {
+      return obj;
+    }
+    let str = "";
+    for (const [key, value] of Object.entries(obj)) {
+      str += `${key} ${objToString(value)}`;
+    }
+    return str;
+  }
+
+  // src/reading.js
+  function finishPlayback() {
+    G.finalClipPlaying = false;
+    G.lastItemOnPage = G.currentAudio;
+    G.currentAudio = -2;
+    G.canceled = true;
+    outputEsimatedProgress("0.0 Sec 100% ");
+    G.serverAddress?.trim() == "" && clickorendHighlightReset();
+    sendMessageToBackground("paused");
+    saveBookmarkToStorage(window.location.href, "");
+  }
+  function readText(resume) {
+    resetAudio();
+    if (G.x == null) {
+      return;
+    }
+    G.hasGoogleOrMobileWordBoundaryData = false;
+    resetCanQuitFlags();
+    G.blnFromPlay = true;
+    G.canceled = false;
+    G.startedReadingIndex = -1;
+    G.startTimer = Date.now();
+    if (speechSynthesis.paused && resume) {
+      speechSynthesis.resume();
+      return;
+    }
+    if (G.richCaretIndex == void 0) {
+      G.richCaretIndex = 0;
+    }
+    G.playToggleCharIndex = 0;
+    G.playToggleCharIndexNoToggle = 0;
+    if (G.richCaretIndex > 0) {
+      if (!G.x.charAt(G.richCaretIndex).match(/\s+/) && !G.x.charAt(G.richCaretIndex - 1).match(/\s+/)) {
+        G.richCaretIndex--;
+      }
+    }
+    G.lastoffset = G.richCaretIndex;
+    if (G.x.charAt(G.lastoffset) == "\n" || G.x.charAt(G.lastoffset) == " ") {
+      G.lastoffset++;
+    }
+    if (G.lastoffset == G.x.length) {
+      G.lastoffset = 0;
+      G.richCaretIndex = 0;
+    }
+    G.beforelastoffset = G.lastoffset;
+    if (G.x.charAt(G.beforelastoffset) == "\n") {
+      G.beforelastoffset++;
+    }
+    removeMultipleNodeHilights();
+    if (getNextIndexThatIsNotEmpty() == false) {
+      G.outputWhatIsBeingRead && console.log("No words there..");
+      G.serverAddress?.trim() != "" && stopOrPauseSynthesis();
+      if (G.readingFromOCR) {
+        if (!G.serverAddress || G.serverAddress.trim().length == 0) {
+          highlightOCRSubstring();
+        }
+      }
+      G.lastParagraphs = [];
+      G.canceled = true;
+      console.log("404");
+      return 404;
+    }
+    if (G.offset < 0) {
+      G.offset = G.x.length;
+    }
+    G.somethingHasChanged = false;
+    G.sendClickCalled = 2;
+    G.FirstSentenceSendClickCalled = 2;
+    resetObjValues();
+    let spoke = speakMessage();
+    sendMessageToBackground("reading");
+    window.onbeforeunload = confirmExit;
+    outputEsimatedProgress("");
+    st.lastPos = -1;
+    st.SIH_offset = null;
+    if (spoke) {
+      highlight();
+      startSlightFlicker();
+    }
+    G.audioArray = [];
+    G.offsetsArray = [];
+    G.LastLinkListArray = [];
+    st.highLightedInx = -1;
+    G.delayedClickPressed = false;
+    G.lastoffset = G.offset;
+    G.currentAudio = -1;
+    st.repeatOffender = -1;
+    G.pitch = 1;
+    !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage, true);
+    setEmergency_rescan_count(0);
+    if (G.trackChanges && G.emergencyRescanEnabled) {
+      G.ignorechanges = 0;
+      contentObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+      setObserverCallback(setTargetBufferVariables, filterByAttributeNameAndValue, removeMultipleNodeHilights, mapIndexForHighlight, getLocationByIndex, highlight, ResetZerothDescendantLastPos);
+    }
+  }
+  function speakMessage() {
+    if (G.emergencyRescanEnabled) {
+      backupEmergencyRescan();
+      updateObjData();
+    }
+    if (G.LastLinkListArray.length > 0 && G.LinkListArray.length > 0 && G.LastLinkListArray[0] == G.LinkListArray[0]) {
+    } else if (G.serverAddress && G.serverAddress.trim().length > 0) {
+      G.LastLinkListArray = G.LinkListArray.slice();
+    }
+    syncPlayingNodeList();
+    G.LinkListArray = [];
+    G.pressedOnBookmarkOrPlay = true;
+    changeSpeechCircleColor();
+    var addOne = 0;
+    if (G.x.charAt(G.lastoffset + addOne) == "\n" && G.beforelastoffset != 0) {
+      addOne++;
+    }
+    var msgStr = G.x.substring(G.lastoffset + addOne, G.offset);
+    if (G.readingFromOCR) {
+      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
+        G.ocr.OCRdataBundle = [];
+        G.ocr.OCRdataBundle.push({
+          lastoffset: G.lastoffset,
+          offset: G.offset,
+          beforelastoffset: G.beforelastoffset
+        });
+        !G.ocrHasBoundaryData && highlightOCRSubstring(G.ocr.OCRx, G.ocr.OCRdata, G.lastoffset + addOne, G.offset, G.ocr.OCRrect);
+      } else {
+        G.ocr.OCRdataBundle.push({
+          OCRdata: G.ocr.OCRdata,
+          lastoffset: G.lastoffset + addOne,
+          offset: G.offset,
+          OCRrect: G.ocr.OCRrect
+        });
+      }
+    }
+    var myRes;
+    myRes = getLocationByIndex(0);
+    var current = G._globalLinkedListChildren[myRes.i];
+    var iter = 0;
+    var StartedReadingAt = G.spanxLocations[myRes.i];
+    if (G.serverAddress && G.serverAddress.trim().length > 0) {
+      G.lastHilight = myRes.i;
+    } else {
+      let ot = whatIsTheCurrentNode(null, false, {
+        i: myRes.i,
+        set: true
+      });
+    }
+    var tmpCharIndex = computeCharIndexAndLength(0, 0, false);
+    updateEmergency_rescan_obj(tmpCharIndex);
+    for (let i = 0; i < tmpCharIndex; i++) {
+      current = current.next;
+    }
+    while (current != null && iter < G.offset - G.lastoffset) {
+      G.LinkListArray.push(current);
+      current = current.next;
+      iter++;
+    }
+    try {
+      msgStr = msgStr.replace(/[\u2018\u2019]/g, "'");
+      msgStr = msgStr.replace(/\u00A0/g, " ");
+      if (G.readMultipleNodes) {
+        let regex = new RegExp(G.spaceAlternative, "g");
+        msgStr = msgStr.replace(regex, " ");
+        regex = new RegExp(/\n/, "gm");
+        msgStr = msgStr.replace(regex, " ");
+      }
+    } catch (Ex) {
+      console.log(Ex);
+    }
+    SpeechSynthesisMessage.volume = 1;
+    SpeechSynthesisMessage.rate = G.speechRate;
+    let currentDetectedLang = langDetector(msgStr);
+    let values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
+    currentDetectedLang = values.voiceChange;
+    msgStr = values.msgStr;
+    if (msgStr.replace("...", " ").trim().length == 0) {
+      G.LinkListArray = G.LastLinkListArray;
+      G.lastoffset = G.offset;
+      if (G.emergencyRescanEnabled) {
+        restoreEmergencyRescan();
+      }
+      if (G.serverAddress?.trim() == "") {
+        st.zerothDescendant = -1;
+        st.lastPos = -1;
+      }
+      myOnEnd(null, true);
+      return false;
+    }
+    SpeechSynthesisMessage.pitch = 1;
+    SpeechSynthesisMessage.text = msgStr;
+    var selectedVoice = voices[currentDetectedLang];
+    if (selectedVoice) {
+      SpeechSynthesisMessage.voice = voices[currentDetectedLang];
+      SpeechSynthesisMessage.voiceURI = selectedVoice.voiceURI;
+      SpeechSynthesisMessage.lang = selectedVoice.lang;
+    }
+    if (G.outputWhatIsBeingRead) {
+      console.log("READING:");
+      console.log(msgStr);
+    }
+    if (G.trackChanges) {
+      scanOnChange();
+      setEmergency_rescan_count(0);
+    }
+    return true;
+  }
+  async function myOnEnd(event, empty = false) {
+    G.lastBeforeLastoffset = G.beforelastoffset;
+    await sleep(1);
+    if (G.canceled == true) {
+      return;
+    }
+    if (G.x == null) return;
+    var moreElements = true;
+    if (G._ultrafast && G.lastoffset >= G.x.length) {
+      G.lastoffset = 0;
+      G.beforelastoffset = 0;
+      G.richCaretIndex = 0;
+      let values = areThereMoreElements();
+      moreElements = values.hasMore;
+      if (empty == false && G.constantlyChangingContent && values.hasMore && values.values) {
+        G.alldescendants = [];
+        G.nodesToWords = [];
+        G.wordsToNodes = [];
+        G.fromEnd = true;
+        let curentTarget = values.values[0];
+        G._curentTarget = curentTarget;
+        Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0].parent);
+      }
+      mapIndexForHighlight();
+    }
+    if (G.lastoffset < G.x.length && !G._ultrafast || G._ultrafast && moreElements) {
+      G.beforelastoffset = G.lastoffset;
+      if (G.x.charAt(G.beforelastoffset) == "\n") {
+        G.beforelastoffset++;
+      }
+      if (getNextIndexThatIsNotEmpty() == false) {
+        if (G._ultrafast) {
+          G.lastoffset = 0;
+          G.beforelastoffset = 0;
+          G.richCaretIndex = 0;
+          mapIndexForHighlight();
+          if (getNextIndexThatIsNotEmpty() == false) {
+            G.outputWhatIsBeingRead && console.log("No G._ultrafast words there.");
+            if (G.serverAddress?.trim() && !G.usePopupServer) {
+              G.finalClipPlaying = true;
+              G.tailRemapped = true;
+            } else {
+              G.lastItemOnPage = G.currentAudio;
+              G.currentAudio = -2;
+              G.canceled = true;
+              sendMessageToBackground("paused");
+              G.lastParagraphs = [];
+              if (!G.serverAddress || G.serverAddress.trim().length == 0) {
+                clickorendHighlightReset();
+                togglePlayButton();
+              }
+              saveBookmarkToStorage(window.location.href, "");
+            }
+            if (G.queueTheHighlight != "") {
+              highlightFromPlayAudio(G.queueTheHighlight, true);
+              G.queueTheHighlight = "";
+            }
+            return;
+          }
+        } else {
+          G.lastItemOnPage = G.currentAudio;
+          G.currentAudio = -2;
+          G.canceled = true;
+          sendMessageToBackground("paused");
+          G.outputWhatIsBeingRead && console.log("No words there.");
+          if (G.serverAddress?.trim() && !G.usePopupServer) {
+            G.finalClipPlaying = true;
+          } else {
+            G.lastItemOnPage = G.currentAudio;
+            G.currentAudio = -2;
+            G.canceled = true;
+            sendMessageToBackground("paused");
+            G.lastParagraphs = [];
+          }
+          if (G.queueTheHighlight != "") {
+            highlightFromPlayAudio(G.queueTheHighlight);
+            G.queueTheHighlight = "";
+          }
+          return;
+        }
+      }
+      if (G.offset < 0) {
+        G.offset = G.x.length;
+      }
+      let spoke = speakMessage();
+      sendMessageToBackground("reading");
+      if (empty == true) {
+        G.offsetsArray.shift();
+      }
+      if (G.serverAddress?.trim() != "" && G.spanidOfAlldescendants) {
+        G.offsetsArray.push({
+          offset: G.offset,
+          lastoffset: G.lastoffset,
+          beforelastoffset: G.beforelastoffset
+        });
+        let localTmpDoc = G.alldescendants[G.spanidOfAlldescendants[getLocationByIndex(0).i]];
+        if (G.oncePerPage && G.autoReadContainer != null && G.nextTrigger.trim().length > 0) {
+          let outOfBounds = !isDescendant(G.autoReadContainer[0], localTmpDoc);
+          if (G.blnFromPlay && outOfBounds) {
+            G.oncePerPage = false;
+          } else if (outOfBounds) {
+            if (G.usePopupServer) {
+              sendMessageToBackground("readx should pause fromContent");
+            }
+          }
+          G.blnFromPlay = false;
+        }
+      }
+      if (needsHighlighting() || isItGoogle()) {
+        if (G.serverAddress && G.serverAddress.trim().length > 0) {
+        } else {
+          spoke && highlight();
+        }
+      } else {
+        G.oldBoundIndex = -5;
+      }
+      getEstimatedProgress();
+      if (!isKokoroTTS()) {
+        G.richCaretIndex = G.lastoffset;
+      }
+      G.lastoffset = G.offset;
+      !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage);
+      G.delayedClickPressed = false;
+    } else if (G.serverAddress?.trim() && !G.usePopupServer) {
+      G.finalClipPlaying = true;
+    } else {
+      finishPlayback();
+    }
+    if (G.queueTheHighlight != "") {
+      highlightFromPlayAudio(G.queueTheHighlight);
+      G.queueTheHighlight = "";
+    }
+  }
+  function playAfterOptionsUpdate() {
+    G.whereDidweResume = G.lastParagraphcharIndex;
+    let myRCI = G.richCaretIndex - G.whereDidweResume;
+    pause();
+    removeMultipleNodeHilights();
+    if (G.lastParagraphs?.length > 0) {
+      G._curentTarget = G.lastParagraphs[G.lastParagraphs.length - 1];
+      updateIndexes(10, true);
+      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
+        G.richCaretIndex = myRCI;
+      }
+      if (readText() == 404) {
+        G.richCaretIndex = 0;
+        readText();
+      }
+    }
+  }
+  function reloadBookmark() {
+    G.canceled = true;
+    if (G.readingFromOCR) resetOCR();
+    stopOrPauseSynthesis();
+    resetAudio();
+    contentObserver.disconnect();
+    sendMessageToBackground("paused");
+    st.pendingText = null;
+    clickorendHighlightReset();
+    removeOverflowElments();
+    if (G.originalTitle && document.title.endsWith(G.originalTitle)) {
+      document.title = G.originalTitle;
+    }
+    Object.assign(G, {
+      bookmarkString: "",
+      pressedOnBookmarkOrPlay: false,
+      oncePerPage: false,
+      autoReadContainer: null,
+      x: void 0,
+      alldescendants: [],
+      _ultra_descendants: [],
+      _ultra_index: 0,
+      _ultra_xLength: 0,
+      _ultra_xLengthRead: 0,
+      _ultra_xLengthBuffer: 0,
+      _ultra_lastRect: null,
+      _ultra_lastRectNode: null,
+      _curentTarget: void 0,
+      resumeFromTarget: 0,
+      richCaretIndex: 0,
+      offset: 2,
+      lastoffset: 0,
+      beforelastoffset: 0,
+      lastBeforeLastoffset: 0,
+      playToggleCharIndex: 0,
+      playToggleCharIndexNoToggle: 0,
+      lastParagraphs: [],
+      lastParagraphcharIndex: 0,
+      lastDoc: void 0,
+      docsFirstChild: void 0,
+      childsNodeValue: void 0,
+      myHilightSpan: void 0,
+      spanxLocations: [],
+      LinkListArray: [],
+      LastLinkListArray: [],
+      offsetsArray: [],
+      originalTitle: "",
+      currentAudio: -1,
+      lastItemOnPage: -2
+    });
+    st.allEventNodes = [];
+    st.lastPos = -1;
+    st.drag?.updateDragged(false);
+    if (st.speechCircle) {
+      st.speechCircle.style.transition = "none";
+      st.speechCircle.style.backgroundColor = "#2196F3";
+    }
+    getBookmarkFromStorage(window.location.href);
+  }
+
+  // src/ocrgate.js
+  var isAllowedHost = null;
+  function checkIfShouldLoadOCR() {
+    if (!G.ocr) {
+      if (isAllowedHost == null) {
+        const allowedHosts = [
+          "read.amazon.com",
+          "read.amazon.co.uk",
+          "lesen.amazon.de",
+          "read.amazon.de",
+          "lire.amazon.fr",
+          "read.amazon.fr",
+          "leggi.amazon.it",
+          "read.amazon.it",
+          "read.amazon.es",
+          "leer.amazon.es",
+          "read.amazon.in",
+          "read.amazon.ca",
+          "lezen.amazon.nl",
+          "read.amazon.nl",
+          "leer.amazon.com.mx",
+          "read.amazon.com.mx",
+          "read.amazon.com.au",
+          "ler.amazon.com.br",
+          "read.amazon.com.br",
+          "read.amazon.co.jp"
+        ];
+        isAllowedHost = allowedHosts.includes(location.hostname);
+      }
+      const isBookPage = location.pathname === "/" && location.search.length > 0;
+      if (isAllowedHost && isBookPage) {
+        chrome.storage.local.get({ ocrAutoOpen: true }).then(({ ocrAutoOpen }) => {
+          if (ocrAutoOpen) {
+            showOCRreader();
+          }
+        });
+      }
+    }
+  }
+  function getIsAllowedHost() {
+    return isAllowedHost;
+  }
+  function showOCRreader(fromMobile = false) {
+    if (inIframe()) {
+      return;
+    }
+    if (isAllowedHost) {
+      chrome.storage.local.set({ ocrAutoOpen: true });
+    }
+    if (!G.ocr) G.ocr = new OCRSelector({ readText, playPauseAudioToggle, clearAlldescendants, getIsAllowedHost });
+    G.ocr.toggle(fromMobile);
+  }
+
+  // src/shortcuts.js
+  function checkShortcutKey(keyToCheck, e) {
+    const parts = keyToCheck?.split("+");
+    if (!parts || parts.length === 0) return false;
+    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
+    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
+    const key = parts[parts.length - 1]?.trim();
+    if (keyToCheck && key?.length >= 1 && checkForAlt === e.altKey && checkForCtrl === e.ctrlKey && (e.key === key || e.code.toLowerCase() == key.toLowerCase())) {
+      return true;
+    }
+    return false;
+  }
+  function validatePlayPause(keyToCheck) {
+    const parts = keyToCheck?.split("+");
+    if (!parts || parts.length === 0) return false;
+    const checkForAlt = keyToCheck.toLowerCase().indexOf("alt") >= 0;
+    const checkForCtrl = keyToCheck.toLowerCase().indexOf("ctrl") >= 0;
+    const key = parts[parts.length - 1]?.trim();
+    if (checkForAlt || checkForCtrl) {
+      return true;
+    }
+  }
+  var MODIFIERS = ["Ctrl", "Shift", "Alt", "Meta"];
+  function normalizeKey(code) {
+    if (code === "ControlLeft" || code === "ControlRight") return "Ctrl";
+    if (code === "ShiftLeft" || code === "ShiftRight") return "Shift";
+    if (code === "AltLeft" || code === "AltRight") return "Alt";
+    if (code === "MetaLeft" || code === "MetaRight") return "Meta";
+    return (code || "").replace("Key", "").replace("Digit", "");
+  }
+  function parseShortcut(shortcutString) {
+    const cleanKey = shortcutString.slice(0, -1);
+    const parts = cleanKey.split(" + ").map((p) => p.trim());
+    const ctrl = parts.includes("Ctrl") || parts.includes("Meta");
+    const shift = parts.includes("Shift");
+    const alt = parts.includes("Alt");
+    const mainKey = parts.find((p) => !MODIFIERS.includes(p));
+    return { ctrl, shift, alt, mainKey, hasModifier: ctrl || shift || alt };
+  }
+  function matchesShortcut(parsed, e) {
+    const hasCtrl = e.ctrlKey || e.metaKey;
+    return hasCtrl === parsed.ctrl && e.shiftKey === parsed.shift && e.altKey === parsed.alt && parsed.mainKey === normalizeKey(e.code);
   }
 
   // src/keyboard.js
@@ -8634,7 +9054,17 @@
       }
     } else {
       G.playingInPopup = false;
-      speechSynthesis.speak(SpeechSynthesisMessage2);
+      if (G.backgroundTts) {
+        chrome.runtime.sendMessage({
+          type: "BG_SPEAK",
+          text: SpeechSynthesisMessage2.text,
+          voiceName: SpeechSynthesisMessage2.voice?.name,
+          lang: SpeechSynthesisMessage2.lang,
+          rate: SpeechSynthesisMessage2.rate
+        });
+      } else {
+        speechSynthesis.speak(SpeechSynthesisMessage2);
+      }
     }
   }
   function updateCurrentAudioState() {
@@ -9027,424 +9457,6 @@
     return { isPlaying: isPlaying && current };
   }
 
-  // src/reading.js
-  function finishPlayback() {
-    G.finalClipPlaying = false;
-    G.lastItemOnPage = G.currentAudio;
-    G.currentAudio = -2;
-    G.canceled = true;
-    outputEsimatedProgress("0.0 Sec 100% ");
-    G.serverAddress?.trim() == "" && clickorendHighlightReset();
-    sendMessageToBackground("paused");
-    saveBookmarkToStorage(window.location.href, "");
-  }
-  function readText(resume) {
-    resetAudio();
-    if (G.x == null) {
-      return;
-    }
-    G.hasGoogleOrMobileWordBoundaryData = false;
-    resetCanQuitFlags();
-    G.blnFromPlay = true;
-    G.canceled = false;
-    G.startedReadingIndex = -1;
-    G.startTimer = Date.now();
-    if (speechSynthesis.paused && resume) {
-      speechSynthesis.resume();
-      return;
-    }
-    if (G.richCaretIndex == void 0) {
-      G.richCaretIndex = 0;
-    }
-    G.playToggleCharIndex = 0;
-    G.playToggleCharIndexNoToggle = 0;
-    if (G.richCaretIndex > 0) {
-      if (!G.x.charAt(G.richCaretIndex).match(/\s+/) && !G.x.charAt(G.richCaretIndex - 1).match(/\s+/)) {
-        G.richCaretIndex--;
-      }
-    }
-    G.lastoffset = G.richCaretIndex;
-    if (G.x.charAt(G.lastoffset) == "\n" || G.x.charAt(G.lastoffset) == " ") {
-      G.lastoffset++;
-    }
-    if (G.lastoffset == G.x.length) {
-      G.lastoffset = 0;
-      G.richCaretIndex = 0;
-    }
-    G.beforelastoffset = G.lastoffset;
-    if (G.x.charAt(G.beforelastoffset) == "\n") {
-      G.beforelastoffset++;
-    }
-    removeMultipleNodeHilights();
-    if (getNextIndexThatIsNotEmpty() == false) {
-      G.outputWhatIsBeingRead && console.log("No words there..");
-      G.serverAddress?.trim() != "" && stopOrPauseSynthesis();
-      if (G.readingFromOCR) {
-        if (!G.serverAddress || G.serverAddress.trim().length == 0) {
-          highlightOCRSubstring();
-        }
-      }
-      G.lastParagraphs = [];
-      G.canceled = true;
-      console.log("404");
-      return 404;
-    }
-    if (G.offset < 0) {
-      G.offset = G.x.length;
-    }
-    G.somethingHasChanged = false;
-    G.sendClickCalled = 2;
-    G.FirstSentenceSendClickCalled = 2;
-    resetObjValues();
-    let spoke = speakMessage();
-    sendMessageToBackground("reading");
-    window.onbeforeunload = confirmExit;
-    outputEsimatedProgress("");
-    st.lastPos = -1;
-    st.SIH_offset = null;
-    if (spoke) {
-      highlight();
-      startSlightFlicker();
-    }
-    G.audioArray = [];
-    G.offsetsArray = [];
-    G.LastLinkListArray = [];
-    st.highLightedInx = -1;
-    G.delayedClickPressed = false;
-    G.lastoffset = G.offset;
-    G.currentAudio = -1;
-    st.repeatOffender = -1;
-    G.pitch = 1;
-    !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage, true);
-    setEmergency_rescan_count(0);
-    if (G.trackChanges && G.emergencyRescanEnabled) {
-      G.ignorechanges = 0;
-      contentObserver.observe(document.body, {
-        childList: true,
-        subtree: true,
-        characterData: true
-      });
-      setObserverCallback(setTargetBufferVariables, filterByAttributeNameAndValue, removeMultipleNodeHilights, mapIndexForHighlight, getLocationByIndex, highlight, ResetZerothDescendantLastPos);
-    }
-  }
-  function speakMessage() {
-    if (G.emergencyRescanEnabled) {
-      backupEmergencyRescan();
-      updateObjData();
-    }
-    if (G.LastLinkListArray.length > 0 && G.LinkListArray.length > 0 && G.LastLinkListArray[0] == G.LinkListArray[0]) {
-    } else if (G.serverAddress && G.serverAddress.trim().length > 0) {
-      G.LastLinkListArray = G.LinkListArray.slice();
-    }
-    syncPlayingNodeList();
-    G.LinkListArray = [];
-    G.pressedOnBookmarkOrPlay = true;
-    changeSpeechCircleColor();
-    var addOne = 0;
-    if (G.x.charAt(G.lastoffset + addOne) == "\n" && G.beforelastoffset != 0) {
-      addOne++;
-    }
-    var msgStr = G.x.substring(G.lastoffset + addOne, G.offset);
-    if (G.readingFromOCR) {
-      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
-        G.ocr.OCRdataBundle = [];
-        G.ocr.OCRdataBundle.push({
-          lastoffset: G.lastoffset,
-          offset: G.offset,
-          beforelastoffset: G.beforelastoffset
-        });
-        !G.ocrHasBoundaryData && highlightOCRSubstring(G.ocr.OCRx, G.ocr.OCRdata, G.lastoffset + addOne, G.offset, G.ocr.OCRrect);
-      } else {
-        G.ocr.OCRdataBundle.push({
-          OCRdata: G.ocr.OCRdata,
-          lastoffset: G.lastoffset + addOne,
-          offset: G.offset,
-          OCRrect: G.ocr.OCRrect
-        });
-      }
-    }
-    var myRes;
-    myRes = getLocationByIndex(0);
-    var current = G._globalLinkedListChildren[myRes.i];
-    var iter = 0;
-    var StartedReadingAt = G.spanxLocations[myRes.i];
-    if (G.serverAddress && G.serverAddress.trim().length > 0) {
-      G.lastHilight = myRes.i;
-    } else {
-      let ot = whatIsTheCurrentNode(null, false, {
-        i: myRes.i,
-        set: true
-      });
-    }
-    var tmpCharIndex = computeCharIndexAndLength(0, 0, false);
-    updateEmergency_rescan_obj(tmpCharIndex);
-    for (let i = 0; i < tmpCharIndex; i++) {
-      current = current.next;
-    }
-    while (current != null && iter < G.offset - G.lastoffset) {
-      G.LinkListArray.push(current);
-      current = current.next;
-      iter++;
-    }
-    try {
-      msgStr = msgStr.replace(/[\u2018\u2019]/g, "'");
-      msgStr = msgStr.replace(/\u00A0/g, " ");
-      if (G.readMultipleNodes) {
-        let regex = new RegExp(G.spaceAlternative, "g");
-        msgStr = msgStr.replace(regex, " ");
-        regex = new RegExp(/\n/, "gm");
-        msgStr = msgStr.replace(regex, " ");
-      }
-    } catch (Ex) {
-      console.log(Ex);
-    }
-    SpeechSynthesisMessage.volume = 1;
-    SpeechSynthesisMessage.rate = G.speechRate;
-    let currentDetectedLang = langDetector(msgStr);
-    let values = shouldApplyVoiceChange(currentDetectedLang, msgStr);
-    currentDetectedLang = values.voiceChange;
-    msgStr = values.msgStr;
-    if (msgStr.replace("...", " ").trim().length == 0) {
-      G.LinkListArray = G.LastLinkListArray;
-      G.lastoffset = G.offset;
-      if (G.emergencyRescanEnabled) {
-        restoreEmergencyRescan();
-      }
-      if (G.serverAddress?.trim() == "") {
-        st.zerothDescendant = -1;
-        st.lastPos = -1;
-      }
-      myOnEnd(null, true);
-      return false;
-    }
-    SpeechSynthesisMessage.pitch = 1;
-    SpeechSynthesisMessage.text = msgStr;
-    var selectedVoice = voices[currentDetectedLang];
-    if (selectedVoice) {
-      SpeechSynthesisMessage.voice = voices[currentDetectedLang];
-      SpeechSynthesisMessage.voiceURI = selectedVoice.voiceURI;
-      SpeechSynthesisMessage.lang = selectedVoice.lang;
-    }
-    if (G.outputWhatIsBeingRead) {
-      console.log("READING:");
-      console.log(msgStr);
-    }
-    if (G.trackChanges) {
-      scanOnChange();
-      setEmergency_rescan_count(0);
-    }
-    return true;
-  }
-  async function myOnEnd(event, empty = false) {
-    G.lastBeforeLastoffset = G.beforelastoffset;
-    await sleep(1);
-    if (G.canceled == true) {
-      return;
-    }
-    if (G.x == null) return;
-    var moreElements = true;
-    if (G._ultrafast && G.lastoffset >= G.x.length) {
-      G.lastoffset = 0;
-      G.beforelastoffset = 0;
-      G.richCaretIndex = 0;
-      let values = areThereMoreElements();
-      moreElements = values.hasMore;
-      if (empty == false && G.constantlyChangingContent && values.hasMore && values.values) {
-        G.alldescendants = [];
-        G.nodesToWords = [];
-        G.wordsToNodes = [];
-        G.fromEnd = true;
-        let curentTarget = values.values[0];
-        G._curentTarget = curentTarget;
-        Array.isArray(curentTarget) && (G._curentTarget = curentTarget[0].parent);
-      }
-      mapIndexForHighlight();
-    }
-    if (G.lastoffset < G.x.length && !G._ultrafast || G._ultrafast && moreElements) {
-      G.beforelastoffset = G.lastoffset;
-      if (G.x.charAt(G.beforelastoffset) == "\n") {
-        G.beforelastoffset++;
-      }
-      if (getNextIndexThatIsNotEmpty() == false) {
-        if (G._ultrafast) {
-          G.lastoffset = 0;
-          G.beforelastoffset = 0;
-          G.richCaretIndex = 0;
-          mapIndexForHighlight();
-          if (getNextIndexThatIsNotEmpty() == false) {
-            G.outputWhatIsBeingRead && console.log("No G._ultrafast words there.");
-            if (G.serverAddress?.trim() && !G.usePopupServer) {
-              G.finalClipPlaying = true;
-              G.tailRemapped = true;
-            } else {
-              G.lastItemOnPage = G.currentAudio;
-              G.currentAudio = -2;
-              G.canceled = true;
-              sendMessageToBackground("paused");
-              G.lastParagraphs = [];
-              if (!G.serverAddress || G.serverAddress.trim().length == 0) {
-                clickorendHighlightReset();
-                togglePlayButton();
-              }
-              saveBookmarkToStorage(window.location.href, "");
-            }
-            if (G.queueTheHighlight != "") {
-              highlightFromPlayAudio(G.queueTheHighlight, true);
-              G.queueTheHighlight = "";
-            }
-            return;
-          }
-        } else {
-          G.lastItemOnPage = G.currentAudio;
-          G.currentAudio = -2;
-          G.canceled = true;
-          sendMessageToBackground("paused");
-          G.outputWhatIsBeingRead && console.log("No words there.");
-          if (G.serverAddress?.trim() && !G.usePopupServer) {
-            G.finalClipPlaying = true;
-          } else {
-            G.lastItemOnPage = G.currentAudio;
-            G.currentAudio = -2;
-            G.canceled = true;
-            sendMessageToBackground("paused");
-            G.lastParagraphs = [];
-          }
-          if (G.queueTheHighlight != "") {
-            highlightFromPlayAudio(G.queueTheHighlight);
-            G.queueTheHighlight = "";
-          }
-          return;
-        }
-      }
-      if (G.offset < 0) {
-        G.offset = G.x.length;
-      }
-      let spoke = speakMessage();
-      sendMessageToBackground("reading");
-      if (empty == true) {
-        G.offsetsArray.shift();
-      }
-      if (G.serverAddress?.trim() != "" && G.spanidOfAlldescendants) {
-        G.offsetsArray.push({
-          offset: G.offset,
-          lastoffset: G.lastoffset,
-          beforelastoffset: G.beforelastoffset
-        });
-        let localTmpDoc = G.alldescendants[G.spanidOfAlldescendants[getLocationByIndex(0).i]];
-        if (G.oncePerPage && G.autoReadContainer != null && G.nextTrigger.trim().length > 0) {
-          let outOfBounds = !isDescendant(G.autoReadContainer[0], localTmpDoc);
-          if (G.blnFromPlay && outOfBounds) {
-            G.oncePerPage = false;
-          } else if (outOfBounds) {
-            if (G.usePopupServer) {
-              sendMessageToBackground("readx should pause fromContent");
-            }
-          }
-          G.blnFromPlay = false;
-        }
-      }
-      if (needsHighlighting() || isItGoogle()) {
-        if (G.serverAddress && G.serverAddress.trim().length > 0) {
-        } else {
-          spoke && highlight();
-        }
-      } else {
-        G.oldBoundIndex = -5;
-      }
-      getEstimatedProgress();
-      if (!isKokoroTTS()) {
-        G.richCaretIndex = G.lastoffset;
-      }
-      G.lastoffset = G.offset;
-      !G.delayedClickPressed && spoke && SynthesisSpeakMessage(SpeechSynthesisMessage);
-      G.delayedClickPressed = false;
-    } else if (G.serverAddress?.trim() && !G.usePopupServer) {
-      G.finalClipPlaying = true;
-    } else {
-      finishPlayback();
-    }
-    if (G.queueTheHighlight != "") {
-      highlightFromPlayAudio(G.queueTheHighlight);
-      G.queueTheHighlight = "";
-    }
-  }
-  function playAfterOptionsUpdate() {
-    G.whereDidweResume = G.lastParagraphcharIndex;
-    let myRCI = G.richCaretIndex - G.whereDidweResume;
-    pause();
-    removeMultipleNodeHilights();
-    if (G.lastParagraphs?.length > 0) {
-      G._curentTarget = G.lastParagraphs[G.lastParagraphs.length - 1];
-      updateIndexes(10, true);
-      if (!G.serverAddress || G.serverAddress.trim().length == 0) {
-        G.richCaretIndex = myRCI;
-      }
-      if (readText() == 404) {
-        G.richCaretIndex = 0;
-        readText();
-      }
-    }
-  }
-  function reloadBookmark() {
-    G.canceled = true;
-    if (G.readingFromOCR) resetOCR();
-    stopOrPauseSynthesis();
-    resetAudio();
-    contentObserver.disconnect();
-    sendMessageToBackground("paused");
-    st.pendingText = null;
-    clickorendHighlightReset();
-    removeOverflowElments();
-    if (G.originalTitle && document.title.endsWith(G.originalTitle)) {
-      document.title = G.originalTitle;
-    }
-    Object.assign(G, {
-      bookmarkString: "",
-      pressedOnBookmarkOrPlay: false,
-      oncePerPage: false,
-      autoReadContainer: null,
-      x: void 0,
-      alldescendants: [],
-      _ultra_descendants: [],
-      _ultra_index: 0,
-      _ultra_xLength: 0,
-      _ultra_xLengthRead: 0,
-      _ultra_xLengthBuffer: 0,
-      _ultra_lastRect: null,
-      _ultra_lastRectNode: null,
-      _curentTarget: void 0,
-      resumeFromTarget: 0,
-      richCaretIndex: 0,
-      offset: 2,
-      lastoffset: 0,
-      beforelastoffset: 0,
-      lastBeforeLastoffset: 0,
-      playToggleCharIndex: 0,
-      playToggleCharIndexNoToggle: 0,
-      lastParagraphs: [],
-      lastParagraphcharIndex: 0,
-      lastDoc: void 0,
-      docsFirstChild: void 0,
-      childsNodeValue: void 0,
-      myHilightSpan: void 0,
-      spanxLocations: [],
-      LinkListArray: [],
-      LastLinkListArray: [],
-      offsetsArray: [],
-      originalTitle: "",
-      currentAudio: -1,
-      lastItemOnPage: -2
-    });
-    st.allEventNodes = [];
-    st.lastPos = -1;
-    st.drag?.updateDragged(false);
-    if (st.speechCircle) {
-      st.speechCircle.style.transition = "none";
-      st.speechCircle.style.backgroundColor = "#2196F3";
-    }
-    getBookmarkFromStorage(window.location.href);
-  }
-
   // src/selectionmask.js
   function scrubClasses(classString) {
     if (!classString) return "";
@@ -9707,6 +9719,10 @@
       }
       return;
     }
+    if (request.toSay == "readx tts failed") {
+      pause();
+      return;
+    }
     if (request.toSay == "readx popup closed") {
       if (G.playingInPopup) {
         pause();
@@ -9920,9 +9936,9 @@
   };
   SpeechSynthesisMessage.onerror = (event) => {
     console.log(`Error: ${event.error}`);
-    if (G.canceled == false) {
-      togglePlayButton();
-    }
+    if (G.canceled || event.error === "canceled" || event.error === "interrupted") return;
+    G.backgroundTts = true;
+    SynthesisSpeakMessage(SpeechSynthesisMessage, true);
   };
   SpeechSynthesisMessage.onboundary = function(event) {
     if (event.name == "word") {

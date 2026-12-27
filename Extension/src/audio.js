@@ -189,7 +189,12 @@ export function SynthesisSpeakMessage( SpeechSynthesisMessage, fromPlay=false ){
     }
   }else{
     G.playingInPopup = false;
-    speechSynthesis.speak(SpeechSynthesisMessage);
+    if (G.backgroundTts) {
+      chrome.runtime.sendMessage({ type: "BG_SPEAK", text: SpeechSynthesisMessage.text,
+        voiceName: SpeechSynthesisMessage.voice?.name, lang: SpeechSynthesisMessage.lang, rate: SpeechSynthesisMessage.rate });
+    } else {
+      speechSynthesis.speak(SpeechSynthesisMessage);
+    }
   }
 }
 

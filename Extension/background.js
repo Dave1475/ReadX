@@ -96,6 +96,7 @@ function handleOffscreenPlayerState({ busy, audible }) {
 
 function handleOffscreenIdle() {
   if (offscreenPlayerBusy) return { close: false };
+  if (Date.now() < speechBusyUntil) return { close: false };
   if (offscreenClosing) return { close: true };
   if (Date.now() - lastOffscreenTouch < OFFSCREEN_GRACE_MS) return { close: false };
 
@@ -114,6 +115,7 @@ async function createOffscreenDocumentIfNeeded(_){
     await import(chrome.runtime.getURL("piper/offscript.js"));
     await import(chrome.runtime.getURL("piper/chunky.js"));
     await import(chrome.runtime.getURL("piper/offscreen-player.js"));
+    await import(chrome.runtime.getURL("piper/offscreen-speech.js"));
    }else{
     await chromeCreateOffscreenDocumentIfNeeded();
    }
@@ -176,6 +178,7 @@ function activateExtention() {
         currentReadingTab = -1;
         enabled = false;
         stopOffscreenPlayer();
+        stopSpeaking();
         //sendMessageToChild("it's off");
         sendMessageToOthers("off was pressed");
 
@@ -226,6 +229,7 @@ chrome.webNavigation.onCompleted.addListener(function (details) {
 
 
 function notifyStopedReadingIfReadingTabMoved(details) {
+  if (details.frameId === 0 && !details.transitionType && details.tabId === ttsTab) stopSpeaking();
   // full page loads only; SPA history updates have a transitionType
   if (details.frameId === 0 && !details.transitionType && details.tabId === offscreenPlayerTabId) {
     stopOffscreenPlayer();
@@ -498,6 +502,49 @@ async function processOCRQueue() {
 }
 
 
+// ---- speech fallback (runs offscreen) ----
+let speechChain = Promise.resolve();
+let speechBusyUntil = 0;   // refreshed by the speaker while it talks
+let ttsTab = -1;
+
+function toSpeaker(message) {
+  speechChain = speechChain.then(async () => {
+    if (message.command === "speak") await createOffscreenDocumentIfNeeded();
+    if (typeof chrome.offscreen !== "undefined") await chrome.runtime.sendMessage(message);
+    else globalThis.offscreenSpeech?.handle(message);
+  }).catch((err) => console.warn("Offscreen speech:", err.message));
+}
+
+function speakInBackground(req, tabId, frameId) {
+  ttsTab = tabId;
+  speechBusyUntil = Date.now() + 15000;
+  toSpeaker({ type: "OFFSCREEN_SPEECH", command: "speak", tabId, frameId,
+    text: req.text, voiceName: req.voiceName, lang: req.lang, rate: req.rate });
+}
+
+function stopSpeaking() {
+  if (ttsTab < 0) return;
+  ttsTab = -1;
+  speechBusyUntil = 0;
+  toSpeaker({ type: "OFFSCREEN_SPEECH", command: "stop" });
+}
+
+function handleSpeechEvent({ event, tabId, frameId, charIndex, charLength }) {
+  const running = event === "alive" || event === "boundary";
+  speechBusyUntil = running ? Date.now() + 15000 : 0;
+  if (running) ttsTab = tabId;  // restores it after a worker restart
+  if (event === "alive") {
+    if (typeof chrome.offscreen === "undefined") api.runtime.getPlatformInfo(); // Firefox keep-awake
+    return;
+  }
+  const message = event === "boundary" ? { onBoundary: charIndex + " " + charLength }
+    : { toSay: event === "end" ? "on end" : "readx tts failed" };
+  chrome.tabs.sendMessage(tabId, message, { frameId });
+}
+globalThis.offscreenSpeechHost = handleSpeechEvent;
+
+chrome.tabs.onRemoved.addListener((id) => { if (id === ttsTab) stopSpeaking(); });
+
 chrome.runtime.onMessage.addListener(handleExtensionMessage);
 
 // Firefox: offscreen-player.js runs in this page and cannot message it.
@@ -522,6 +569,20 @@ function handleExtensionMessage(request, sender, sendResponse) {
       offscreenPlayerActive = false;
       offscreenPlayerBusy = false;
       sendToSayFromPopUp("readx popup closed", offscreenPlayerTabId); // content pauses
+      return false;
+    }
+
+    if (request.type === "BG_SPEAK") {
+      speakInBackground(request, sender.tab.id, sender.frameId);
+      return false;
+    }
+    if (request.type === "BG_SPEAK_STOP") {
+      stopSpeaking();
+      return false;
+    }
+
+    if (request.type === "SPEECH_EVENT") {
+      handleSpeechEvent(request);
       return false;
     }
 
