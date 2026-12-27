@@ -7382,7 +7382,7 @@
       const captureRect = ghost.getBoundingClientRect();
       this.createProcessingIndicator(captureRect);
       await new Promise((resolve) => {
-        chrome.runtime.sendMessage({
+        sendCaptureAndOCR({
           type: "CAPTURE_AND_OCR",
           rect: {
             left: captureRect.left,
@@ -7449,7 +7449,7 @@
         resetOCR2(this);
       }
       return new Promise((resolve) => {
-        chrome.runtime.sendMessage(
+        sendCaptureAndOCR(
           {
             type: "CAPTURE_AND_OCR",
             rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
@@ -7542,6 +7542,23 @@
       bind(dragBar, "move");
     }
   };
+  function sendCaptureAndOCR(message, callback) {
+    const vv = window.visualViewport;
+    const s = vv?.scale ?? 1;
+    const r = message.rect;
+    const rect = {
+      left: (r.left - (vv?.offsetLeft ?? 0)) * s,
+      top: (r.top - (vv?.offsetTop ?? 0)) * s,
+      width: r.width * s,
+      height: r.height * s
+    };
+    chrome.runtime.sendMessage({ ...message, rect }, (response) => {
+      response?.data?.words?.forEach(({ bbox }) => {
+        for (const k of ["x0", "y0", "x1", "y1"]) bbox[k] /= s;
+      });
+      callback(response);
+    });
+  }
   function determineRemainder(x, limit = 300) {
     if (!G.x) return;
     const text = G.x;
