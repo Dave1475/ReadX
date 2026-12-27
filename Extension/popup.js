@@ -1938,8 +1938,10 @@ function loadItems(items) {
   myCodeMirror.on("change", () => {
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
-      chrome.storage.local.set({ replaceStr: myCodeMirror?.getValue() || "" });
-    }, 1000); // save after 3s of no typing
+      chrome.storage.local.set({ replaceStr: myCodeMirror?.getValue() || "" }, () => {
+        sendMessageToBackground("readx save update"); // new
+      });
+    }, 1000); // save after 1s of no typing
   });
 
   //CodeMirror.commands.foldAll(myCodeMirror);
