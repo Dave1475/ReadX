@@ -1120,3 +1120,5 @@ function updateAudoHide() {
   const show = mobile && document.getElementById("slide").checked;
   document.getElementById("audoHideWrap").style.display = show ? "inline" : "none";
 }
+
+document.getElementById("slide").addEventListener("change", updateAudoHide);

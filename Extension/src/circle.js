@@ -349,7 +349,7 @@ export function isPhoneOrTablet() {
 }
 
 export class MobileScrollHider {
-  constructor(timeout = 6e3) {
+  constructor(timeout = 3e3) {
     this.timeout = timeout;
     this.timeoutId = null;
     this.started = false;
@@ -374,10 +374,10 @@ export class MobileScrollHider {
     document.addEventListener("touchcancel", this.handleTouchEnd, { capture: true, passive: true });
     if (!this.atTop) this.hide();
   }
-  stop() {
+    stop() {
     if (!this.started) return;
     this.started = false;
-    clearTimeout(this.timeoutId);
+    this.clearTimer();
     document.removeEventListener("scroll", this.handleScroll, { capture: true });
     document.removeEventListener("touchstart", this.handleTouchStart, { capture: true });
     document.removeEventListener("touchend", this.handleTouchEnd, { capture: true });
@@ -398,17 +398,20 @@ export class MobileScrollHider {
     if (!atTop && Math.abs(top - last) < this.threshold) return;
     this.lastPositions.set(target, top);
     this.atTop = atTop;
-    this.show();
     if (atTop) {
-      clearTimeout(this.timeoutId);
-    } else {
+      this.clearTimer();
+      this.show();
+    } else if (top < last) {
+      this.show();
+      this.scheduleHide();
+    } else if (!this.timeoutId) {
       this.scheduleHide();
     }
   }
   handleTouchStart(event) {
     if (st.speechCircle && event.target && st.speechCircle.contains(event.target)) {
       this.touching = true;
-      clearTimeout(this.timeoutId);
+      this.clearTimer();
     }
   }
   handleTouchEnd() {
@@ -416,9 +419,16 @@ export class MobileScrollHider {
     this.touching = false;
     if (!this.atTop) this.scheduleHide();
   }
-  scheduleHide() {
+  clearTimer() {
     clearTimeout(this.timeoutId);
-    this.timeoutId = setTimeout(() => this.hide(), this.timeout);
+    this.timeoutId = null;
+  }
+  scheduleHide() {
+    this.clearTimer();
+    this.timeoutId = setTimeout(() => {
+      this.timeoutId = null;
+      this.hide();
+    }, this.timeout);
   }
   hide() {
     if (this.touching) return;

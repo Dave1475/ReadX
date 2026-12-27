@@ -215,7 +215,7 @@ export function processPresetList(items) {
     G.audoHideOnMobile = items.audoHideOnMobile === true;
     if (G.audoHideOnMobile && isPhoneOrTablet()) {
       if (!G.mobileScrollHider) {
-        G.mobileScrollHider = new MobileScrollHider(6e3);
+        G.mobileScrollHider = new MobileScrollHider(3e3);
       }
       G.mobileScrollHider.start();
     } else {
