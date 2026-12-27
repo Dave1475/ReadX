@@ -405,8 +405,11 @@
     return [document.getElementsByClassName(value)[0]];
   }
   var fxMobilePromise;
-  function isFirefoxMobile() {
+  function isChromeorFirefoxMobile() {
     return fxMobilePromise ??= new Promise((resolve) => {
+      if (navigator.userAgentData?.mobile) {
+        return resolve(true);
+      }
       const isFirefox = chrome.runtime.getURL("").startsWith("moz-extension://");
       if (!isFirefox) {
         return resolve(false);
@@ -6416,7 +6419,7 @@
       if (!this.visible) {
         await this.loadLang();
         await this.loadSeparator();
-        this.fxMobile = await isFirefoxMobile();
+        this.fxMobile = await isChromeorFirefoxMobile();
         this.safeCreate();
       } else {
         this.remove();
