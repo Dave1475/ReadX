@@ -415,7 +415,7 @@
     <tr>
       <td><code class="hl-orange">#playInPopup:</code></td>
       <td>
-        <code>yes</code> plays audio in a popup dialog (required on pages with strict security policies, where it is used regardless of this setting). <code>no</code> opens a dedicated tab instead — that tab needs focus once to allow audio, but may be hibernated by the browser over time.
+        Optional, and no longer required on pages with strict security policies, because if audio fails to play, playback automatically falls back to the background. You can still set <code>yes</code> to use a popup dialog, or <code>no</code> to open a dedicated tab. A dedicated tab needs focus once to allow audio, and the browser may hibernate it over time.
       </td>
     </tr>
   </table>
