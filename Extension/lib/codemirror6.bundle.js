@@ -20524,7 +20524,7 @@
   var names = ["meta", "property", "number", "string", "tag", "comment"];
   var tags2 = Object.fromEntries(names.map((n) => [n, Tag.define()]));
   var DIRECTIVES = [
-    [/^#(?:dynamiccontent|readAriaHidden|voice|filter|detectpagechanges|attributeName|attributeValue|removenicknames|listofvoices|listOfLocales|outputwhatisbeingread|outputoriginaltext|lastParagraphShortcutKey|nextParagraphShortcutKey|playpauseshortcutkey):/i, "property"],
+    [/^#(?:dynamiccontent|readAriaHidden|voice|queryselectonly|filter|detectpagechanges|attributeName|attributeValue|removenicknames|listofvoices|listOfLocales|outputwhatisbeingread|outputoriginaltext|lastParagraphShortcutKey|nextParagraphShortcutKey|playpauseshortcutkey):/i, "property"],
     [/^#domain:.*/i, "number"],
     [/^#(?:readWholeParagraphs|authKey|serverAddress|usePopupServer|playInPopup|params):/i, "string"]
   ];

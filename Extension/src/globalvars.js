@@ -21,6 +21,7 @@ export const G = {
     debugOutputVar: false,
     debugSelectionVar: 0,
     filterValues: [],
+    onlySelector: "",
 
     sendClickCalled: 0,
     FirstSentenceSendClickCalled: 0,

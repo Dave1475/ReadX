@@ -74,6 +74,10 @@ function getDomainVariables(eachLine) {
     return;
   }
   
+  options = caseInsensitiveSplit(eachLine, "#querySelectOnly:");
+  if (options.length == 2) {
+    G.onlySelector = options[1].trim();
+  }
 
   options = caseInsensitiveSplit(eachLine, "#attributevalue:");
   if (options.length == 2) {

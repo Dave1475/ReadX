@@ -15,6 +15,7 @@
     debugOutputVar: false,
     debugSelectionVar: 0,
     filterValues: [],
+    onlySelector: "",
     sendClickCalled: 0,
     FirstSentenceSendClickCalled: 0,
     ignorechanges: 0,
@@ -602,6 +603,10 @@
         });
       }
       return;
+    }
+    options = caseInsensitiveSplit(eachLine, "#querySelectOnly:");
+    if (options.length == 2) {
+      G.onlySelector = options[1].trim();
     }
     options = caseInsensitiveSplit(eachLine, "#attributevalue:");
     if (options.length == 2) {
@@ -2348,6 +2353,11 @@
     }
     return false;
   }
+  function outsideOnly(node) {
+    if (!G.onlySelector) return false;
+    const el2 = node.nodeType === 1 ? node : node.parentElement;
+    return !el2?.closest(G.onlySelector);
+  }
   function filterByAttributeNameAndValue(el2) {
     if (!G.filterValues || !G.filterValues.length) {
       return false;
@@ -3183,7 +3193,7 @@
   function traverseTargets(targetIndex, commit = true) {
     var ultraNode = G._ultra_descendants;
     for (var j = targetIndex; j < ultraNode.length; j++) {
-      if (checkAllParents(ultraNode[j]) || filterByAttributeNameAndValue(ultraNode[j])) {
+      if (checkAllParents(ultraNode[j]) || filterByAttributeNameAndValue(ultraNode[j]) || outsideOnly(ultraNode[j])) {
         continue;
       }
       try {
@@ -4617,6 +4627,7 @@
         G.authKey = "";
       }
       G.filterValues = [];
+      G.onlySelector = "";
       G.outputOriginalText = false;
       G.outputWhatIsBeingRead = false;
       G.defaultKey = true;

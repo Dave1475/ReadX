@@ -333,6 +333,7 @@ if( ((G.serverAddress.trim() == "") != (lastServerAddress .trim() == "") )  && G
     }
     
     G.filterValues = [];
+    G.onlySelector = "";
 
     G.outputOriginalText = false;
     G.outputWhatIsBeingRead = false;

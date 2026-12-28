@@ -28,7 +28,8 @@ import {
     insideCur,
     isItHidden,
     pointInRect,
-    theSame
+    theSame,
+    outsideOnly
 } from './domutils.js';
 
 import {
@@ -203,9 +204,9 @@ export function traverseTargets(targetIndex, commit = true) {
   for (var j = targetIndex; j < ultraNode.length; j++) {
 
 
-    if (checkAllParents(ultraNode[j]) || filterByAttributeNameAndValue(ultraNode[j]) ) {
-      continue;
-    }
+if (checkAllParents(ultraNode[j]) || filterByAttributeNameAndValue(ultraNode[j]) || outsideOnly(ultraNode[j])) {
+  continue;
+}
 
     try {
       if (ultraNode[j].nodeName.match(/\bp\b/gi)) {

@@ -57,6 +57,12 @@ export function checkAllParents(el) {
 
 }
 
+export function outsideOnly(node) {
+  if (!G.onlySelector) return false;
+  const el = node.nodeType === 1 ? node : node.parentElement;
+  return !el?.closest(G.onlySelector);
+}
+
 export function filterByAttributeNameAndValue(el) {
   
    // If no filter values are defined, return false
