@@ -241,6 +241,7 @@ function loadLanguageTranslation(voiceListName) {
   });
 
   currentTranslations["replace_placeholder"] =  strings["replace_placeholder"];
+  currentTranslations.hints = strings.hints || {};
   myCodeMirror?.setPlaceholder(currentTranslations.replace_placeholder);
 
   currentTranslations["delete_voice"] =  strings["delete_voice"];
@@ -1949,7 +1950,14 @@ function loadItems(items) {
     !addedOptions.val && result.list.sort();
 
     // last, after everything that expects plain strings
-    result.list = result.list.map(item => ({ label: item, info: hintHelp[item] }));
+    //result.list = result.list.map(item => ({ label: item, info: hintHelp[item] }));
+    const directive = currentLine.slice(0, currentLine.indexOf(":") + 1);
+    const hintFor = key => currentTranslations.hints?.[key] || hintHelp[key];
+
+    result.list = result.list.map(item => ({
+      label: item,
+      info: hintFor(item) || (hasColon ? hintFor(directive) : undefined),
+    }));
 
     return result;
 
