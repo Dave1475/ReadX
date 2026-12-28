@@ -1885,17 +1885,23 @@ function loadItems(items) {
     ],
   ];
 
-  var comp2 = [
-    [":yes", ":no"],
-   
-  ];
-  
-  let listOptions = [ 
+  var comp2 = []; // default: nothing offered after the colon
+
+  let listOptions = [
     { word:"#filter:", option:[":attributeName=value1 value2"] },
     { word:"#detectPageChanges:", option:[":yes",":limited",":no"] },
     { word:"#domain:", option:[":all"] },
     { word:"#playPauseShortcutKey:", option:[":space", ":ctrl + a"] },
-    { word:"#querySelectOnly:", option:[":article.hasThreadmark .message-body .bbWrapper"]},
+    { word:"#querySelectOnly:", option:[":article.hasThreadmark .message-body .bbWrapper"] },
+    { word:"#playInPopup:", option:[":yes", ":no"] },
+
+    // on-only settings: offered again if "yes" gets deleted
+    { word:"#removeNicknames:", option:[":yes"] },
+    { word:"#dynamicContent:", option:[":yes"] },
+    { word:"#readAriaHidden:", option:[":yes"] },
+    { word:"#readWholeParagraphs:", option:[":yes"] },
+    { word:"#outputWhatIsBeingRead:", option:[":yes"] },
+    { word:"#outputOriginalText:", option:[":yes"] },
   ];
   
   function MergeArrays(useBoth, currentLine) {
@@ -1958,6 +1964,13 @@ function loadItems(items) {
       label: item,
       info: hintFor(item) || (hasColon ? hintFor(directive) : undefined),
     }));
+
+    const colon = currentLine.indexOf(":");
+    const afterColon = currentLine.startsWith("#") && colon > -1 && cursor.ch > colon;
+
+    if (!result.list.length && afterColon && hintFor(directive)) {
+      result.list = [{ label: "…", info: hintFor(directive), hintOnly: true }];
+    }
 
     return result;
 
