@@ -20691,7 +20691,9 @@
         from: offset(result.from),
         to: offset(result.to),
         filter: false,
-        options: result.list.map((label) => ({ label }))
+        options: result.list.map(
+          (item) => typeof item === "string" ? { label: item } : { label: item.label, info: item.info, detail: item.detail }
+        )
       };
     }
     const view = new EditorView({
@@ -20711,7 +20713,21 @@
             document.createElement("span"),
             { className: "rx-fold", textContent: open ? "\u25BE" : "\u25B8", title: open ? "Collapse" : "Expand" }
           ) }),
-          hint ? autocompletion({ override: [complete], icons: false }) : [],
+          hint ? autocompletion({
+            override: [complete],
+            icons: false,
+            activateOnCompletion: (c) => c.label.endsWith(":"),
+            positionInfo: (view2, list, option, info, space) => {
+              const cursor = view2.coordsAtPos(view2.state.selection.main.head) || list;
+              const gap = 4;
+              const height = info.bottom - info.top;
+              const top2 = Math.min(cursor.top, list.top);
+              const bottom = Math.max(cursor.bottom, list.bottom);
+              const above = top2 - space.top >= height + gap;
+              const edge = above ? `bottom: ${list.bottom - top2 + gap}px` : `top: ${bottom - list.top + gap}px`;
+              return { style: `${edge}; left: 0; width: 100%; box-sizing: border-box` };
+            }
+          }) : [],
           holder.of(placeholder(placeholderText || "")),
           matchField,
           keymap.of([

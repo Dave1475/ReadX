@@ -582,6 +582,31 @@ function loadItems(items) {
 
   document.getElementById("replace").placeholder = "Replace spoken words.\n\nExample:\nthat're=>that are\nJan.=>January\n\nOr with RegEx\nRegEx=>that[\\u2018\\u2019']re=>that are\nRegEx=>\\bJan\\.\=>January";
 
+  const hintHelp = {
+    "#domain:all": "Limits the rules below to a site.\nExample: #domain:spacebattles.com\nUse #domain:all for every site.",
+    "#voice:": "Override the voice for this domain.\nPartial name match is fine.",
+    "#listOfVoices:": "Voices to rotate through, e.g. for comment pages.\nExample: #listOfVoices:united states, australia",
+    "#listOfLocales:": "Languages/locales for the voice rotation.\nExample: #listOfLocales:english",
+    "#attributeName:": "HTML attribute that identifies comment blocks.\nUse with #attributeValue:\nExample: #attributeName:class",
+    "#attributeValue:": "Value that attribute must contain.\nUse lowercase.\nExample: #attributeValue:username",
+    "#removeNicknames:yes": "yes/no\nStrip usernames before reading each comment.",
+    "#dynamicContent:yes": "yes/no\nDetect dynamically added content.",
+    "#detectPageChanges:": "yes/limited/no\nWatch for live updates while reading, e.g. chatbots.",
+    "#lastParagraphShortcutKey:": "Shortcut to jump to the previous paragraph.",
+    "#nextParagraphShortcutKey:": "Shortcut to jump to the next paragraph.",
+    "#playPauseShortcutKey:": "Play/pause shortcut for this domain.\nExample: ctrl + space",
+    "#readAriaHidden:yes": "yes/no\nInclude elements marked aria-hidden.",
+    "#readWholeParagraphs:yes": "yes/no\nRead full paragraphs instead of sentences.",
+    "#filter:": "Skip elements matching attribute=value.\nExample: #filter:class=bbcodeblock--quote",
+    "#querySelectOnly:": "Read only inside these CSS selectors.\nExample: #querySelectOnly:.bbWrapper",
+    "#outputWhatIsBeingRead:yes": "yes\nLog the spoken text, for debugging.",
+    "#outputOriginalText:yes": "yes\nAlso log the unprocessed text.",
+    "#serverAddress:": "Address of your TTS server.",
+    "#authKey:": "Key for your TTS server.",
+    "#params:": "Speaker ID sent to the TTS server.",
+    "#playInPopup:": "yes/no\nPlay server audio in the popup.",
+  };
+
   var comp = [
     ["erase=>", "erase=>http(?:s)?://[^s]*[^ .]=>igm"],
     ["RegEx=>"],
@@ -606,7 +631,8 @@ function loadItems(items) {
       "#params:",
       "#playInPopup:",
       "#detectPageChanges:",
-      "#filter:"
+      "#filter:",
+      "#querySelectOnly:"
       
     ],
     [
@@ -630,7 +656,8 @@ function loadItems(items) {
       "#params:",
       "#playInPopup:",
       "#detectPageChanges:",
-      "#filter:"
+      "#filter:",
+      "#querySelectOnly:"
     ],
   ];
 
@@ -644,6 +671,7 @@ function loadItems(items) {
     { word:"#detectPageChanges:", option:[":yes",":limited",":no"] },
     { word:"#domain:", option:[":all"] },
     { word:"#playPauseShortcutKey:", option:[":space", ":ctrl + a"] },
+    { word:"#querySelectOnly:", option:[":article.hasThreadmark .message-body .bbWrapper"]},
   ];
   
   function MergeArrays(useBoth, currentLine) {
@@ -691,12 +719,14 @@ function loadItems(items) {
         to: ReadXEditor.Pos(cursor.line, end)
     };
 
-    if( hasColon ){
-       console.log( result.list );
-       result.list = result.list.map(item => item.replace(':', ''));
+    if (hasColon) {
+      result.list = result.list.map(item => item.replace(':', ''));
     }
 
-    !addedOptions.val &&  result.list.sort();
+    !addedOptions.val && result.list.sort();
+
+    // last, after everything that expects plain strings
+    result.list = result.list.map(item => ({ label: item, info: hintHelp[item] }));
 
     return result;
 };

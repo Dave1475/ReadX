@@ -11,7 +11,7 @@ import {Tag} from "@lezer/highlight";
 const names = ["meta", "property", "number", "string", "tag", "comment"];
 const tags = Object.fromEntries(names.map(n => [n, Tag.define()]));
 const DIRECTIVES = [
-  [/^#(?:dynamiccontent|readAriaHidden|voice|filter|detectpagechanges|attributeName|attributeValue|removenicknames|listofvoices|listOfLocales|outputwhatisbeingread|outputoriginaltext|lastParagraphShortcutKey|nextParagraphShortcutKey|playpauseshortcutkey):/i, "property"],
+  [/^#(?:dynamiccontent|readAriaHidden|voice|queryselectonly|filter|detectpagechanges|attributeName|attributeValue|removenicknames|listofvoices|listOfLocales|outputwhatisbeingread|outputoriginaltext|lastParagraphShortcutKey|nextParagraphShortcutKey|playpauseshortcutkey):/i, "property"],
   [/^#domain:.*/i, "number"],
   [/^#(?:readWholeParagraphs|authKey|serverAddress|usePopupServer|playInPopup|params):/i, "string"],
 ];
@@ -167,7 +167,11 @@ function create(textarea, {hint, placeholderText = textarea.placeholder} = {}) {
     if (!result.list.length) return null;
     const offset = p => Math.min(doc.line(p.line + 1).from + p.ch, doc.line(p.line + 1).to);
     return {from: offset(result.from), to: offset(result.to), filter: false,
-            options: result.list.map(label => ({label}))};
+            options: result.list.map(item =>
+  			typeof item === "string"
+    			? { label: item }
+    			: { label: item.label, info: item.info, detail: item.detail }
+			)};
   }
 
   const view = new EditorView({
@@ -181,7 +185,23 @@ function create(textarea, {hint, placeholderText = textarea.placeholder} = {}) {
         domainFold, codeFolding(),
         foldGutter({markerDOM: open => Object.assign(document.createElement("span"),
           {className: "rx-fold", textContent: open ? "▾" : "▸", title: open ? "Collapse" : "Expand"})}),
-        hint ? autocompletion({override: [complete], icons: false}) : [],
+        hint ? autocompletion({
+  								override: [complete],
+  								icons: false,
+  								activateOnCompletion: c => c.label.endsWith(":"),
+  								positionInfo: (view, list, option, info, space) => {
+  									const cursor = view.coordsAtPos(view.state.selection.main.head) || list;
+  									const gap = 4;
+  									const height = info.bottom - info.top;
+  									const top = Math.min(cursor.top, list.top);          // highest thing to clear
+  									const bottom = Math.max(cursor.bottom, list.bottom); // lowest thing to clear
+  									const above = top - space.top >= height + gap;
+  									const edge = above
+    									? `bottom: ${list.bottom - top + gap}px`
+    									: `top: ${bottom - list.top + gap}px`;
+  									return {style: `${edge}; left: 0; width: 100%; box-sizing: border-box`};
+									},
+								}) : [],
         holder.of(placeholder(placeholderText || "")),
         matchField,
         keymap.of([
