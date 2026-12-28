@@ -126,6 +126,88 @@ function save_options() {
   );
 }
 
+let noVoiceTimer = null;
+let noVoiceWarned = false;
+
+function scheduleNoVoiceCheck() {
+  // Restart the countdown every time the dropdown is rebuilt
+  clearTimeout(noVoiceTimer);
+
+  noVoiceTimer = setTimeout(() => {
+    const select = document.getElementById("voice");
+    if (select.value !== "-1") return; // a real voice is selected
+
+    // Blank only the visible text. Keep realName, so saving doesn't store ""
+    select.options[select.selectedIndex].text = "";
+
+    if (!noVoiceWarned) {
+      noVoiceWarned = true;
+      showNoVoiceDialog();
+    }
+  }, noVoiceWarned ? 0 : 5000);
+}
+
+let closeNoVoiceDialog = () => {};
+let refreshNoVoiceText = () => {};
+
+function showNoVoiceDialog() {
+  const { container, dialogMessage, dialogHeader, btnYes, btnNo } = progressDialog.elements;
+  const box = container[0];
+  const select = document.getElementById("voice");
+  if (box.style.display === "block") return; // don't take over a download/delete dialog
+
+  let yesLabel = btnYes.textContent;
+  refreshNoVoiceText = () => {
+    // remember the newly translated label so closing restores it
+    if (btnYes.textContent !== "OK") yesLabel = btnYes.textContent;
+    dialogHeader.textContent = "";
+    dialogMessage.textContent = "No voice is selected. Please choose one from the Voice list.";
+    btnYes.textContent = "OK";
+  };
+  refreshNoVoiceText();
+  dialogMessage.style.fontSize = "15px";
+  btnNo.style.display = "none";
+
+  box.style.animation = "none";
+  box.style.backgroundColor = "";
+  box.style.border = "4px solid red";
+  box.style.display = "block";
+  box.style.borderColor = "#f3716d"; // final color after the fade
+  const blink = box.animate(
+    [
+      { borderColor: "transparent", easing: "ease-in-out" },
+      { borderColor: "#f3716d", easing: "ease-in-out" },
+      { borderColor: "transparent", easing: "ease-in-out" },
+      { borderColor: "#f3716d" }
+    ],
+    { duration: 3000 }
+  );
+
+
+  const onOk = (e) => {
+    e.stopImmediatePropagation(); // keep startDownload from running
+    closeNoVoiceDialog();
+  };
+
+  closeNoVoiceDialog = () => {
+    blink.cancel();
+    box.style.border = "";
+    box.style.display = "none";
+    btnYes.textContent = yesLabel;
+    btnNo.style.display = "";
+    btnYes.removeEventListener("click", onOk, true);
+    select.removeEventListener("change", closeNoVoiceDialog, true);
+    closeNoVoiceDialog = () => {};
+    refreshNoVoiceText = () => {};
+    dialogMessage.style.fontSize = ""; // so download dialogs keep their normal size
+
+  };
+
+  btnYes.addEventListener("click", onOk, true);
+  // Close before the existing change handler can open a download dialog
+  select.addEventListener("change", closeNoVoiceDialog, true);
+}
+
 function loadLangList() {
   const hasVoiceIndex = selectVoice(g_voiceName);
   g_voiceIndex = hasVoiceIndex;
@@ -170,6 +252,9 @@ function loadLangList() {
   }
   
   document.getElementById("body").style.visibility = "visible";
+
+  if (hasVoiceIndex >= 0) closeNoVoiceDialog();
+  scheduleNoVoiceCheck(); // new
 
   return hasVoiceIndex >= 0;
 }
@@ -234,6 +319,8 @@ function loadLanguageTranslation(voiceListName) {
   if (progressDialog) {
     progressDialog.refreshText( false );
   }
+  
+  refreshNoVoiceText(); // new
 
   // modify the iframe here.
   updateReadme(lang);
@@ -990,6 +1077,11 @@ const progressDialog = {
         ptrToData.container[0].style.animation = "shimmerTwice 3s ease-in-out";
       }
     }else{
+
+      if( !this?.elements?.data?.onnxVoiceList?.voiceName ){
+        return;
+      }
+
       const realName = this?.elements?.data?.onnxVoiceList?.voiceName || "abc";
       let appendedJsonPath = "";
       if( this?.elements?.data?.onnxVoiceList?.jsonPath == "skip" ){
