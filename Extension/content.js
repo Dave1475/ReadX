@@ -7552,7 +7552,13 @@
       width: r.width * s,
       height: r.height * s
     };
-    chrome.runtime.sendMessage({ ...message, rect }, (response) => {
+    const pageRect = {
+      x: r.left + window.scrollX,
+      y: r.top + window.scrollY,
+      width: r.width,
+      height: r.height
+    };
+    chrome.runtime.sendMessage({ ...message, rect, pageRect }, (response) => {
       response?.data?.words?.forEach(({ bbox }) => {
         for (const k of ["x0", "y0", "x1", "y1"]) bbox[k] /= s;
       });

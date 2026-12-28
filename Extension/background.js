@@ -629,15 +629,28 @@ function handleExtensionMessage(request, sender, sendResponse) {
         }
 
         // If this throws (e.g., on a chrome:// page), it gets caught immediately
-        const dataUrl = await api.tabs.captureVisibleTab(sender.tab.windowId);
+                let { rect, dpr } = request;
+        const captureOptions = {};
 
-        
+        // Firefox only: capture the selection itself by its page position, so
+        // pinch-zoom offsets don't matter. No `scale`: Firefox's default
+        // already includes Ctrl +/- zoom.
+        if (api.runtime.getBrowserInfo && request.pageRect) {
+          captureOptions.rect = request.pageRect;
+          // Keep Chrome's zoomed output size; crop from the image's corner.
+          dpr = request.dpr * request.pageRect.width / rect.width;
+          rect = { left: 0, top: 0, width: rect.width, height: rect.height };
+        }
+
+        // If this throws (e.g., on a chrome:// page), it gets caught immediately
+        const dataUrl = await api.tabs.captureVisibleTab(sender.tab.windowId, captureOptions);
+
         const ocrResult = await runOCRWithRetry({
-          dataUrl: dataUrl,
-          rect: request.rect,
+          dataUrl,
+          rect,
           hasSeparator: request.hasSeparator,
           selectedLang: request.selectedLang,
-          dpr: request.dpr
+          dpr
         });
         // Always fires
         sendResponse(ocrResult);

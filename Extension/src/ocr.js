@@ -2301,7 +2301,14 @@ function sendCaptureAndOCR(message, callback) {
     width: r.width * s,
     height: r.height * s
   };
-  chrome.runtime.sendMessage({ ...message, rect }, (response) => {
+  // Firefox captures by page position instead (see background.js).
+  const pageRect = {
+    x: r.left + window.scrollX,
+    y: r.top + window.scrollY,
+    width: r.width,
+    height: r.height
+  };
+  chrome.runtime.sendMessage({ ...message, rect, pageRect }, (response) => {
     // Word boxes come back in zoomed units; convert to page CSS pixels.
     response?.data?.words?.forEach(({ bbox }) => {
       for (const k of ["x0", "y0", "x1", "y1"]) bbox[k] /= s;
