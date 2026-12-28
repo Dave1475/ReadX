@@ -128,6 +128,7 @@ function save_options() {
 
 let noVoiceTimer = null;
 let noVoiceWarned = false;
+let noVoiceActive = false; // true once we know the saved voice isn't available
 
 function scheduleNoVoiceCheck() {
   // Restart the countdown every time the dropdown is rebuilt
@@ -139,6 +140,10 @@ function scheduleNoVoiceCheck() {
 
     // Blank only the visible text. Keep realName, so saving doesn't store ""
     select.options[select.selectedIndex].text = "";
+
+    // No voice to take a language from, so translate the UI to the browser's
+    noVoiceActive = true;
+    loadLanguageTranslation(g_voiceName);
 
     if (!noVoiceWarned) {
       noVoiceWarned = true;
@@ -157,11 +162,19 @@ function showNoVoiceDialog() {
   if (box.style.display === "block") return; // don't take over a download/delete dialog
 
   let yesLabel = btnYes.textContent;
+  // The element is shared with the download/delete dialogs, so the key is temporary
+  const originalKey = dialogMessage.dataset.i18n;
+  dialogMessage.dataset.i18n = "dialogs.no_voice_selected";
+
   refreshNoVoiceText = () => {
     // remember the newly translated label so closing restores it
     if (btnYes.textContent !== "OK") yesLabel = btnYes.textContent;
     dialogHeader.textContent = "";
-    dialogMessage.textContent = "No voice is selected. Please choose one from the Voice list.";
+    const key = dialogMessage.dataset.i18n;
+    dialogMessage.textContent =
+      getString(translations?.[currentlyTranslatedLang], key) ??
+      getString(translations?.["English"], key) ??
+      "No voice is selected. Please choose one from the Voice list.";
     btnYes.textContent = "OK";
   };
   refreshNoVoiceText();
@@ -193,6 +206,8 @@ function showNoVoiceDialog() {
     blink.cancel();
     box.style.border = "";
     box.style.display = "none";
+    if (originalKey) dialogMessage.dataset.i18n = originalKey;
+    else delete dialogMessage.dataset.i18n;
     btnYes.textContent = yesLabel;
     btnNo.style.display = "";
     btnYes.removeEventListener("click", onOk, true);
@@ -253,14 +268,20 @@ function loadLangList() {
   
   document.getElementById("body").style.visibility = "visible";
 
-  if (hasVoiceIndex >= 0) closeNoVoiceDialog();
+  if (hasVoiceIndex >= 0) {
+    noVoiceActive = false;
+    closeNoVoiceDialog();
+  }
   scheduleNoVoiceCheck(); // new
 
   return hasVoiceIndex >= 0;
 }
 
 function loadLanguageTranslation(voiceListName) {
-  const lang = detectLanguage(voiceListName);
+  const noVoice = noVoiceActive && document.getElementById("voice").value === "-1";
+  const lang = noVoice
+    ? detectLocaleLanguage() || "English"
+    : detectLanguage(voiceListName);
   const strings = translations[lang] || translations["English"];
   if ( progressDialog && progressDialog.elements.data.action === "deleteVoice" ){
     progressDialog.cancelDownload();
@@ -284,9 +305,10 @@ function loadLanguageTranslation(voiceListName) {
   // Translate text content
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.dataset.i18n;
-    if (strings[key] !== undefined) {
-      el.textContent = strings[key];
-      currentTranslations[key] = strings[key]; // store current value
+    const value = getString(strings, key);
+    if (value !== undefined) {
+      el.textContent = value;
+      currentTranslations[key] = value; // store current value
     }
   });
 
@@ -310,6 +332,10 @@ function loadLanguageTranslation(voiceListName) {
 
   currentTranslations["replace_placeholder"] =  strings["replace_placeholder"];
   currentTranslations.hints = strings.hints || {};
+  // Dialog strings are read from here, so don't rely on an element carrying the key
+  for (const key of ["download_voice", "download_selected_voice"]) {
+    currentTranslations[key] = strings[key] ?? translations["English"]?.[key];
+  }
   currentTranslations["delete_voice"] =  strings["delete_voice"];
   currentTranslations["confirm_delete_voice"] =  strings["confirm_delete_voice"];
 
@@ -1047,6 +1073,8 @@ const progressDialog = {
   },
   
   init: function( data ) {
+    closeNoVoiceDialog(); // don't leave its key or handlers on a download/delete dialog
+
     // Set up event listeners
     if (!this.listenersAdded) {
       this.elements.btnYes.addEventListener('click', this.startDownload.bind(this));

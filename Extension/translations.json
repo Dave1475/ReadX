@@ -90,7 +90,11 @@
       "#authKey:": "Schlüssel für deinen TTS-Server.",
       "#params:": "Sprecher-ID, die an den TTS-Server gesendet wird.",
       "#playInPopup:": "yes/no\nServer-Audio im Popup abspielen."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Keine Stimme ausgewählt. Bitte wählen Sie eine aus der Stimmenliste aus."
+    },
+    "auto_hide": "Automatisch ausblenden"
   },
   "English": {
     "current_voice": "Current Voice",
@@ -183,7 +187,11 @@
       "#authKey:": "Key for your TTS server.",
       "#params:": "Speaker ID sent to the TTS server.",
       "#playInPopup:": "yes/no\nPlay server audio in the popup."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "No voice is selected. Please choose one from the Voice list."
+    },
+    "auto_hide": "Auto hide"
   },
   "Spanish": {
     "current_voice": "Voz actual",
@@ -276,7 +284,11 @@
       "#authKey:": "Clave de tu servidor TTS.",
       "#params:": "ID de locutor que se envía al servidor TTS.",
       "#playInPopup:": "yes/no\nReproduce el audio del servidor en la ventana emergente."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "No hay ninguna voz seleccionada. Elige una de la lista de voces."
+    },
+    "auto_hide": "Ocultar automáticamente"
   },
   "French": {
     "current_voice": "Voix actuelle",
@@ -369,7 +381,11 @@
       "#authKey:": "Clé de votre serveur TTS.",
       "#params:": "ID du locuteur envoyé au serveur TTS.",
       "#playInPopup:": "yes/no\nLit l’audio du serveur dans la fenêtre contextuelle."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Aucune voix n’est sélectionnée. Veuillez en choisir une dans la liste des voix."
+    },
+    "auto_hide": "Masquage auto"
   },
   "Hindi": {
     "current_voice": "वर्तमान आवाज़",
@@ -462,7 +478,11 @@
       "#authKey:": "आपके TTS सर्वर की कुंजी।",
       "#params:": "TTS सर्वर को भेजी जाने वाली स्पीकर ID।",
       "#playInPopup:": "yes/no\nसर्वर का ऑडियो पॉपअप में चलाएँ।"
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "कोई आवाज़ चुनी नहीं गई है। कृपया आवाज़ सूची में से एक चुनें।"
+    },
+    "auto_hide": "स्वतः छिपाएँ"
   },
   "Indonesian": {
     "current_voice": "Suara Saat Ini",
@@ -555,7 +575,11 @@
       "#authKey:": "Kunci untuk server TTS Anda.",
       "#params:": "ID pembicara yang dikirim ke server TTS.",
       "#playInPopup:": "yes/no\nPutar audio server di popup."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Belum ada suara yang dipilih. Silakan pilih satu dari daftar Suara."
+    },
+    "auto_hide": "Sembunyikan otomatis"
   },
   "Italian": {
     "current_voice": "Voce corrente",
@@ -648,7 +672,11 @@
       "#authKey:": "Chiave del tuo server TTS.",
       "#params:": "ID del parlante inviato al server TTS.",
       "#playInPopup:": "yes/no\nRiproduce l’audio del server nel popup."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Nessuna voce selezionata. Scegline una dall’elenco delle voci."
+    },
+    "auto_hide": "Nascondi automaticamente"
   },
   "Japanese": {
     "current_voice": "現在の音声",
@@ -741,7 +769,11 @@
       "#authKey:": "TTSサーバーの認証キー。",
       "#params:": "TTSサーバーに送る話者ID。",
       "#playInPopup:": "yes/no\nサーバーの音声をポップアップで再生します。"
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "音声が選択されていません。音声リストから選択してください。"
+    },
+    "auto_hide": "自動的に隠す"
   },
   "Korean": {
     "current_voice": "현재 음성",
@@ -834,7 +866,11 @@
       "#authKey:": "TTS 서버 키.",
       "#params:": "TTS 서버로 보내는 화자 ID.",
       "#playInPopup:": "yes/no\n서버 오디오를 팝업에서 재생합니다."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "선택된 음성이 없습니다. 음성 목록에서 하나를 선택해 주세요."
+    },
+    "auto_hide": "자동 숨기기"
   },
   "Dutch": {
     "current_voice": "Huidige stem",
@@ -927,7 +963,11 @@
       "#authKey:": "Sleutel voor je TTS-server.",
       "#params:": "Spreker-ID die naar de TTS-server gaat.",
       "#playInPopup:": "yes/no\nSpeelt serveraudio af in de popup."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Er is geen stem geselecteerd. Kies er een uit de stemmenlijst."
+    },
+    "auto_hide": "Automatisch verbergen"
   },
   "Polish": {
     "current_voice": "Bieżący głos",
@@ -1020,7 +1060,11 @@
       "#authKey:": "Klucz do twojego serwera TTS.",
       "#params:": "ID lektora wysyłane do serwera TTS.",
       "#playInPopup:": "yes/no\nOdtwarza dźwięk z serwera w wyskakującym oknie."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Nie wybrano głosu. Wybierz głos z listy głosów."
+    },
+    "auto_hide": "Autoukrywanie"
   },
   "Brazilian Portuguese": {
     "current_voice": "Voz atual",
@@ -1113,7 +1157,11 @@
       "#authKey:": "Chave do seu servidor TTS.",
       "#params:": "ID do locutor enviado ao servidor TTS.",
       "#playInPopup:": "yes/no\nToca o áudio do servidor no popup."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Nenhuma voz selecionada. Escolha uma na lista de vozes."
+    },
+    "auto_hide": "Ocultar automaticamente"
   },
   "Russian": {
     "current_voice": "Текущий голос",
@@ -1206,7 +1254,11 @@
       "#authKey:": "Ключ для вашего TTS-сервера.",
       "#params:": "ID диктора, отправляемый на TTS-сервер.",
       "#playInPopup:": "yes/no\nВоспроизводит звук сервера во всплывающем окне."
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "Голос не выбран. Выберите его из списка голосов."
+    },
+    "auto_hide": "Автоскрытие"
   },
   "Mandarin (China)": {
     "current_voice": "当前语音",
@@ -1299,7 +1351,11 @@
       "#authKey:": "你的 TTS 服务器密钥。",
       "#params:": "发送到 TTS 服务器的说话人 ID。",
       "#playInPopup:": "yes/no\n在弹出窗口播放服务器音频。"
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "尚未选择语音。请从语音列表中选择一个。"
+    },
+    "auto_hide": "自动隐藏"
   },
   "Cantonese (HK)": {
     "current_voice": "目前語音",
@@ -1392,7 +1448,11 @@
       "#authKey:": "你嘅 TTS 伺服器金鑰。",
       "#params:": "傳送去 TTS 伺服器嘅講者 ID。",
       "#playInPopup:": "yes/no\n喺彈出視窗播放伺服器音訊。"
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "未揀選任何語音。請喺語音清單揀一個。"
+    },
+    "auto_hide": "自動隱藏"
   },
   "Mandarin (Taiwan)": {
     "current_voice": "目前語音",
@@ -1485,6 +1545,10 @@
       "#authKey:": "你的 TTS 伺服器金鑰。",
       "#params:": "傳送到 TTS 伺服器的語者 ID。",
       "#playInPopup:": "yes/no\n在彈出視窗播放伺服器音訊。"
-    }
+    },
+    "dialogs": {
+      "no_voice_selected": "尚未選取語音。請從語音清單中選擇一個。"
+    },
+    "auto_hide": "自動隱藏"
   }
 }

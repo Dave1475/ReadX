@@ -172,6 +172,35 @@ function detectLanguage(vendorString) {
   return "English"; // fallback
 }
 
+// Browser UI language -> supportedLangs key, or null if unsupported
+function detectLocaleLanguage() {
+  const locale = chrome?.i18n?.getUILanguage?.() || navigator.language || "en";
+  const [base, ...rest] = locale.toLowerCase().replace(/_/g, "-").split("-");
+
+  let key;
+  if (base === "yue") {
+    key = "Cantonese (HK)";
+  } else if (base === "zh") {
+    if (rest.includes("hk") || rest.includes("mo")) key = "Cantonese (HK)";
+    else if (rest.includes("tw") || rest.includes("hant")) key = "Mandarin (Taiwan)";
+    else key = "Mandarin (China)";
+  } else {
+    key = {
+      de: "German", en: "English", es: "Spanish", fr: "French", hi: "Hindi",
+      id: "Indonesian", in: "Indonesian", it: "Italian", ja: "Japanese",
+      ko: "Korean", nl: "Dutch", pl: "Polish", pt: "Brazilian Portuguese",
+      ru: "Russian"
+    }[base];
+  }
+
+  return supportedLangs.some(lang => lang.key === key) ? key : null;
+}
+
+// Supports flat keys ("download_voice") and nested ones ("dialogs.no_voice_selected")
+function getString(strings, key) {
+  return strings?.[key] ?? key.split(".").reduce((obj, part) => obj?.[part], strings);
+}
+
 let currentlyTranslatedLang = "";
 const currentTranslations = {}; // global or module-level variable
 
