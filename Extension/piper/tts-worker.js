@@ -371,14 +371,15 @@ const t = (label, p) => {
   });
 };
 
-function loadVoice(voice, provider = "wasm") {
-  const key = `${voice}_${provider}`;
+function loadVoice(voice, provider = "wasm", modelUrl = MODEL_URL) {
+  const url = modelUrl || MODEL_URL;
+  const key = `${url}_${provider}`;
   if (!voices.has(key)) {
     voices.set(key, (async () => {
       const t0 = performance.now();
 
       // Starts immediately, runs in parallel with everything below
-      const model = t("model bytes", fetchModelCached(MODEL_URL));
+      const model = t("model bytes", fetchModelCached(url));
 
       const rt = await t("phonemizer runtime", loadRuntime());
       const [bytes, g2p] = await Promise.all([model, t("g2p + lexicons", loadG2P(rt))]);
@@ -403,9 +404,9 @@ function loadVoice(voice, provider = "wasm") {
   return voices.get(key);
 }
 
-async function speak({ id, voice, text, phonemes, speed, provider }) {
+async function speak({ id, voice, modelUrl, text, phonemes, speed, provider }) {
   const t0 = performance.now();
-  const { session, g2p } = await loadVoice(voice, provider);
+  const { session, g2p } = await loadVoice(voice, provider, modelUrl);
   post({ type: "ready", voice, provider, ms: performance.now() - t0 });
 
   const items = (text ?? "").trim().split(SENTENCE_BREAK)
@@ -451,7 +452,7 @@ async function speak({ id, voice, text, phonemes, speed, provider }) {
 
 self.onmessage = ({ data: msg }) => {
   if (msg.type === "load") {
-    loadVoice(msg.voice, msg.provider).then(() => post({ type: "ready", voice: msg.voice, provider: msg.provider }),
+    loadVoice(msg.voice, msg.provider, msg.modelUrl).then(() => post({ type: "ready", voice: msg.voice, provider: msg.provider }),
                               e => post({ type: "error", message: String(e?.message ?? e) }));
   } else if (msg.type === "cancel") {
     current = -1;

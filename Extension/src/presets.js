@@ -143,7 +143,17 @@ export function loadPresets() {
                   jsonPath:`{"voice":"af_heart", "chunkSize":140}`, 
                   region:"en-us", 
                   readtype:"readsentences", 
-                  needsDownload:true, dontRemoveFromList:true, oneOfAKind:true }
+                  needsDownload:true, dontRemoveFromList:true, oneOfAKind:true },
+                  {
+                  voiceName: "Onnx - Reader Kokoro 8M US English (CPU)",
+                  onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx",
+                  // not read by tts-worker, but popup.js needs an http...json value to route it correctly
+                  jsonPath: "None:TIL",
+                  region: "en-us",
+                  readtype: "readsentences",
+                  needsDownload: true,   // tts-worker downloads and caches it on first use
+                  dontRemoveFromList: true
+                  }
                 ]
     },
     function (items) {

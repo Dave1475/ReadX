@@ -1490,7 +1490,12 @@ async function askToDownload(request) {
       }
     } 
 
-    let jsonblob = (isOneofAkind !== true && request.onnxVoiceList.jsonPath != "skip") && (await downloadModel(request.onnxVoiceList.jsonPath, "JSON", request.voiceIndex, 1));
+    const normalizedPath = request?.onnxVoiceList?.jsonPath?.trim().toLowerCase();
+    const hasValidJsonPath = normalizedPath && normalizedPath !== "skip" && normalizedPath !== "none:til";
+    const isTilCpu = normalizedPath == "none:til";
+    const URL_PATH = request.onnxVoiceList.onnxPath;
+
+    let jsonblob = (isOneofAkind !== true && hasValidJsonPath) && (await downloadModel(request.onnxVoiceList.jsonPath, "JSON", request.voiceIndex, 1));
     const onnxblob = await downloadModel(request.onnxVoiceList.onnxPath, "ONNX", request.voiceIndex, 2);
 
     if (isOneofAkind === true) {
@@ -1514,10 +1519,14 @@ async function askToDownload(request) {
     }
 
 
-    if (request.onnxVoiceList.jsonPath === "skip") {
+    if (!hasValidJsonPath) { //skip or TIL
       // Use the same URL and IndexedDB key as fetchModelCached()
-      const url =
+      let url = 
         "https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx";
+
+      if( isTilCpu ){
+        url = URL_PATH;
+      }
 
       // onnxblob was already downloaded above.
       // Save the ArrayBuffer in the same cache used by the worker.
@@ -1550,6 +1559,11 @@ async function askToDownload(request) {
 
       const espeakVoice = "en-us"
       setRegionWithoutUpdate(request, espeakVoice);
+
+       if( isTilCpu ){
+        setNeedsUpdateToFalse(request);
+      }
+
       sendMessageToSender(
         { percentComplete: 101, voiceIndex: request.voiceIndex, skip:(request.onnxVoiceList.jsonPath == "skip"), espeakVoice },
         "download progress",

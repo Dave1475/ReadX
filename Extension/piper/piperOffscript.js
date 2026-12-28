@@ -72,9 +72,16 @@ const TTS_SAMPLE_RATE = 24000; // Kokoro output rate
 const ttsWorkerPath = "piper/tts-worker.js";
 let ttsWorker = null;
 let webgpuInFlight = 0;
+let lastProvider = "webgpu"; 
+let lastVoice = "af_heart";
+let lastModelUrl;
 
 async function generateAudio(text, onnxVoiceList, speed, retries = 0) {
   if (!text?.trim()) return;
+
+  if (onnxVoiceList?.jsonPath.toLowerCase() === "none:til") {
+    return generateAudioWebGPU(text, onnxVoiceList, speed, "wasm");
+  }
 
   const useWebGPU =
     onnxVoiceList?.voiceName === "Onnx - Af heart WASM (beta)" &&
@@ -114,8 +121,9 @@ function recycleTtsWorkerIfNeeded() {
   try {
     getTtsWorker().postMessage({
       type: "load",
-      voice: "af_heart",
-      provider: "webgpu",
+      voice: lastVoice,
+      modelUrl: lastModelUrl,
+      provider: lastProvider,
     });
   } catch (e) {
     console.warn("TTS worker pre-warm failed; will load lazily:", e);
@@ -276,10 +284,11 @@ function buildTimingInfo(chunks, originalText) {
   });
 }
 
-async function generateAudioWebGPU(text, onnxVoiceList, speed) {
+async function generateAudioWebGPU(text, onnxVoiceList, speed, provider = "webgpu") {
   // Single source of truth: everything below (what the worker reads and
   // every position we report) refers to this exact string.
   const originalText = text.replace(/^\s+/, "");
+  lastProvider = provider; 
 
   webgpuInFlight++;
   try {
@@ -316,13 +325,18 @@ async function generateAudioWebGPU(text, onnxVoiceList, speed) {
         worker.addEventListener("message", onMessage);
         worker.addEventListener("error", onError);
 
+        const isTil = onnxVoiceList?.jsonPath?.trim().toLowerCase() === "none:til";
+        lastVoice = isTil ? (onnxVoiceList?.voiceName || onnxVoiceList?.onnxPath) : "af_heart";
+        lastModelUrl = isTil ? onnxVoiceList?.onnxPath : undefined;
+
         worker.postMessage({
           type: "speak",
           id,
-          voice: "af_heart",
+          voice: lastVoice,
+          modelUrl: lastModelUrl,
           text: originalText,
           speed: speed / 100,
-          provider: "webgpu",
+          provider,
         });
       });
     } catch (err) {

@@ -701,7 +701,10 @@ async function checkifneedsdonload(){
         typeof data?.jsonPath === "string" &&
         data.jsonPath.toLowerCase().endsWith(".json");
 
-      if (needsDownload && (isOneOfAKind || hasValidPaths)) {
+        const isTilCpu = data?.jsonPath?.trim().toLowerCase() == "none:til";
+    
+
+      if (needsDownload && (isOneOfAKind || hasValidPaths || isTilCpu  ) ) {
 
           if ( voiceName === "Onnx - Af heart WASM (beta)" && await isWebGPUAvailable() ) {
             const modelUrl = "https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx";
@@ -710,6 +713,12 @@ async function checkifneedsdonload(){
             data.jsonPath = "skip"; 
 
             if (await isModelCached(modelUrl)) {
+              return;
+            }
+          }
+
+          if( isTilCpu ){
+            if (await isModelCached(data?.onnxPath)) {
               return;
             }
           }
@@ -750,6 +759,36 @@ async function deleteFiles(filenames) {
   }
   await tx.complete; // Changed from tx.done to tx.complete
   db.close();
+}
+
+const PROTECTED_TIL_URL =
+  "https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx";
+
+async function deleteCachedModel(url) {
+  if (!url || url.trim() === PROTECTED_TIL_URL) return;
+
+  const dbs = await indexedDB.databases();
+  if (!dbs.some((d) => d.name === "model-cache")) return;
+
+  const db = await new Promise((resolve, reject) => {
+    const req = indexedDB.open("model-cache");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+
+  try {
+    if (!db.objectStoreNames.contains("models")) return;
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("models", "readwrite");
+      tx.objectStore("models").delete(url);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 editVoiceButton.addEventListener('click', () => {
@@ -870,18 +909,27 @@ removeVoiceButton.addEventListener('click', () => {
     return;
   }  
 
-  const pairs = [];
-  pairs.push(onnxVoiceList[selectedIndex].voiceName + ".json");
-  pairs.push(onnxVoiceList[selectedIndex].voiceName + ".onnx");
-  console.log( pairs );
- 
-    // open custom dialog instead of confirm
-    progressDialog.init({
-      action: 'deleteVoice',
-      pairs: pairs,
-      selectedIndex: selectedIndex,
-      realName: selectedOption.realName
-    });
+  const voiceEntry = onnxVoiceList[selectedIndex];
+  if (!voiceEntry) return;
+
+  // Prevent deleting the built-in voice that uses til_af_heart_durations.onnx
+  if (voiceEntry.dontRemoveFromList && voiceEntry.onnxPath?.trim() === PROTECTED_TIL_URL) {
+    return;
+  }
+
+  const isTil = voiceEntry.jsonPath?.trim().toLowerCase() === "none:til";
+  const pairs = isTil
+    ? []
+    : [voiceEntry.voiceName + ".json", voiceEntry.voiceName + ".onnx"];
+
+  // open custom dialog instead of confirm
+  progressDialog.init({
+    action: 'deleteVoice',
+    pairs: pairs,
+    modelUrl: isTil ? voiceEntry.onnxPath : null,
+    selectedIndex: Number(selectedIndex),
+    realName: selectedOption.realName
+  });
 
 
 });

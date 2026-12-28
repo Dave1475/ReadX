@@ -529,7 +529,17 @@ let tmpVoiceHolder = map[lookupKey] || (isEdge ? "Microsoft Aria Online" : "Engl
         jsonPath:`{"voice":"af_heart", "chunkSize":140}`, 
         region:"en-us", 
         readtype:"readsentences", 
-        needsDownload:true, dontRemoveFromList:true, oneOfAKind:true }
+        needsDownload:true, dontRemoveFromList:true, oneOfAKind:true },
+        {
+        voiceName: "Onnx - Reader Kokoro 8M US English (CPU)",
+        onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx",
+        // not read by tts-worker, but popup.js needs an http...json value to route it correctly
+        jsonPath: "None:TIL",
+        region: "en-us",
+        readtype: "readsentences",
+        needsDownload: true,   // tts-worker downloads and caches it on first use
+        dontRemoveFromList: true
+        }
       ]
     },
     function (items) {
@@ -563,6 +573,20 @@ function loadItems(items) {
     items.onnxVoiceList.push(toAdd);
   }
 
+
+  const cpuVoiceName = "Onnx - Reader Kokoro 8M US English (CPU)";
+  if (!items.onnxVoiceList.some(v => v.voiceName === cpuVoiceName)) {
+    items.onnxVoiceList.splice(3, 0, {   // 4th position
+      voiceName: cpuVoiceName,
+      onnxPath: "https://github.com/Dave1475/2cent-tts/releases/download/Teacher-in-the-loop-durations/til_af_heart_durations.onnx",
+      jsonPath: "None:TIL",
+      region: "en-us",
+      readtype: "readsentences",
+      needsDownload: true,
+      dontRemoveFromList: true
+    });
+    chrome.storage.local.set({ onnxVoiceList: items.onnxVoiceList });
+  }
 
   onnxVoiceList = items.onnxVoiceList;
 
@@ -998,20 +1022,31 @@ const progressDialog = {
 
     if (this.elements.data.action === 'deleteVoice') {
 
-      const { pairs, selectedIndex } = this.elements.data;
-  
-      deleteFiles(pairs).then(() => {
-        console.log('Files deleted successfully');
-      }).catch(error => {
-        console.error('Error deleting files:', error);
-      });
-  
+      const { pairs, modelUrl, selectedIndex } = this.elements.data;
+
+      if (pairs?.length) {
+        deleteFiles(pairs).then(() => {
+          console.log('Files deleted successfully');
+        }).catch(error => {
+          console.error('Error deleting files:', error);
+        });
+      }
+
       if (selectedIndex >= 0 && selectedIndex < onnxVoiceList.length) {
         if (onnxVoiceList[selectedIndex]?.dontRemoveFromList != true) {
           onnxVoiceList.splice(selectedIndex, 1);
         } else {
           onnxVoiceList[selectedIndex].needsDownload = true;
         }
+      }
+
+      const stillInUse = modelUrl && onnxVoiceList.some(v => v.onnxPath === modelUrl);
+      if (modelUrl && !stillInUse) {
+        deleteCachedModel(modelUrl).then(() => {
+          console.log('Cached TIL model deleted successfully');
+        }).catch(error => {
+          console.error('Error deleting cached TIL model:', error);
+        });
       }
   
       g_voiceName = "Microsoft Aria Online";

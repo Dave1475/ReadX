@@ -323,6 +323,11 @@ startInterval(); // Initially start the interval
 
 async function generateAudio(text, onnxVoiceList, speed, retries = 0, webGPUAvailable) {
   if (!text?.trim()) return;
+
+  if (onnxVoiceList?.jsonPath.toLowerCase() === "none:til") {
+    return generateAudioWebGPU(text, onnxVoiceList, speed, "wasm");
+  }
+  
   const useKokoro8M =  onnxVoiceList?.voiceName === "Onnx - Af heart WASM (beta)";
   const useWebGPU = (webGPUAvailable ?? await isWebGPUAvailable());
 
@@ -523,7 +528,7 @@ function buildTimingInfo(chunks, originalText) {
   });
 }
 
-async function generateAudioWebGPU(text, onnxVoiceList, speed) {
+async function generateAudioWebGPU(text, onnxVoiceList, speed, provider = "webgpu") {
   // Single source of truth: what the worker reads and every position we
   // report all refer to this exact string.
   const originalText = text.replace(/^\s+/, "");
@@ -556,9 +561,15 @@ async function generateAudioWebGPU(text, onnxVoiceList, speed) {
       };
       worker.addEventListener("message", onMessage);
       worker.addEventListener("error", onError);
+      const isTil = onnxVoiceList?.jsonPath?.trim().toLowerCase() === "none:til";
       worker.postMessage({
-        type: "speak", id, voice: "af_heart", text: originalText,
-        speed: speed / 100, provider: "webgpu",
+        type: "speak",
+        id,
+        voice: isTil ? (onnxVoiceList?.voiceName || onnxVoiceList?.onnxPath) : "af_heart",
+        modelUrl: isTil ? onnxVoiceList?.onnxPath : undefined,
+        text: originalText,
+        speed: speed / 100,
+        provider,
       });
     });
   } catch (err) {
