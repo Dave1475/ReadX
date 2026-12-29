@@ -584,6 +584,37 @@
     }
     return [str];
   }
+  function getDomainVoiceSettings(lines) {
+    const keys = ["voice", "serveraddress", "params", "authkey", "readwholeparagraphs"];
+    const website = G._currentURL || window.location.href;
+    const settings = {};
+    let domain = "All";
+    for (const line of lines) {
+      if (line.startsWith("//")) continue;
+      if (line.split("=>").length == 1) {
+        const parts = line.split("domain:");
+        if (parts.length == 2) domain = parts[1].trim();
+      }
+      if (domain.toLowerCase() !== "all" && !new RegExp(domain).test(website)) continue;
+      for (const key of keys) {
+        const parts = caseInsensitiveSplit(line, "#" + key + ":");
+        if (parts.length == 2) settings[key] = parts[1].trim();
+      }
+    }
+    return settings;
+  }
+  function findVoice(wanted, onnxVoiceList) {
+    const name = wanted.toLowerCase();
+    const pattern = new RegExp(regexEscape(wanted), "i");
+    const exact = onnxVoiceList.find((v) => v.voiceName.toLowerCase() === name);
+    if (exact) return { name: exact.voiceName };
+    const index = voices.findIndex((v) => pattern.test(v.name));
+    if (index >= 0) return { name: voices[index].name, index };
+    const partial = onnxVoiceList.find((v) => pattern.test(v.voiceName));
+    if (partial) return { name: partial.voiceName };
+    if (voices.length == 0) return { name: wanted };
+    return null;
+  }
   function getDomainVariables(eachLine) {
     if (eachLine.indexOf("#") < 0 || eachLine.substring(0, 2) === "//") {
       return;
@@ -615,12 +646,6 @@
     options = caseInsensitiveSplit(eachLine, "#removenicknames:");
     if (options.length == 2) {
       G.removeNickNames = options[1].trim().toLowerCase() === "yes";
-    }
-    options = eachLine.split("#voice:");
-    if (options.length == 2) {
-      G.voiceName = regexEscape(options[1].trim());
-      G.currentVoice = selectVoice(G.voiceName, 0);
-      G.voiceName = regexEscape(voices[G.currentVoice].name);
     }
     options = caseInsensitiveSplit(eachLine, "#dynamiccontent:");
     if (options.length == 2) {
@@ -674,22 +699,6 @@
     options = caseInsensitiveSplit(eachLine, "#highlightsingleline:");
     if (options.length == 2) {
       G.highlightSingleLine = options[1].trim().toLowerCase() === "yes";
-    }
-    options = caseInsensitiveSplit(eachLine, "#serveraddress:");
-    if (options.length == 2) {
-      G.serverAddress = options[1].trim();
-    }
-    options = caseInsensitiveSplit(eachLine, "#params:");
-    if (options.length == 2) {
-      G.speakerId = options[1].trim();
-    }
-    options = caseInsensitiveSplit(eachLine, "#authkey:");
-    if (options.length == 2) {
-      G.authKey = options[1].trim();
-    }
-    options = caseInsensitiveSplit(eachLine, "#readwholeparagraphs:");
-    if (options.length == 2) {
-      G.readWholeParagraphs = options[1].trim().toLowerCase() === "yes";
     }
     options = caseInsensitiveSplit(eachLine, "#usepopupserver:");
     if (options.length == 2) {
@@ -2996,7 +3005,7 @@
     return backup;
   }
   function restoreGlobalVariables(backup) {
-    G.alldescendants = [...backup.G.alldescendants];
+    G.alldescendants = [...backup.alldescendants];
     G._ultra_descendants = [...backup._ultra_descendants];
     G._ultra_index = backup._ultra_index;
     G._ultra_xLength = backup._ultra_xLength;
@@ -4568,8 +4577,9 @@
     }
     G.currentVoice = items.voiceIndex;
     G.voiceName = items.voiceName;
-    G.speechRate = items.voiceSeed / 100;
     replace = items.replaceStr;
+    const domainSettings = getDomainVoiceSettings(replace.split(/\r?\n/));
+    G.speechRate = items.voiceSeed / 100;
     G.highlightColor = items.highlightColor;
     G.myBackgroundColor = items.myBackgroundColor;
     spacetoplay = items.spacetoplay;
@@ -4579,6 +4589,13 @@
     let onnxVoiceList = items.onnxVoiceList;
     let serverAddressWasSet = false;
     let lastServerAddress = G.serverAddress;
+    if (domainSettings.voice) {
+      const found = findVoice(domainSettings.voice, onnxVoiceList);
+      if (found) {
+        G.voiceName = regexEscape(found.name);
+        if (found.index !== void 0) G.currentVoice = found.index;
+      }
+    }
     let fixedVoiceName = G.voiceName.replace(/\\/g, "").trim();
     let lowerVoiceName = fixedVoiceName.toLowerCase();
     let voiceEntry = onnxVoiceList.find((v) => v.voiceName === fixedVoiceName);
@@ -4608,6 +4625,18 @@
       G.serverAddress = "";
       G.readWholeParagraphs = true;
     }
+    if (domainSettings.serveraddress !== void 0) {
+      G.serverAddress = domainSettings.serveraddress;
+      G.speakerId = "";
+      G.authKey = "";
+      G.readWholeParagraphs = true;
+      serverAddressWasSet = true;
+    }
+    if (domainSettings.params !== void 0) G.speakerId = domainSettings.params;
+    if (domainSettings.authkey !== void 0) G.authKey = domainSettings.authkey;
+    if (domainSettings.readwholeparagraphs !== void 0) {
+      G.readWholeParagraphs = domainSettings.readwholeparagraphs.toLowerCase() === "yes";
+    }
     if (G.serverAddress.trim() == "" != (lastServerAddress.trim() == "") && G.canceled == false) {
       let temporary = G.serverAddress;
       G.serverAddress = lastServerAddress;
@@ -4634,8 +4663,8 @@
       shouldUpdateDictonary = true;
       if (serverAddressWasSet == false) {
         G.serverAddress = "";
-        G.speakerId = "";
-        G.authKey = "";
+        G.speakerId = domainSettings.params ?? "";
+        G.authKey = domainSettings.authkey ?? "";
       }
       G.filterValues = [];
       G.onlySelector = "";

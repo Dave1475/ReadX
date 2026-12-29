@@ -37,7 +37,7 @@ import {
 } from './ocr.js';
 
 import {
-    processLines
+    processLines, getDomainVoiceSettings, findVoice
 } from './presetparsers.js';
 
 import {
@@ -247,9 +247,10 @@ export function processPresetList(items) {
     }
   G.currentVoice = items.voiceIndex;
   G.voiceName = items.voiceName;
+  replace = items.replaceStr;                                              // moved
+  const domainSettings = getDomainVoiceSettings(replace.split(/\r?\n/));
 
   G.speechRate = items.voiceSeed / 100;
-  replace = items.replaceStr;
   G.highlightColor = items.highlightColor;
   G.myBackgroundColor = items.myBackgroundColor;
 
@@ -263,6 +264,15 @@ export function processPresetList(items) {
 let serverAddressWasSet = false;
 
 let lastServerAddress = G.serverAddress;
+
+if (domainSettings.voice) {
+  const found = findVoice(domainSettings.voice, onnxVoiceList);
+  if (found) {
+    G.voiceName = regexEscape(found.name);
+    if (found.index !== void 0) G.currentVoice = found.index;
+  }
+}
+
 let fixedVoiceName = G.voiceName.replace(/\\/g, '').trim();
 let lowerVoiceName = fixedVoiceName.toLowerCase();
 let voiceEntry = onnxVoiceList.find(v => v.voiceName === fixedVoiceName);
@@ -303,6 +313,19 @@ if( serverAddressWasSet == false ){
     G.readWholeParagraphs = true;
 }
 
+if (domainSettings.serveraddress !== void 0) {
+  G.serverAddress = domainSettings.serveraddress;
+  G.speakerId = "";
+  G.authKey = "";
+  G.readWholeParagraphs = true;
+  serverAddressWasSet = true;
+}
+if (domainSettings.params !== void 0) G.speakerId = domainSettings.params;
+if (domainSettings.authkey !== void 0) G.authKey = domainSettings.authkey;
+if (domainSettings.readwholeparagraphs !== void 0) {
+  G.readWholeParagraphs = domainSettings.readwholeparagraphs.toLowerCase() === "yes";
+}
+
 if( ((G.serverAddress.trim() == "") != (lastServerAddress .trim() == "") )  && G.canceled == false ){
   let temporary = G.serverAddress;
   G.serverAddress = lastServerAddress;
@@ -336,10 +359,9 @@ if( ((G.serverAddress.trim() == "") != (lastServerAddress .trim() == "") )  && G
 
 
     if( serverAddressWasSet == false ){
-
       G.serverAddress = "";
-      G.speakerId = "";
-      G.authKey = "";
+      G.speakerId = domainSettings.params ?? "";   
+      G.authKey = domainSettings.authkey ?? "";   
     }
     
     G.filterValues = [];

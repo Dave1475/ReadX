@@ -479,7 +479,7 @@ function backupGlobalVariables() {
 
 function restoreGlobalVariables(backup) {
   // Restore all global variables from the backup
-  G.alldescendants = [...backup.G.alldescendants];
+  G.alldescendants = [...backup.alldescendants];
   G._ultra_descendants = [...backup._ultra_descendants];
   G._ultra_index = backup._ultra_index;
   G._ultra_xLength = backup._ultra_xLength;

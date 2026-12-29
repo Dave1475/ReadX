@@ -50,6 +50,39 @@ function caseInsensitiveSplit(str, delimiter) {
   return [str]; // No match, return the original string
 }
 
+export function getDomainVoiceSettings(lines) {
+  const keys = ["voice", "serveraddress", "params", "authkey", "readwholeparagraphs"];
+  const website = G._currentURL || window.location.href;
+  const settings = {};
+  let domain = "All";
+  for (const line of lines) {
+    if (line.startsWith("//")) continue;
+    if (line.split("=>").length == 1) {
+      const parts = line.split("domain:");
+      if (parts.length == 2) domain = parts[1].trim();
+    }
+    if (domain.toLowerCase() !== "all" && !new RegExp(domain).test(website)) continue;
+    for (const key of keys) {
+      const parts = caseInsensitiveSplit(line, "#" + key + ":");
+      if (parts.length == 2) settings[key] = parts[1].trim();
+    }
+  }
+  return settings;
+}
+
+export function findVoice(wanted, onnxVoiceList) {
+  const name = wanted.toLowerCase();
+  const pattern = new RegExp(regexEscape(wanted), "i");
+  const exact = onnxVoiceList.find((v) => v.voiceName.toLowerCase() === name);
+  if (exact) return { name: exact.voiceName };
+  const index = voices.findIndex((v) => pattern.test(v.name));
+  if (index >= 0) return { name: voices[index].name, index };
+  const partial = onnxVoiceList.find((v) => pattern.test(v.voiceName));
+  if (partial) return { name: partial.voiceName };
+  if (voices.length == 0) return { name: wanted };
+  return null;
+}
+
 function getDomainVariables(eachLine) {
   if (eachLine.indexOf("#") < 0 || eachLine.substring(0, 2) === "//" ) {
     return;
@@ -89,12 +122,6 @@ function getDomainVariables(eachLine) {
     G.removeNickNames = options[1].trim().toLowerCase() === "yes";
   }
 
-  options = eachLine.split("#voice:"); // Keeping this as is, since it's not case insensitive
-  if (options.length == 2) {
-    G.voiceName = regexEscape(options[1].trim());
-    G.currentVoice = selectVoice(G.voiceName, 0);
-    G.voiceName = regexEscape(voices[G.currentVoice].name);
-  }
 
   options = caseInsensitiveSplit(eachLine, "#dynamiccontent:");
   if (options.length == 2) {
@@ -131,7 +158,6 @@ function getDomainVariables(eachLine) {
     G.playPauseToggle = options[1].trim();
   }
   
-
   options = caseInsensitiveSplit(eachLine, "#nextparagraphshortcutkey:");
   if (options.length == 2) {
     G.nextParagraphShortcut = options[1].trim();
@@ -161,28 +187,7 @@ function getDomainVariables(eachLine) {
   options = caseInsensitiveSplit(eachLine, "#highlightsingleline:");
   if (options.length == 2) {
     G.highlightSingleLine = options[1].trim().toLowerCase() === "yes";
-  }
-
-  options = caseInsensitiveSplit(eachLine, "#serveraddress:");
-  if (options.length == 2) {
-    G.serverAddress = options[1].trim();
-  }
-
-  options = caseInsensitiveSplit(eachLine, "#params:");
-  if (options.length == 2) {
-    G.speakerId = options[1].trim();
-  }
-
-  options = caseInsensitiveSplit(eachLine, "#authkey:");
-  if (options.length == 2) {
-    G.authKey = options[1].trim();
-  }
-
-  options = caseInsensitiveSplit(eachLine, "#readwholeparagraphs:");
-  if (options.length == 2) {
-    G.readWholeParagraphs = options[1].trim().toLowerCase() === "yes";
-  }
-  
+  }  
 
   options = caseInsensitiveSplit(eachLine, "#usepopupserver:");
   if (options.length == 2) {
