@@ -5428,7 +5428,7 @@
       document.addEventListener("touchstart", this.handleTouchStart, { capture: true, passive: true });
       document.addEventListener("touchend", this.handleTouchEnd, { capture: true, passive: true });
       document.addEventListener("touchcancel", this.handleTouchEnd, { capture: true, passive: true });
-      if (!this.atTop) this.hide();
+      if (!this.atTop) this.scheduleHide();
     }
     stop() {
       if (!this.started) return;
