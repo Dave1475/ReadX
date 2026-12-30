@@ -1,5 +1,7 @@
 var firstLoadShouldSaveName = false;
 
+let lastSaved = {};   // top level, outside the function
+
 function legacyStorageData() {
   chrome.storage.sync.get(
     {
@@ -86,8 +88,7 @@ function save_options() {
   const shown = myCodeMirror?.getScroll().clientHeight > 0;
   var CMtopPos = shown ? myCodeMirror.getTopPos() : undefined;
 
-  chrome.storage.local.set(
-    {
+  const current = {
       voiceIndex: index,
       voiceName: name,
       voiceSeed: speed,
@@ -113,8 +114,20 @@ function save_options() {
       CMtopPos: CMtopPos,
       markLocations,
       onnxVoiceList: onnxVoiceList,
-    },
-    function () {
+  };
+
+  const changed = {};
+  for (const [key, value] of Object.entries(current)) {
+    const json = JSON.stringify(value);
+    if (json !== undefined && json !== lastSaved[key]) {
+      changed[key] = value;
+      lastSaved[key] = json;
+    }
+  }
+
+  if (Object.keys(changed).length === 0) return;
+
+  chrome.storage.local.set( changed, function () {
       // Update status to let user know options were saved.
       var status = document.getElementById("status");
       status.textContent = "";
@@ -432,6 +445,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
         voiceName: g_voiceName,
         //onnxVoiceList: onnxVoiceList 
       });
+      delete lastSaved.voiceName;
 
       //hide the dialog
       hideprogressDialogAfterDelay(delayMultiplier);

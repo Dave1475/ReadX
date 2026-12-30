@@ -6,6 +6,9 @@ var ignorePlayCall = false;
 var readx_identification = ""; 
 let robotPaused = false;
 
+let lastSaved = {};   // top level, outside the function
+
+
 function legacyStorageData() {
   chrome.storage.sync.get(
     {
@@ -104,8 +107,7 @@ function save_options() {
     var CMtopPos = myCodeMirror.getTopPos();
   }
 
-  chrome.storage.local.set(
-    {
+  const current = {
       voiceIndex: index,
       voiceName: name,
       voiceSeed: speed,
@@ -132,8 +134,20 @@ function save_options() {
       markLocations: markLocations,
       listenForShiftKey:listenForShiftKey,
       onnxVoiceList: onnxVoiceList,
-    },
-    function () {
+  };
+  
+  const changed = {};
+  for (const [key, value] of Object.entries(current)) {
+    const json = JSON.stringify(value);
+    if (json !== undefined && json !== lastSaved[key]) {
+      changed[key] = value;
+      lastSaved[key] = json;
+    }
+  }
+
+  if (Object.keys(changed).length === 0) return;
+
+  chrome.storage.local.set( changed ,function () {
       // Update status to let user know options were saved.
       var status = document.getElementById("status");
       status.textContent = "";
@@ -338,6 +352,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
         voiceName: g_voiceName,
         // onnxVoiceList: onnxVoiceList 
       });
+      delete lastSaved.voiceName;
       
       //hide the dialog
       hideprogressDialogAfterDelay(delayMultiplier);
@@ -2022,6 +2037,7 @@ function loadItems(items) {
       chrome.storage.local.set({ replaceStr: myCodeMirror?.getValue() || "" }, () => {
         sendMessageToBackground("readx save update"); // new
       });
+      delete lastSaved.replaceStr;
     }, 1000); // save after 1s of no typing
   });
 
