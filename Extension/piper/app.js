@@ -249,10 +249,9 @@ store.get({ [SPEED_KEY]: 1.0 }).then(items => {
   applySpeedLabel();
 });
 
-store.get({ [BACKEND_KEY]: "webgpu" }).then(items => {
-  ui.backend.value = items[BACKEND_KEY];
-  prefetch(voice);          // moved here from the bottom of the file
-});
+const items = await store.get({ [BACKEND_KEY]: "webgpu" }).catch(() => null);
+ui.backend.value = items?.[BACKEND_KEY] ?? "webgpu";
+prefetch(voice);
 
 // ── Word-highlight toggle ──────────────────────────────────────────────────
 // Word timestamps come from the TTS model itself, so there is nothing to download.
